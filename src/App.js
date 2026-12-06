@@ -28,7 +28,8 @@ const allPages = [
   { name: "About", path: "/about" },
   { name: "Coursework", path: "/coursework" },
   // { name: "Projects", path: "/projects" },  // hidden for now
-  { name: "Reading List", path: "/reading" },
+  { name: "Reading", path: "/reading" },
+  { name: "Resume", path: "/resume" },
   // { name: content.sketches.title, path: "/sketches" }  // hidden for now
 ];
 
@@ -187,6 +188,23 @@ const Projects = () => (
 	</Box>
 );
 
+const Resume = () => {
+	const pdf = process.env.PUBLIC_URL + "/resume.pdf";
+	return (
+		<Box sx={{ display: 'flex' }}>
+
+			<SideMenu/>
+
+			<Box sx={{ flexGrow: 1, bgcolor: 'background.default', p: 3 }}>
+				<p style={{fontSize:"300%"}}>Resume</p>
+				<p><a href={pdf} target="_blank" rel="noreferrer">Open the PDF in a new tab</a></p>
+				<Box component="iframe" src={pdf} title="Resume"
+					sx={{ width: "100%", height: "85vh", border: "1px solid #ddd", borderRadius: 1 }} />
+			</Box>
+		</Box>
+	);
+};
+
 const ReadingList = () => (
 	<Box sx={{ display: 'flex' }}>
 
@@ -194,7 +212,7 @@ const ReadingList = () => (
 
 		<Box sx={{ flexGrow: 1, bgcolor: 'background.default', p: 3 }}>
 			<div>
-				<p style={{fontSize:"300%"}}>Reading List</p>
+				<p style={{fontSize:"300%"}}>Reading</p>
 				<p style={{fontSize:"120%"}}>{content.reading.intro}</p>
 				{content.reading.sections.map((section, sectionIdx) => (
 					<React.Fragment key={section.title}>
@@ -254,6 +272,7 @@ const App = () => {
         <Route path="/coursework" element={<Coursework/>} />
         {/* <Route path="/projects" element={<Projects/>} /> hidden for now */}
         <Route path="/reading" element={<ReadingList/>} />
+        <Route path="/resume" element={<Resume/>} />
         {/* <Route path="/sketches" element={<Sketches/>} /> hidden for now */}
       </Routes>
     </Router>

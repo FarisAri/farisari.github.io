@@ -76,7 +76,7 @@ const content = {
 				],
 			},
 			{
-				title: "Fall 2026 🍂 (in progress)",
+				title: "Fall 2026 🍂",
 				courses: [
 					["CS 325", "Analysis of Algorithms"],
 					["ECE 201", "DC and Transient Circuits"],
@@ -85,7 +85,7 @@ const content = {
 				],
 			},
 			{
-				title: "Winter 2027 ❄️ (upcoming)",
+				title: "Winter 2027 ❄️",
 				courses: [
 					["ECE 200", "Discrete-Time Signal Processing"],
 					["ECE 202", "AC and Frequency-Dependent Circuits"],
@@ -130,7 +130,7 @@ const content = {
 			{
 				title: "Currently Reading 📖",
 				books: [
-					{ title: "Linear Algebra Done Wrong", author: "Sergei Treil" },
+					{ title: "Linear Algebra Done Wrong", author: "Sergei Treil", link: "https://sites.google.com/a/brown.edu/sergei-treil-homepage/linear-algebra-done-wrong?authuser=0" },
 				],
 			},
 			{
@@ -143,7 +143,7 @@ const content = {
 			{
 				title: "Want to Read 📚",
 				books: [
-					{ title: "Book Title", author: "Author Name" },
+					{ title: "What Is Good Mathematics?", author: "Terence Tao", link: "https://arxiv.org/abs/math/0702396" },
 				],
 			},
 		],

@@ -24,6 +24,7 @@ import PaletteIcon from '@mui/icons-material/Palette';
 import QuestionMarkIcon from '@mui/icons-material/QuestionMark';
 import ClassIcon from '@mui/icons-material/Class';
 import MenuBookIcon from '@mui/icons-material/MenuBook';
+import DescriptionIcon from '@mui/icons-material/Description';
   
 export default function SideMenu() {
 
@@ -37,7 +38,8 @@ export default function SideMenu() {
     { name: 'About', path: '/about', icon: <PersonIcon/> },
     { name: 'Coursework', path: '/coursework', icon: <SchoolIcon/> },
     // { name: 'Projects', path: '/projects', icon: <WorkIcon/> },
-    { name: 'Reading List', path: '/reading', icon: <MenuBookIcon/> },
+    { name: 'Reading', path: '/reading', icon: <MenuBookIcon/> },
+    { name: 'Resume', path: '/resume', icon: <DescriptionIcon/> },
     // { name: content.sketches.title, path: '/sketches', icon: <LightbulbIcon/> },
   ];
 
