@@ -9,14 +9,14 @@ Built with React. Layout based on [jianzhi-1.github.io](https://github.com/jianz
 
 ## Publishing
 
-GitHub Pages serves this site from the root of `main`, so after editing, rebuild and push:
+Push to `main`. The "Deploy site" GitHub Action builds the site and publishes it
+to GitHub Pages in about a minute. Edits made in GitHub's web editor work too.
+
+## Local preview
 
 ```shell
 npm install
-npm run publish-site
-git add -A && git commit -m "Update site" && git push
+npm start
 ```
 
 On Node 17 or newer, run `export NODE_OPTIONS=--openssl-legacy-provider` first.
-
-To preview locally: `npm start`.

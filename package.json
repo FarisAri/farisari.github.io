@@ -21,7 +21,6 @@
     "web-vitals": "^1.1.2"
   },
   "scripts": {
-    "publish-site": "npm run build && node scripts/publish.js",
     "start": "react-scripts start",
     "build": "react-scripts build",
     "test": "react-scripts test",
