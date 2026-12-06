@@ -38,10 +38,7 @@ const Home = () => {
 	const navigate = useNavigate();
 	const { links } = content;
 	return (
-		<div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-			<br></br>
-			<br></br>
-
+		<div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: "100vh", boxSizing: "border-box", padding: "2rem 0" }}>
 			<Avatar
 				alt={content.name}
 				src={content.avatar}
@@ -77,8 +74,6 @@ const Home = () => {
 				{links.github ? <a href={links.github} target="_blank" rel="noreferrer"><GitHubIcon/></a> : null}
 				{links.linkedin ? <a href={links.linkedin} target="_blank" rel="noreferrer"><LinkedInIcon/></a> : null}
 			</Stack>
-			<br></br>
-			<br></br>
 
 		</div>
 	);
