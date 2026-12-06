@@ -130,7 +130,7 @@ const content = {
 			{
 				title: "Currently Reading 📖",
 				books: [
-					{ title: "Book Title", author: "Author Name", note: "A sentence about why you're reading it." },
+					{ title: "Linear Algebra Done Wrong", author: "Sergei Treil" },
 				],
 			},
 			{
