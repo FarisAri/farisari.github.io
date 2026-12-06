@@ -11,22 +11,21 @@ import sketch4 from './static/sketch4.svg';
 
 const content = {
 	// Shown on the home page, the side menu and the browser tab.
-	name: "Your Name",
-	location: "City, Country",
-	email: "you@example.com",
+	name: "Faris Ari",
+	location: "Corvallis, OR",
+	email: "arif@oregonstate.edu",
 	avatar: avatar,
 
 	// Icons on the home page. Remove a line to hide that icon.
 	links: {
-		github: "https://github.com/your-username",
-		linkedin: "https://www.linkedin.com/in/your-username",
-		youtube: "https://youtube.com/@your-channel",
+		github: "https://github.com/farisari",
+		linkedin: "https://www.linkedin.com/in/farisari/",
 	},
 
 	about: {
 		greeting: "Hi there! 👋",
 		paragraphs: [
-			"I am Your Name. Write a sentence or two here about who you are and what you do.",
+			"I am Faris Ari. Write a sentence or two here about who you are and what you do.",
 			"Write about your interests, hobbies, or what you are working on right now.",
 			"Add anything else you would like visitors to know, with links if you like.",
 		],
@@ -34,24 +33,64 @@ const content = {
 	},
 
 	coursework: {
-		school: "@ Your University",
+		school: "@ Oregon State University",
 		// Each term: a title and a list of courses.
 		// A course is [code, name] or [code, name, link to notes, ...more links].
 		terms: [
 			{
-				title: "Fall 20XX 🍂",
+				title: "Fall 2025 🍂",
 				courses: [
-					["COURSE 101", "Course Name"],
-					["COURSE 102", "Course Name", "#"],
-					["COURSE 103", "Course Name"],
+					["COMM 111Z", "Public Speaking"],
+					["ENGR 102", "Design Engineering and Problem Solving"],
+					["ENGR 110", "Transitions"],
+					["ENGR 115", "The OSU Engineering Student"],
+					["MTH 231", "Elements of Discrete Mathematics"],
+					["MTH 254", "Vector Calculus I"],
 				],
 			},
 			{
-				title: "Spring 20XX 🍃",
+				title: "Winter 2026 ❄️",
 				courses: [
-					["COURSE 201", "Course Name"],
-					["COURSE 202", "Course Name"],
-					["COURSE 203", "Course Name", "#", "#"],
+					["ENGR 103", "Engineering Computation and Algorithmic Thinking"],
+					["MTH 255", "Vector Calculus II"],
+					["MTH 310", "Foundations of Mathematics"],
+					["MTH 341", "Linear Algebra I"],
+					["PH 211", "General Physics with Calculus"],
+				],
+			},
+			{
+				title: "Spring 2026 🍃",
+				courses: [
+					["CS 162", "Introduction to Computer Science II"],
+					["ECE 204", "Digital Logic Design"],
+					["FST 265", "Halal Food"],
+					["MTH 256", "Applied Differential Equations"],
+					["PH 212", "General Physics with Calculus"],
+				],
+			},
+			{
+				title: "Summer 2026 ☀️",
+				courses: [
+					["CS 261", "Data Structures"],
+					["PH 213", "General Physics with Calculus"],
+					["WR 227Z", "Technical Writing"],
+				],
+			},
+			{
+				title: "Fall 2026 🍂 (in progress)",
+				courses: [
+					["CS 325", "Analysis of Algorithms"],
+					["ECE 201", "DC and Transient Circuits"],
+					["ECE 372", "Introduction to Computer Networks"],
+					["MTH 342", "Linear Algebra II"],
+				],
+			},
+			{
+				title: "Winter 2027 ❄️ (upcoming)",
+				courses: [
+					["ECE 200", "Discrete-Time Signal Processing"],
+					["ECE 202", "AC and Frequency-Dependent Circuits"],
+					["MTH 311", "Advanced Calculus I"],
 				],
 			},
 		],
