@@ -1,7 +1,7 @@
 // All the text, links and images on the site live in this file.
 // Replace the placeholders below with your own information.
 
-import avatar from './static/avatar.svg';
+import avatar from './static/avatar.jpg';
 import aboutImage from './static/about.svg';
 import projectImage from './static/project.svg';
 import sketch1 from './static/sketch1.svg';

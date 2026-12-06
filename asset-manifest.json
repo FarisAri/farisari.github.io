@@ -1,8 +1,8 @@
 {
   "files": {
     "main.css": "/static/css/main.e48b05c2.chunk.css",
-    "main.js": "/static/js/main.533dc1e0.chunk.js",
-    "main.js.map": "/static/js/main.533dc1e0.chunk.js.map",
+    "main.js": "/static/js/main.9a50b364.chunk.js",
+    "main.js.map": "/static/js/main.9a50b364.chunk.js.map",
     "runtime-main.js": "/static/js/runtime-main.889b70ab.js",
     "runtime-main.js.map": "/static/js/runtime-main.889b70ab.js.map",
     "static/js/2.210623b6.chunk.js": "/static/js/2.210623b6.chunk.js",
@@ -13,7 +13,7 @@
     "static/css/main.e48b05c2.chunk.css.map": "/static/css/main.e48b05c2.chunk.css.map",
     "static/js/2.210623b6.chunk.js.LICENSE.txt": "/static/js/2.210623b6.chunk.js.LICENSE.txt",
     "static/media/about.469dea56.svg": "/static/media/about.469dea56.svg",
-    "static/media/avatar.74f33e2f.svg": "/static/media/avatar.74f33e2f.svg",
+    "static/media/avatar.101e30a4.jpg": "/static/media/avatar.101e30a4.jpg",
     "static/media/project.3093a664.svg": "/static/media/project.3093a664.svg",
     "static/media/sketch1.0c58628e.svg": "/static/media/sketch1.0c58628e.svg",
     "static/media/sketch2.1584be47.svg": "/static/media/sketch2.1584be47.svg",
@@ -24,6 +24,6 @@
     "static/js/runtime-main.889b70ab.js",
     "static/js/2.210623b6.chunk.js",
     "static/css/main.e48b05c2.chunk.css",
-    "static/js/main.533dc1e0.chunk.js"
+    "static/js/main.9a50b364.chunk.js"
   ]
 }
