@@ -8,7 +8,7 @@ const build = path.join(root, 'build');
 
 // Remove the previous build's files from the root.
 for (const name of ['static', 'index.html', '404.html', 'asset-manifest.json',
-                    'manifest.json', 'robots.txt', 'favicon.svg']) {
+                    'manifest.json', 'robots.txt', 'favicon.svg', 'favicon.ico', 'icon-192.png']) {
   fs.rmSync(path.join(root, name), { recursive: true, force: true });
 }
 

@@ -2,7 +2,7 @@
 // Replace the placeholders below with your own information.
 
 import avatar from './static/avatar.jpg';
-import aboutImage from './static/about.svg';
+import aboutImage from './static/about.jpg';
 import projectImage from './static/project.svg';
 import sketch1 from './static/sketch1.svg';
 import sketch2 from './static/sketch2.svg';
