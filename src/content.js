@@ -42,7 +42,6 @@ const content = {
 				courses: [
 					["COMM 111Z", "Public Speaking"],
 					["ENGR 102", "Design Engineering and Problem Solving"],
-					["ENGR 110", "Transitions"],
 					["ENGR 115", "The OSU Engineering Student"],
 					["MTH 231", "Elements of Discrete Mathematics"],
 					["MTH 254", "Vector Calculus I"],
@@ -55,7 +54,7 @@ const content = {
 					["MTH 255", "Vector Calculus II"],
 					["MTH 310", "Foundations of Mathematics"],
 					["MTH 341", "Linear Algebra I"],
-					["PH 211", "General Physics with Calculus"],
+					["PH 211", "General Physics with Calculus I"],
 				],
 			},
 			{
@@ -65,14 +64,14 @@ const content = {
 					["ECE 204", "Digital Logic Design"],
 					["FST 265", "Halal Food"],
 					["MTH 256", "Applied Differential Equations"],
-					["PH 212", "General Physics with Calculus"],
+					["PH 212", "General Physics with Calculus II"],
 				],
 			},
 			{
 				title: "Summer 2026 ☀️",
 				courses: [
 					["CS 261", "Data Structures"],
-					["PH 213", "General Physics with Calculus"],
+					["PH 213", "General Physics with Calculus III"],
 					["WR 227Z", "Technical Writing"],
 				],
 			},
@@ -91,6 +90,8 @@ const content = {
 					["ECE 200", "Discrete-Time Signal Processing"],
 					["ECE 202", "AC and Frequency-Dependent Circuits"],
 					["MTH 311", "Advanced Calculus I"],
+					["MTH 434", "Introduction to Differential Geometry"],
+					["CS 274", "Introduction to Systems Programming"],
 				],
 			},
 		],
