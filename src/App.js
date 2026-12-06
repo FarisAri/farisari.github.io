@@ -28,6 +28,7 @@ const allPages = [
   { name: "About", path: "/about" },
   { name: "Coursework", path: "/coursework" },
   { name: "Projects", path: "/projects" },
+  { name: "Reading List", path: "/reading" },
   { name: content.sketches.title, path: "/sketches" }
 ];
 
@@ -191,6 +192,41 @@ const Projects = () => (
 	</Box>
 );
 
+const ReadingList = () => (
+	<Box sx={{ display: 'flex' }}>
+
+		<SideMenu/>
+
+		<Box sx={{ flexGrow: 1, bgcolor: 'background.default', p: 3 }}>
+			<div>
+				<p style={{fontSize:"300%"}}>Reading List</p>
+				<p style={{fontSize:"120%"}}>{content.reading.intro}</p>
+				{content.reading.sections.map((section, sectionIdx) => (
+					<React.Fragment key={section.title}>
+						{sectionIdx > 0 ? <br></br> : null}
+						<Accordion defaultExpanded>
+							<AccordionSummary expandIcon={<ExpandMoreIcon />}>
+								<Typography sx={{ pl: 2 }}>{section.title}</Typography>
+							</AccordionSummary>
+							<AccordionDetails>
+								{section.books.map((book) => (
+									<Typography key={book.title} sx={{ mb: 1 }}>
+										{book.link
+											? <a href={book.link} target="_blank" rel="noreferrer"><b>{book.title}</b></a>
+											: <b>{book.title}</b>}
+										{book.author ? <span> by {book.author}</span> : null}
+										{book.note ? <span style={{ color: "#666" }}> — {book.note}</span> : null}
+									</Typography>
+								))}
+							</AccordionDetails>
+						</Accordion>
+					</React.Fragment>
+				))}
+			</div>
+		</Box>
+	</Box>
+);
+
 const Sketches = () => (
 	<Box sx={{ display: 'flex' }}>
 
@@ -222,6 +258,7 @@ const App = () => {
         <Route path="/about" element={<About/>} />
         <Route path="/coursework" element={<Coursework/>} />
         <Route path="/projects" element={<Projects/>} />
+        <Route path="/reading" element={<ReadingList/>} />
         <Route path="/sketches" element={<Sketches/>} />
       </Routes>
     </Router>

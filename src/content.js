@@ -123,6 +123,32 @@ const content = {
 		},
 	],
 
+	// Each book: title, and optionally author, a short note, and a link.
+	reading: {
+		intro: "Books I'm reading, have read, and want to read.",
+		sections: [
+			{
+				title: "Currently Reading 📖",
+				books: [
+					{ title: "Book Title", author: "Author Name", note: "A sentence about why you're reading it." },
+				],
+			},
+			{
+				title: "Finished ✅",
+				books: [
+					{ title: "Book Title", author: "Author Name", note: "A sentence about what you thought of it." },
+					{ title: "Book Title Two", author: "Author Name" },
+				],
+			},
+			{
+				title: "Want to Read 📚",
+				books: [
+					{ title: "Book Title", author: "Author Name" },
+				],
+			},
+		],
+	},
+
 	sketches: {
 		title: "Sketches",
 		intro: "Below is a collection of a selected few of my sketches.",

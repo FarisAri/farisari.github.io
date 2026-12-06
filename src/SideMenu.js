@@ -23,10 +23,11 @@ import FitnessCenterIcon from '@mui/icons-material/FitnessCenter';
 import PaletteIcon from '@mui/icons-material/Palette';
 import QuestionMarkIcon from '@mui/icons-material/QuestionMark';
 import ClassIcon from '@mui/icons-material/Class';
+import MenuBookIcon from '@mui/icons-material/MenuBook';
   
 export default function SideMenu() {
 
-  const drawerWidth = 158;
+  const drawerWidth = 175;
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -35,6 +36,7 @@ export default function SideMenu() {
       <PersonIcon/>,
       <SchoolIcon/>,
       <WorkIcon/>,
+      <MenuBookIcon/>,
       <LightbulbIcon/>,
       <ClassIcon/>,
       <FitnessCenterIcon/>,
@@ -46,6 +48,7 @@ export default function SideMenu() {
     { name: 'About', path: '/about' },
     { name: 'Coursework', path: '/coursework' },
     { name: 'Projects', path: '/projects' },
+    { name: 'Reading List', path: '/reading' },
     { name: content.sketches.title, path: '/sketches' }
   ];
 
