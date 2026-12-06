@@ -214,7 +214,7 @@ const ReadingList = () => (
 			<div>
 				<p style={{fontSize:"300%"}}>Reading</p>
 				<p style={{fontSize:"120%"}}>{content.reading.intro}</p>
-				{content.reading.sections.map((section, sectionIdx) => (
+				{content.reading.sections.filter((section) => section.books.length > 0).map((section, sectionIdx) => (
 					<React.Fragment key={section.title}>
 						{sectionIdx > 0 ? <br></br> : null}
 						<Accordion defaultExpanded>

@@ -126,6 +126,7 @@ const content = {
 	// Each book: title, and optionally author, a short note, and a link.
 	reading: {
 		intro: "Books I'm reading, have read, and want to read.",
+		// A section with no books is hidden on the site.
 		sections: [
 			{
 				title: "Currently Reading 📖",
@@ -136,15 +137,12 @@ const content = {
 			{
 				title: "Finished ✅",
 				books: [
-					{ title: "Book Title", author: "Author Name", note: "A sentence about what you thought of it." },
-					{ title: "Book Title Two", author: "Author Name" },
+					{ title: "What Is Good Mathematics?", author: "Terence Tao", link: "https://arxiv.org/abs/math/0702396" },
 				],
 			},
 			{
 				title: "Want to Read 📚",
-				books: [
-					{ title: "What Is Good Mathematics?", author: "Terence Tao", link: "https://arxiv.org/abs/math/0702396" },
-				],
+				books: [],
 			},
 		],
 	},
