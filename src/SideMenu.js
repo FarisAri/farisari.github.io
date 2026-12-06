@@ -37,7 +37,7 @@ export default function SideMenu() {
     { name: 'Home', path: '/', icon: <HomeIcon/> },
     { name: 'About', path: '/about', icon: <PersonIcon/> },
     { name: 'Coursework', path: '/coursework', icon: <SchoolIcon/> },
-    // { name: 'Projects', path: '/projects', icon: <WorkIcon/> },
+    { name: 'Projects', path: '/projects', icon: <WorkIcon/> },
     { name: 'Reading', path: '/reading', icon: <MenuBookIcon/> },
     { name: 'Resume', path: '/resume', icon: <DescriptionIcon/> },
     // { name: content.sketches.title, path: '/sketches', icon: <LightbulbIcon/> },

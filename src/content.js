@@ -3,7 +3,7 @@
 
 import avatar from './static/avatar.jpg';
 import aboutImage from './static/about.jpg';
-import projectImage from './static/project.svg';
+import kallikoreImage from './static/kallikore.gif';
 import sketch1 from './static/sketch1.svg';
 import sketch2 from './static/sketch2.svg';
 import sketch3 from './static/sketch3.svg';
@@ -97,31 +97,24 @@ const content = {
 		],
 	},
 
+	// Each project: a one-line description for the card, and optional "details"
+	// paragraphs shown when the card is clicked.
 	// Leave a link out (or set it to "") to hide its button.
 	projects: [
 		{
-			image: projectImage,
-			title: "Project One",
-			description: "A short description of the project: what it does, what you built it with, and any awards it won.",
-			github: "#",
-			demo: "#",
-		},
-		{
-			image: projectImage,
-			title: "Project Two",
-			description: "A short description of the project: what it does, what you built it with, and any awards it won.",
-			github: "#",
-			report: "#",
-		},
-		{
-			image: projectImage,
-			title: "Project Three",
-			description: "A short description of the project: what it does, what you built it with, and any awards it won.",
-			github: "#",
-			devpost: "#",
-			tryitout: "#",
+			image: kallikoreImage,
+			title: "Kallikore",
+			description: "A news app you talk to: tell it what you care about, and it finds today's stories from around the world and pins them on a 3D globe.",
+			details: [
+				"Kallikore replaces the endless news feed with a conversation. You chat with an assistant about your interests and the places you care about, and it turns that conversation into a profile of what you want to read.",
+				"For each region you follow, it pulls the latest articles, ranks them against your interests using multilingual sentence embeddings, and has an LLM write a one-line reason for each pick and work out where the story happened. The results show up as pins on an interactive globe, and articles in other languages can be translated in place.",
+				"Built in a team at BeaverHacks 2026.",
+			],
+			tags: ["Next.js", "React", "TypeScript", "MapLibre GL", "Python", "sentence-transformers", "NVIDIA NIM (Kimi K2)", "World News API", "Google Cloud Translation"],
+			github: "https://github.com/farisari/kallikore",
 		},
 	],
+
 
 	// Each book: title, and optionally author, a short note, and a link.
 	reading: {
