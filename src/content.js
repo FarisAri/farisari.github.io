@@ -118,8 +118,8 @@ const content = {
 
 	// Each book: title, and optionally author, a short note, and a link.
 	reading: {
-		intro: "Books I'm reading, have read, and want to read.",
-		// A section with no books is hidden on the site.
+		intro: "Books, articles, and papers I'm reading, have read, and want to read.",
+		// A section with no entries shows as an empty panel.
 		sections: [
 			{
 				title: "Currently Reading 📖",
