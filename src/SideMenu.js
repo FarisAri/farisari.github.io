@@ -31,25 +31,14 @@ export default function SideMenu() {
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const IconList = [
-      <HomeIcon/>,
-      <PersonIcon/>,
-      <SchoolIcon/>,
-      <WorkIcon/>,
-      <MenuBookIcon/>,
-      <LightbulbIcon/>,
-      <ClassIcon/>,
-      <FitnessCenterIcon/>,
-      <PaletteIcon/>
-  ]
-
+  // To hide a page, comment out its line here and in App.js.
   const pages = [
-    { name: 'Home', path: '/' },
-    { name: 'About', path: '/about' },
-    { name: 'Coursework', path: '/coursework' },
-    { name: 'Projects', path: '/projects' },
-    { name: 'Reading List', path: '/reading' },
-    { name: content.sketches.title, path: '/sketches' }
+    { name: 'Home', path: '/', icon: <HomeIcon/> },
+    { name: 'About', path: '/about', icon: <PersonIcon/> },
+    { name: 'Coursework', path: '/coursework', icon: <SchoolIcon/> },
+    // { name: 'Projects', path: '/projects', icon: <WorkIcon/> },
+    { name: 'Reading List', path: '/reading', icon: <MenuBookIcon/> },
+    // { name: content.sketches.title, path: '/sketches', icon: <LightbulbIcon/> },
   ];
 
   const drawerContent = (
@@ -76,7 +65,7 @@ export default function SideMenu() {
             }}
           >
             <ListItemIcon>
-              {index < IconList.length ? IconList[index] : <QuestionMarkIcon />}
+              {page.icon || <QuestionMarkIcon />}
             </ListItemIcon>
             <ListItemText
               primary={page.name}

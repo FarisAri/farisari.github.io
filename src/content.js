@@ -25,7 +25,7 @@ const content = {
 	about: {
 		greeting: "Hi there! 👋",
 		paragraphs: [
-			"I am Faris Ari, a student at Oregon State University pursuing a Bachelor of Science in both Electrical and Computer Engineering and Mathematics, with a minor in Computer Science.",
+			"I am Faris Ari, a student at Oregon State University pursuing a double degree in Electrical and Computer Engineering and Mathematics, with a minor in Computer Science.",
 			"In my free time, I enjoy chess, speedcubing, and basketball.",
 			"I am interested in pure math and in the intersections of ECE, math, and CS, such as algorithms, AI/ML, computer networking, and other related fields.",
 		],

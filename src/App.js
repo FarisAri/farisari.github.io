@@ -27,9 +27,9 @@ import content from './content';
 const allPages = [
   { name: "About", path: "/about" },
   { name: "Coursework", path: "/coursework" },
-  { name: "Projects", path: "/projects" },
+  // { name: "Projects", path: "/projects" },  // hidden for now
   { name: "Reading List", path: "/reading" },
-  { name: content.sketches.title, path: "/sketches" }
+  // { name: content.sketches.title, path: "/sketches" }  // hidden for now
 ];
 
 const headingStyle = { fontSize: "clamp(0.8rem, 3vw, 1rem)", fontFamily: "Helvetica", fontWeight: "bold", margin: 0 };
@@ -257,9 +257,9 @@ const App = () => {
         <Route path="/" element={<Home/>} />
         <Route path="/about" element={<About/>} />
         <Route path="/coursework" element={<Coursework/>} />
-        <Route path="/projects" element={<Projects/>} />
+        {/* <Route path="/projects" element={<Projects/>} /> hidden for now */}
         <Route path="/reading" element={<ReadingList/>} />
-        <Route path="/sketches" element={<Sketches/>} />
+        {/* <Route path="/sketches" element={<Sketches/>} /> hidden for now */}
       </Routes>
     </Router>
   );
