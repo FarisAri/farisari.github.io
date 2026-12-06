@@ -25,9 +25,9 @@ const content = {
 	about: {
 		greeting: "Hi there! 👋",
 		paragraphs: [
-			"I am Faris Ari. Write a sentence or two here about who you are and what you do.",
-			"Write about your interests, hobbies, or what you are working on right now.",
-			"Add anything else you would like visitors to know, with links if you like.",
+			"I am Faris Ari, a student at Oregon State University pursuing a Bachelor of Science in both Electrical and Computer Engineering and Mathematics, with a minor in Computer Science.",
+			"In my free time, I enjoy chess, speedcubing, and basketball.",
+			"I am interested in pure math and in the intersections of ECE, math, and CS, such as algorithms, AI/ML, computer networking, and other related fields.",
 		],
 		image: aboutImage,
 	},
