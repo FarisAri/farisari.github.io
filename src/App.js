@@ -33,7 +33,7 @@ const allPages = [
   // { name: content.sketches.title, path: "/sketches" }  // hidden for now
 ];
 
-const headingStyle = { fontSize: "clamp(0.8rem, 3vw, 1rem)", fontFamily: "Helvetica", fontWeight: "bold", margin: 0 };
+const headingStyle = { fontSize: "clamp(0.8rem, 3vw, 1rem)", fontWeight: "bold", margin: 0 };
 
 const Home = () => {
 	const navigate = useNavigate();
@@ -47,7 +47,7 @@ const Home = () => {
 			/>
 			<br></br>
 
-			<h1 style={{ fontSize: "clamp(1.5rem, 6vw, 3rem)", fontFamily: "Helvetica", fontWeight: "bold", margin: 0, marginBottom: "0.5rem" }}>
+			<h1 style={{ fontSize: "clamp(1.5rem, 6vw, 3rem)", fontWeight: "bold", margin: 0, marginBottom: "0.5rem" }}>
 				{content.name}
 			</h1>
 
@@ -81,10 +81,10 @@ const Home = () => {
 };
 
 const About = () => (
-  <Box sx={{ display: 'flex' }}>
+  <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' } }}>
     <SideMenu />
 
-    <Box sx={{ flexGrow: 1, bgcolor: 'background.default', p: 3 }}>
+    <Box sx={{ flexGrow: 1, bgcolor: 'background.default', p: { xs: 2, md: 5 }, maxWidth: 960, mx: 'auto', width: '100%' }}>
 	  <p style={{fontSize:"300%"}}>{content.about.greeting}</p>
 
       <Grid container spacing={2} alignItems="flex-start">
@@ -120,11 +120,11 @@ const About = () => (
 );
 
 const Coursework = () => (
-	<Box sx={{ display: 'flex' }}>
+	<Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' } }}>
 
 		<SideMenu/>
 
-		<Box sx={{ flexGrow: 1, bgcolor: 'background.default', p: 3 }}>
+		<Box sx={{ flexGrow: 1, bgcolor: 'background.default', p: { xs: 2, md: 5 }, maxWidth: 960, mx: 'auto', width: '100%' }}>
 			<div>
 				<p style={{fontSize:"300%"}}>Coursework</p>
 				<p>{content.coursework.school}</p>
@@ -166,11 +166,11 @@ const Coursework = () => (
 );
 
 const Projects = () => (
-	<Box sx={{ display: 'flex' }}>
+	<Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' } }}>
 
 		<SideMenu/>
 
-		<Box sx={{ flexGrow: 1, bgcolor: 'background.default', p: 3 }}>
+		<Box sx={{ flexGrow: 1, bgcolor: 'background.default', p: { xs: 2, md: 5 }, maxWidth: 960, mx: 'auto', width: '100%' }}>
 			<div>
 				<p style={{fontSize:"300%"}}>Project Gallery</p>
 				<br></br>
@@ -191,11 +191,11 @@ const Projects = () => (
 const Resume = () => {
 	const pdf = process.env.PUBLIC_URL + "/resume.pdf";
 	return (
-		<Box sx={{ display: 'flex' }}>
+		<Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' } }}>
 
 			<SideMenu/>
 
-			<Box sx={{ flexGrow: 1, bgcolor: 'background.default', p: 3 }}>
+			<Box sx={{ flexGrow: 1, bgcolor: 'background.default', p: { xs: 2, md: 5 }, maxWidth: 960, mx: 'auto', width: '100%' }}>
 				<p style={{fontSize:"300%"}}>Resume</p>
 				<p><a href={pdf} target="_blank" rel="noreferrer">Open the PDF in a new tab</a></p>
 				<Box component="iframe" src={pdf} title="Resume"
@@ -206,11 +206,11 @@ const Resume = () => {
 };
 
 const ReadingList = () => (
-	<Box sx={{ display: 'flex' }}>
+	<Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' } }}>
 
 		<SideMenu/>
 
-		<Box sx={{ flexGrow: 1, bgcolor: 'background.default', p: 3 }}>
+		<Box sx={{ flexGrow: 1, bgcolor: 'background.default', p: { xs: 2, md: 5 }, maxWidth: 960, mx: 'auto', width: '100%' }}>
 			<div>
 				<p style={{fontSize:"300%"}}>Reading</p>
 				<p style={{fontSize:"120%"}}>{content.reading.intro}</p>
@@ -228,7 +228,7 @@ const ReadingList = () => (
 											? <a href={book.link} target="_blank" rel="noreferrer"><b>{book.title}</b></a>
 											: <b>{book.title}</b>}
 										{book.author ? <span> by {book.author}</span> : null}
-										{book.note ? <span style={{ color: "#666" }}> — {book.note}</span> : null}
+										{book.note ? <span style={{ color: "#6b6b6b" }}> — {book.note}</span> : null}
 									</Typography>
 								))}
 							</AccordionDetails>
@@ -241,11 +241,11 @@ const ReadingList = () => (
 );
 
 const Sketches = () => (
-	<Box sx={{ display: 'flex' }}>
+	<Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' } }}>
 
 		<SideMenu/>
 
-		<Box sx={{ flexGrow: 1, bgcolor: 'background.default', p: 3 }}>
+		<Box sx={{ flexGrow: 1, bgcolor: 'background.default', p: { xs: 2, md: 5 }, maxWidth: 960, mx: 'auto', width: '100%' }}>
 		<div>
 			<p style={{fontSize:"300%"}}>{content.sketches.title}</p>
 			<p style={{fontSize:"120%"}}>{content.sketches.intro}</p>

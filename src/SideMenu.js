@@ -71,7 +71,7 @@ export default function SideMenu() {
             </ListItemIcon>
             <ListItemText
               primary={page.name}
-              sx={{ ml: -2, fontFamily: "sans-serif" }}
+              sx={{ ml: -2 }}
             />
           </ListItem>
         ))}

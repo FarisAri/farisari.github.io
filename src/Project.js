@@ -55,7 +55,7 @@ export default function Project(props) {
                             {description}
                         </Typography>
                         {hasDetails ? (
-                            <Typography variant="body2" sx={{ mt: 1, color: '#1e7ae3' }}>
+                            <Typography variant="body2" sx={{ mt: 1, color: 'primary.main' }}>
                                 Read more →
                             </Typography>
                         ) : null}
