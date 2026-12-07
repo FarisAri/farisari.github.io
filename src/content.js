@@ -131,11 +131,15 @@ const content = {
 				title: "Finished ✅",
 				books: [
 					{ title: "What Is Good Mathematics?", author: "Terence Tao", link: "https://arxiv.org/abs/math/0702396" },
+					{ title: "Augmenting Long-term Memory", author: "Michael Nielsen", link: "https://augmentingcognition.com/ltm.html" },
 				],
 			},
 			{
-				title: "Want to Read 📚",
-				books: [],
+				title: "Plan to Read 📚",
+				books: [
+					{ title: "Understanding Analysis", author: "Stephen Abbott", link: "https://link.springer.com/book/10.1007/978-1-4939-2712-8" },
+					{ title: "Differential Geometry of Curves and Surfaces", author: "Kristopher Tapp", link: "https://link.springer.com/book/10.1007/978-3-319-39799-3" },
+				],
 			},
 		],
 	},
