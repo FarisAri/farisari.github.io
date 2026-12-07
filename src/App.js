@@ -1,5 +1,5 @@
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 
 import './App.css';
 import React from 'react'
@@ -265,10 +265,25 @@ const Sketches = () => (
 	</Box>
 );
 
+// Counts a page view in GoatCounter each time the page changes.
+const PageTracker = () => {
+  const { pathname } = useLocation();
+  React.useEffect(() => {
+    let tries = 0;
+    const send = () => {
+      if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: pathname });
+      else if (tries++ < 20) setTimeout(send, 250);
+    };
+    send();
+  }, [pathname]);
+  return null;
+};
+
 const App = () => {
   React.useEffect(() => { document.title = content.name; }, []);
   return (
     <Router basename="/">
+      <PageTracker/>
       <Routes>
         <Route path="/" element={<Home/>} />
         <Route path="/about" element={<About/>} />
