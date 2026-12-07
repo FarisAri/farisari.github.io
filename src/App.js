@@ -34,19 +34,20 @@ const allPages = [
   // { name: content.sketches.title, path: "/sketches" }  // hidden for now
 ];
 
+const avatarSize = { xs: "min(150px, 25dvh)", sm: "min(250px, 35dvh)", md: "min(384px, 42dvh)" };
+
 const headingStyle = { fontSize: "clamp(0.8rem, 3vw, 1rem)", fontWeight: "bold", margin: 0 };
 
 const Home = () => {
 	const navigate = useNavigate();
 	const { links } = content;
 	return (
-		<div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", minHeight: "100vh", boxSizing: "border-box", padding: "2rem 0" }}>
+		<div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "100dvh", overflow: "hidden", boxSizing: "border-box", padding: "1rem 0" }}>
 			<Avatar
 				alt={content.name}
 				src={content.avatar}
-				sx={{ width: { xs: 150, sm: 250, md: 384 }, height: { xs: 150, sm: 250, md: 384 }, mb: 2 }}
+				sx={{ width: avatarSize, height: avatarSize, mb: 2 }}
 			/>
-			<br></br>
 
 			<h1 style={{ fontSize: "clamp(1.5rem, 6vw, 3rem)", fontWeight: "bold", margin: 0, marginBottom: "0.5rem" }}>
 				{content.name}
