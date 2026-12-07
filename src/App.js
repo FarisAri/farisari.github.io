@@ -12,6 +12,7 @@ import Avatar from '@mui/material/Avatar';
 import Box from '@mui/material/Box';
 import Grid from '@mui/material/Grid';
 import LinkedInIcon from '@mui/icons-material/LinkedIn';
+import EmailIcon from '@mui/icons-material/Email';
 import GitHubIcon from '@mui/icons-material/GitHub';
 import YouTubeIcon from '@mui/icons-material/YouTube';
 import Accordion from '@mui/material/Accordion';
@@ -72,6 +73,7 @@ const Home = () => {
 
 			<Stack spacing={2} direction="row">
 				{links.youtube ? <a href={links.youtube} target="_blank" rel="noreferrer"><YouTubeIcon/></a> : null}
+				{content.email ? <a href={`mailto:${content.email}`} aria-label="Email"><EmailIcon/></a> : null}
 				{links.github ? <a href={links.github} target="_blank" rel="noreferrer"><GitHubIcon/></a> : null}
 				{links.linkedin ? <a href={links.linkedin} target="_blank" rel="noreferrer"><LinkedInIcon/></a> : null}
 			</Stack>
