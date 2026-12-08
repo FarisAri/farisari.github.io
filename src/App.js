@@ -28,7 +28,7 @@ import content from './content';
 const allPages = [
   { name: "About", path: "/about" },
   { name: "Coursework", path: "/coursework" },
-  // { name: "Projects", path: "/projects" },  // hidden for now
+  { name: "Projects", path: "/projects" },
   { name: "Reading", path: "/reading" },
   { name: "Resume", path: "/resume" },
   // { name: content.sketches.title, path: "/sketches" }  // hidden for now
@@ -288,7 +288,7 @@ const App = () => {
         <Route path="/" element={<Home/>} />
         <Route path="/about" element={<About/>} />
         <Route path="/coursework" element={<Coursework/>} />
-        {/* <Route path="/projects" element={<Projects/>} /> hidden for now */}
+        <Route path="/projects" element={<Projects/>} />
         <Route path="/reading" element={<ReadingList/>} />
         <Route path="/resume" element={<Resume/>} />
         {/* <Route path="/sketches" element={<Sketches/>} /> hidden for now */}
