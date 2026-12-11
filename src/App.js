@@ -1,5 +1,5 @@
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
 
 import './App.css';
 import React from 'react'
@@ -7,6 +7,7 @@ import Button from '@mui/material/Button';
 import SideMenu from './SideMenu'
 import Project from './Project'
 import Sketch from './Sketch'
+import Chess from './Chess'
 import Stack from '@mui/material/Stack';
 import Avatar from '@mui/material/Avatar';
 import Box from '@mui/material/Box';
@@ -96,7 +97,9 @@ const About = () => (
           <Stack spacing={2}>
             {content.about.paragraphs.map((text, idx) => (
               <Typography key={idx} sx={{ fontSize: "clamp(1rem, 3vw, 1.2rem)" }}>
-                {text}
+                {Array.isArray(text)
+                  ? text.map((part, i) => typeof part === "string" ? part : <Link key={i} to={part.to}>{part.text}</Link>)
+                  : text}
               </Typography>
             ))}
           </Stack>
@@ -291,6 +294,7 @@ const App = () => {
         {/* <Route path="/projects" element={<Projects/>} /> hidden for now */}
         <Route path="/reading" element={<ReadingList/>} />
         <Route path="/resume" element={<Resume/>} />
+        <Route path="/chess" element={<Chess/>} />
         {/* <Route path="/sketches" element={<Sketches/>} /> hidden for now */}
       </Routes>
     </Router>

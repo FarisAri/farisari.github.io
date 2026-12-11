@@ -26,10 +26,16 @@ const content = {
 		greeting: "Hi there! 👋",
 		paragraphs: [
 			"I am Faris Ari, a student at Oregon State University pursuing a double degree in Electrical and Computer Engineering and Mathematics, with a minor in Computer Science.",
-			"In my free time, I enjoy chess, speedcubing, and basketball.",
+			// A paragraph can also be a list of pieces; { text, to } is a link to a page on this site.
+			["In my free time, I enjoy ", { text: "chess", to: "/chess" }, ", speedcubing, and basketball."],
 			"I am interested in pure math and in the intersections of ECE, math, and CS, such as algorithms, AI/ML, computer networking, and other related fields.",
 		],
 		image: aboutImage,
+	},
+
+	// The Chess page (linked from About) loads games for this chess.com account.
+	chess: {
+		username: "eudoxusOne",
 	},
 
 	coursework: {
