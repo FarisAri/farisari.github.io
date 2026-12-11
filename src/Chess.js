@@ -60,15 +60,60 @@ function Tooltip({ tip }) {
 	);
 }
 
-function Heatmap({ games }) {
+const DRAWS = ['agreed', 'repetition', 'stalemate', 'insufficient', '50move', 'timevsinsufficient'];
+const HOW = {
+	checkmated: 'checkmate', resigned: 'resignation', timeout: 'time', abandoned: 'abandonment',
+	agreed: 'agreement', repetition: 'repetition', stalemate: 'stalemate', insufficient: 'insufficient material',
+	'50move': '50-move rule', timevsinsufficient: 'time vs. insufficient material',
+};
+const OUTCOME_COLOR = { Win: '#216e39', Loss: '#a12c2c', Draw: MUTED };
+
+function describe(g, me) {
+	const mine = g.white.username.toLowerCase() === me ? g.white : g.black;
+	const opp = mine === g.white ? g.black : g.white;
+	const outcome = mine.result === 'win' ? 'Win' : DRAWS.includes(mine.result) ? 'Draw' : 'Loss';
+	const reason = HOW[outcome === 'Win' ? opp.result : mine.result] || '';
+	return { mine, opp, outcome, reason, color: mine === g.white ? 'White' : 'Black' };
+}
+
+function DayGames({ day, games, me }) {
+	return (
+		<Box sx={{ mt: 2, pt: 2, borderTop: `1px solid ${GRID}` }}>
+			<Typography sx={{ fontWeight: 600, mb: 1 }}>
+				{fmtDate(day)}: {games.length} game{games.length === 1 ? '' : 's'}
+			</Typography>
+			{games.length === 0 ? <Typography color="text.secondary">No games this day.</Typography> : null}
+			{games.map((g) => {
+				const d = describe(g, me);
+				return (
+					<Box key={g.url || g.end_time} sx={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '0 12px', py: 0.5 }}>
+						<span style={{ fontWeight: 700, color: OUTCOME_COLOR[d.outcome], width: 40 }}>{d.outcome}</span>
+						<span>
+							vs <b>{d.opp.username}</b> ({d.opp.rating})
+							<span style={{ color: MUTED }}>
+								{' '}· {d.color} · {g.time_class}{d.reason ? ` · by ${d.reason}` : ''}
+							</span>
+						</span>
+						{g.url ? <a href={g.url} target="_blank" rel="noreferrer" style={{ fontSize: 14 }}>view game</a> : null}
+					</Box>
+				);
+			})}
+		</Box>
+	);
+}
+
+function Heatmap({ games, me }) {
 	const [tip, setTip] = React.useState(null);
+	const [selected, setSelected] = React.useState(null);
 	const scroller = React.useRef(null);
 
-	const counts = {};
+	const byDay = {};
 	games.forEach((g) => {
 		const k = dayKey(new Date(g.end_time * 1000));
-		counts[k] = (counts[k] || 0) + 1;
+		(byDay[k] = byDay[k] || []).push(g);
 	});
+	const counts = {};
+	Object.keys(byDay).forEach((k) => { counts[k] = byDay[k].length; });
 
 	// 53 week-columns ending this week, Sunday at the top like GitHub.
 	const today = new Date(); today.setHours(0, 0, 0, 0);
@@ -104,9 +149,13 @@ function Heatmap({ games }) {
 					))}
 					{cells.map((c) => {
 						const l = level(c.n);
+						const isSel = selected && dayKey(selected) === dayKey(c.d);
 						return (
 							<rect key={c.x + '-' + c.y} x={c.x} y={c.y} width={CELL} height={CELL} rx={2}
 								fill={l < 0 ? EMPTY : GREENS[l]}
+								stroke={isSel ? ACCENT : 'none'} strokeWidth={isSel ? 2 : 0}
+								style={{ cursor: 'pointer' }}
+								onClick={() => setSelected(isSel ? null : c.d)}
 								onMouseEnter={(e) => {
 									const b = e.target.getBoundingClientRect();
 									setTip({ x: b.left + b.width / 2, y: b.top, text: `${c.n === 0 ? 'No' : c.n} game${c.n === 1 ? '' : 's'} on ${fmtDate(c.d)}` });
@@ -125,6 +174,9 @@ function Heatmap({ games }) {
 				))}
 				<span style={{ marginLeft: 4 }}>More</span>
 			</Box>
+			{selected
+				? <DayGames day={selected} games={(byDay[dayKey(selected)] || []).slice().reverse()} me={me} />
+				: <Typography sx={{ mt: 1, fontSize: 14, color: MUTED }}>Click a day to see its games.</Typography>}
 			<Tooltip tip={tip} />
 		</>
 	);
@@ -245,7 +297,7 @@ export default function Chess() {
 					<>
 						<Paper sx={{ p: { xs: 2, md: 3 }, mb: 3 }}>
 							<Typography variant="h6" sx={{ mb: 1 }}>Games played</Typography>
-							<Heatmap games={games} />
+							<Heatmap games={games} me={me} />
 						</Paper>
 
 						<Paper sx={{ p: { xs: 2, md: 3 } }}>
