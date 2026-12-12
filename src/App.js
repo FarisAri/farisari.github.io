@@ -98,7 +98,7 @@ const About = () => (
             {content.about.paragraphs.map((text, idx) => (
               <Typography key={idx} sx={{ fontSize: "clamp(1rem, 3vw, 1.2rem)" }}>
                 {Array.isArray(text)
-                  ? text.map((part, i) => typeof part === "string" ? part : <Link key={i} to={part.to}>{part.text}</Link>)
+                  ? text.map((part, i) => typeof part === "string" ? part : <Link key={i} to={part.to}><b>{part.text}</b></Link>)
                   : text}
               </Typography>
             ))}
