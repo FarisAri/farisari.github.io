@@ -13,9 +13,9 @@ const API = 'https://api.chess.com/pub/player/';
 const DAY = 86400000;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-// Heatmap: one green hue, light -> dark (GitHub's steps). Empty days use a warm gray that sits on the page color.
+// Heatmap: the site's purple, light -> dark. Empty days use a warm gray that sits on the page color.
 const EMPTY = '#e7e3da';
-const GREENS = ['#9be9a8', '#40c463', '#30a14e', '#216e39'];
+const SHADES = ['#cdb3e0', '#9d6fc0', '#6a2f93', '#40045c'];
 const level = (n) => (n === 0 ? -1 : n <= 2 ? 0 : n <= 5 ? 1 : n <= 9 ? 2 : 3);
 const LEGEND = ['No games', '1–2 games', '3–5 games', '6–9 games', '10+ games'];
 
@@ -66,7 +66,7 @@ const HOW = {
 	agreed: 'agreement', repetition: 'repetition', stalemate: 'stalemate', insufficient: 'insufficient material',
 	'50move': '50-move rule', timevsinsufficient: 'time vs. insufficient material',
 };
-const OUTCOME_COLOR = { Win: '#216e39', Loss: '#a12c2c', Draw: MUTED };
+const OUTCOME_COLOR = { Win: ACCENT, Loss: '#9b3b4a', Draw: MUTED };
 
 function describe(g, me) {
 	const mine = g.white.username.toLowerCase() === me ? g.white : g.black;
@@ -152,8 +152,7 @@ function Heatmap({ games, me }) {
 						const isSel = selected && dayKey(selected) === dayKey(c.d);
 						return (
 							<rect key={c.x + '-' + c.y} x={c.x} y={c.y} width={CELL} height={CELL} rx={2}
-								fill={l < 0 ? EMPTY : GREENS[l]}
-								stroke={isSel ? ACCENT : 'none'} strokeWidth={isSel ? 2 : 0}
+								fill={l < 0 ? EMPTY : SHADES[l]}
 								style={{ cursor: 'pointer' }}
 								onClick={() => setSelected(isSel ? null : c.d)}
 								onMouseEnter={(e) => {
@@ -165,11 +164,15 @@ function Heatmap({ games, me }) {
 							</rect>
 						);
 					})}
+					{cells.filter((c) => selected && dayKey(selected) === dayKey(c.d)).map((c) => (
+						<rect key="sel" x={c.x - 2} y={c.y - 2} width={CELL + 4} height={CELL + 4} rx={3}
+							fill="none" stroke={INK} strokeWidth={1.5} pointerEvents="none" />
+					))}
 				</svg>
 			</Box>
 			<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '3px', mt: 1, fontSize: 12, color: MUTED }}>
 				<span style={{ marginRight: 4 }}>Less</span>
-				{[EMPTY, ...GREENS].map((c, i) => (
+				{[EMPTY, ...SHADES].map((c, i) => (
 					<span key={c} title={LEGEND[i]} style={{ width: CELL, height: CELL, borderRadius: 2, background: c, display: 'inline-block' }} />
 				))}
 				<span style={{ marginLeft: 4 }}>More</span>
