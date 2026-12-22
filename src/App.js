@@ -8,6 +8,7 @@ import Grid from '@mui/material/Grid';
 import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
+import useMediaQuery from '@mui/material/useMediaQuery';
 
 import Chess from './Chess';
 import Home from './Home';
@@ -111,6 +112,26 @@ const Resume = () => {
 	);
 };
 
+const Geometry = () => {
+	const { title, intro, app, github, image, imageAlt } = content.geometry;
+	const url = `${process.env.PUBLIC_URL}${app}`;
+	// On phones the 3D model would trap scrolling inside the page, so they get a picture that opens the app.
+	const embed = useMediaQuery((theme) => theme.breakpoints.up('md'), { noSsr: true });
+	return (
+		<Page title={title} intro={intro} wide>
+			<Stack direction="row" spacing={1.5} sx={{ mb: 2 }}>
+				<Button variant="contained" disableElevation component="a" href={url} target="_blank" rel="noreferrer">Open full screen</Button>
+				<Button variant="outlined" component="a" href={github} target="_blank" rel="noreferrer">View code</Button>
+			</Stack>
+			<Card sx={{ lineHeight: 0 }}>
+				{embed
+					? <iframe src={url} title={title} style={{ width: '100%', height: 'calc(100vh - 270px)', minHeight: 560, border: 0 }} />
+					: <External href={url}><img src={image} alt={`${imageAlt}. Opens the app.`} width="908" height="681" style={{ width: '100%', height: 'auto' }} /></External>}
+			</Card>
+		</Page>
+	);
+};
+
 const ReadingList = () => (
 	<Page title="Reading" intro={content.reading.intro}>
 		<Stack spacing={2}>
@@ -185,6 +206,7 @@ const elements = {
 	'/projects': <Projects />,
 	'/reading': <ReadingList />,
 	'/chess': <Chess />,
+	'/geometry': <Geometry />,
 	'/resume': <Resume />,
 	'/sketches': <Sketches />,
 };

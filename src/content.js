@@ -3,6 +3,7 @@
 
 import avatar from './static/avatar.webp';
 import aboutImage from './static/about.jpg';
+import geometryImage from './static/geometry.jpg';
 import kallikoreImage from './static/kallikore.gif';
 import sketch1 from './static/sketch1.svg';
 import sketch2 from './static/sketch2.svg';
@@ -32,6 +33,7 @@ const content = {
 			"/projects": "Things I've built",
 			"/reading": "Books, articles, and papers",
 			"/chess": "My games and rating, live",
+			"/geometry": "Curved surfaces in 3D, live",
 			"/resume": "Experience, projects, and skills",
 			"/sketches": "Selected sketches",
 		},
@@ -52,6 +54,16 @@ const content = {
 	// The Chess page (linked from About) loads games for this chess.com account.
 	chess: {
 		username: "eudoxusOne",
+	},
+
+	// The Geometry page. The app itself is public/curvature-cabinet/index.html.
+	geometry: {
+		title: "Curvature Cabinet",
+		intro: "An interactive 3D lab for differential geometry. Slide the brass pin over a surface and watch its curvature, geodesics, and parallel transport update live.",
+		app: "/curvature-cabinet/",
+		github: "https://github.com/FarisAri/Curvature-Cabinet",
+		image: geometryImage,
+		imageAlt: "A torus colored by its curvature, with a brass pin and arrows showing how it bends",
 	},
 
 	coursework: {

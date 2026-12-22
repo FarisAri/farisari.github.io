@@ -26,6 +26,10 @@ const PawnIcon = () => (
 	<SvgIcon><path d="M12 3a4 4 0 0 0-2.6 7.04H8v2h2.2c-.1 2.7-.9 4.6-2.7 5.96h9c-1.8-1.36-2.6-3.26-2.7-5.96H16v-2h-1.4A4 4 0 0 0 12 3zM6 19h12v2H6z" /></SvgIcon>
 );
 
+const TorusIcon = () => (
+	<SvgIcon><path fillRule="evenodd" d="M12 5C6.5 5 2 8.1 2 12s4.5 7 10 7 10-3.1 10-7-4.5-7-10-7zm0 4c2.8 0 5 1 5 2.2s-2.2 2.2-5 2.2-5-1-5-2.2S9.2 9 12 9z" /></SvgIcon>
+);
+
 const icons = {
 	'/': <HomeIcon />,
 	'/about': <PersonIcon />,
@@ -33,6 +37,7 @@ const icons = {
 	'/projects': <WorkIcon />,
 	'/reading': <MenuBookIcon />,
 	'/chess': <PawnIcon />,
+	'/geometry': <TorusIcon />,
 	'/resume': <DescriptionIcon />,
 	'/sketches': <BrushIcon />,
 };
