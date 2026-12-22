@@ -20,6 +20,8 @@ const theme = createTheme({
   typography: {
     fontFamily: '"Source Sans 3", "Source Sans Pro", "Helvetica Neue", Arial, sans-serif',
     fontSize: 15,
+    h1: { fontSize: '2.5rem', fontWeight: 700, lineHeight: 1.15, letterSpacing: '-0.01em' }, // page titles
+    h2: { fontSize: '1.2rem', fontWeight: 600, lineHeight: 1.3 }, // panel titles
     button: { textTransform: 'none', fontWeight: 600, fontSize: '1rem' },
   },
   shape: { borderRadius: 8 },
@@ -36,16 +38,6 @@ const theme = createTheme({
       styleOverrides: {
         root: { backgroundImage: 'none' },
         elevation1: { boxShadow: 'none', border: `1px solid ${colors.border}` },
-      },
-    },
-    MuiAccordion: {
-      styleOverrides: {
-        root: {
-          boxShadow: 'none',
-          border: `1px solid ${colors.border}`,
-          borderRadius: 8,
-          '&:before': { display: 'none' },
-        },
       },
     },
     MuiCard: {

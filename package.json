@@ -23,6 +23,8 @@
   "scripts": {
     "start": "react-scripts start",
     "build": "react-scripts build",
+    "postbuild": "node scripts/postbuild.js",
+    "resume-preview": "pdftoppm -jpeg -r 130 -f 1 -l 1 -singlefile public/resume.pdf public/resume-preview",
     "test": "react-scripts test",
     "eject": "react-scripts eject"
   },

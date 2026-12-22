@@ -5,7 +5,9 @@ Built with React. Layout based on [jianzhi-1.github.io](https://github.com/jianz
 ## Editing
 
 - Text and links: `src/content.js`
+- Pages in the menu, their titles and descriptions: `src/pages.json` (set `"hidden": true` to hide a page)
 - Images: `src/static/` (then point to them in `src/content.js`)
+- Resume: replace `public/resume.pdf`. The picture of it shown on phones is remade when the site is published.
 
 ## Publishing
 

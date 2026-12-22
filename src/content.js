@@ -1,5 +1,5 @@
 // All the text, links and images on the site live in this file.
-// Replace the placeholders below with your own information.
+// To hide or show a page, change "hidden" for it in pages.json.
 
 import avatar from './static/avatar.webp';
 import aboutImage from './static/about.jpg';
@@ -22,6 +22,21 @@ const content = {
 		linkedin: "https://www.linkedin.com/in/farisari/",
 	},
 
+	home: {
+		tagline: "I study Electrical and Computer Engineering and Mathematics at Oregon State University.",
+		// The line next to each page name. Coursework and Reading fill themselves in
+		// from the lists below; the text here is what they show if there is nothing current.
+		notes: {
+			"/about": "My studies, interests, and hobbies",
+			"/coursework": "Courses I've taken, term by term",
+			"/projects": "Things I've built",
+			"/reading": "Books, articles, and papers",
+			"/chess": "My games and rating, live",
+			"/resume": "Experience, projects, and skills",
+			"/sketches": "Selected sketches",
+		},
+	},
+
 	about: {
 		greeting: "Hi there! 👋",
 		paragraphs: [
@@ -31,6 +46,7 @@ const content = {
 			"I am interested in pure math and in the intersections of ECE, math, and CS, such as algorithms, AI/ML, computer networking, and other related fields.",
 		],
 		image: aboutImage,
+		imageAlt: "Faris smiling and giving a thumbs up next to a white llama",
 	},
 
 	// The Chess page (linked from About) loads games for this chess.com account.
@@ -39,8 +55,9 @@ const content = {
 	},
 
 	coursework: {
-		school: "@ Oregon State University",
-		// Each term: a title and a list of courses.
+		school: "Courses at Oregon State University, newest first.",
+		// Each term: a title and a list of courses, oldest term first. The page marks the
+		// current and upcoming terms by itself from titles like "Winter 2027".
 		// A course is [code, name] or [code, name, link to notes, ...more links].
 		terms: [
 			{

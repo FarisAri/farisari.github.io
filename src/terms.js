@@ -1,0 +1,25 @@
+// Works out whether a term such as "Winter 2027 ❄️" is happening now or still ahead.
+// Rough Oregon State term dates, as [month, day] of the first and last day.
+const DATES = {
+	Winter: [[1, 1], [3, 25]],
+	Spring: [[3, 26], [6, 15]],
+	Summer: [[6, 16], [9, 15]],
+	Fall: [[9, 16], [12, 15]],
+};
+
+export function termStatus(title, today = new Date()) {
+	const match = title.match(/^(Winter|Spring|Summer|Fall) (\d{4})/);
+	if (!match) return null;
+	const year = Number(match[2]);
+	const [[startMonth, startDay], [endMonth, endDay]] = DATES[match[1]];
+	if (today < new Date(year, startMonth - 1, startDay)) return 'upcoming';
+	if (today < new Date(year, endMonth - 1, endDay + 1)) return 'current';
+	return 'past';
+}
+
+// The term happening now or, between terms, the next one.
+export function activeTerm(terms, today = new Date()) {
+	return terms.find((t) => termStatus(t.title, today) === 'current')
+		|| terms.find((t) => termStatus(t.title, today) === 'upcoming')
+		|| null;
+}

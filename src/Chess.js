@@ -3,14 +3,13 @@ import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import Paper from '@mui/material/Paper';
 import CircularProgress from '@mui/material/CircularProgress';
-import SideMenu from './SideMenu';
+import Page from './Page';
 import content from './content';
 
 // Games come straight from the public chess.com API, in the visitor's browser,
 // so this page updates on its own.
 
 const API = 'https://api.chess.com/pub/player/';
-const DAY = 86400000;
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 // Heatmap: the site's purple, light -> dark. Empty days use a warm gray that sits on the page color.
@@ -27,10 +26,17 @@ const ACCENT = '#40045c';
 const dayKey = (d) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 const fmtDate = (d) => `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
 
-async function fetchJSON(url) {
-	const r = await fetch(url);
-	if (!r.ok) throw new Error(`${r.status} ${url}`);
-	return r.json();
+// Tries a second time after a short wait, since chess.com sometimes turns away a quick run of requests.
+async function fetchJSON(url, retries = 1) {
+	try {
+		const r = await fetch(url);
+		if (!r.ok) throw new Error(`${r.status} ${url}`);
+		return await r.json();
+	} catch (e) {
+		if (retries === 0) throw e;
+		await new Promise((resolve) => setTimeout(resolve, 1500));
+		return fetchJSON(url, retries - 1);
+	}
 }
 
 // Fetch every monthly archive, a few at a time (chess.com rate-limits parallel requests).
@@ -117,7 +123,7 @@ function Heatmap({ games, me }) {
 
 	// 53 week-columns ending this week, Sunday at the top like GitHub.
 	const today = new Date(); today.setHours(0, 0, 0, 0);
-	const start = new Date(today.getTime() - (52 * 7 + today.getDay()) * DAY);
+	const start = new Date(today); start.setDate(today.getDate() - (52 * 7 + today.getDay()));
 	const CELL = 11, GAP = 3, STEP = CELL + GAP, LEFT = 30, TOP = 18;
 	const cells = [];
 	const monthLabels = [];
@@ -133,6 +139,16 @@ function Heatmap({ games, me }) {
 	}
 	const width = LEFT + 53 * STEP, height = TOP + 7 * STEP;
 
+	// Arrow keys move the selected day, for people not using a mouse.
+	const onKeyDown = (e) => {
+		const move = { ArrowLeft: -7, ArrowRight: 7, ArrowUp: -1, ArrowDown: 1 }[e.key];
+		if (!move) return;
+		e.preventDefault();
+		const d = new Date(selected || today);
+		if (selected) d.setDate(d.getDate() + move);
+		if (d >= start && d <= today) setSelected(d);
+	};
+
 	React.useEffect(() => {
 		if (scroller.current) scroller.current.scrollLeft = scroller.current.scrollWidth;
 	}, []);
@@ -141,8 +157,9 @@ function Heatmap({ games, me }) {
 		<>
 			<Typography sx={{ mb: 1 }}><b>{total}</b> games in the last year</Typography>
 			<Box ref={scroller} sx={{ overflowX: 'auto' }}>
-				<svg width={width} height={height} role="img" aria-label={`Chess games per day: ${total} in the last year`}
-					style={{ display: 'block', fontFamily: 'inherit' }}>
+				<svg width={width} height={height} role="img" tabIndex={0} onKeyDown={onKeyDown}
+					aria-label={`Chess games per day: ${total} in the last year. Use the arrow keys to pick a day.`}
+					style={{ display: 'block', fontFamily: 'inherit', outlineOffset: -2 }}>
 					{monthLabels.map((m) => <text key={m.x} x={m.x} y={10} fontSize={11} fill={MUTED}>{m.text}</text>)}
 					{[['Mon', 1], ['Wed', 3], ['Fri', 5]].map(([t, r]) => (
 						<text key={t} x={0} y={TOP + r * STEP + CELL - 1} fontSize={11} fill={MUTED}>{t}</text>
@@ -160,7 +177,6 @@ function Heatmap({ games, me }) {
 									setTip({ x: b.left + b.width / 2, y: b.top, text: `${c.n === 0 ? 'No' : c.n} game${c.n === 1 ? '' : 's'} on ${fmtDate(c.d)}` });
 								}}
 								onMouseLeave={() => setTip(null)}>
-								<title>{`${c.n} games on ${fmtDate(c.d)}`}</title>
 							</rect>
 						);
 					})}
@@ -177,9 +193,9 @@ function Heatmap({ games, me }) {
 				))}
 				<span style={{ marginLeft: 4 }}>More</span>
 			</Box>
-			{selected
+			<div aria-live="polite">{selected
 				? <DayGames day={selected} games={(byDay[dayKey(selected)] || []).slice().reverse()} me={me} />
-				: <Typography sx={{ mt: 1, fontSize: 14, color: MUTED }}>Click a day to see its games.</Typography>}
+				: <Typography sx={{ mt: 1, fontSize: 14, color: MUTED }}>Click a day to see its games.</Typography>}</div>
 			<Tooltip tip={tip} />
 		</>
 	);
@@ -187,7 +203,16 @@ function Heatmap({ games, me }) {
 
 function RatingChart({ points }) {
 	const [hover, setHover] = React.useState(null);
-	const W = 860, H = 300, L = 44, R = 16, T = 16, B = 28;
+	// Drawn at its real width so the labels stay readable on phones.
+	const box = React.useRef(null);
+	const [W, setW] = React.useState(860);
+	React.useLayoutEffect(() => {
+		const measure = () => { if (box.current && box.current.clientWidth) setW(box.current.clientWidth); };
+		measure();
+		window.addEventListener('resize', measure);
+		return () => window.removeEventListener('resize', measure);
+	}, []);
+	const H = W < 500 ? 220 : 300, L = 44, R = 16, T = 16, B = 28;
 	const t0 = points[0].t, t1 = points[points.length - 1].t || t0 + 1;
 	const rs = points.map((p) => p.r);
 	const lo = Math.floor((Math.min(...rs) - 20) / 50) * 50;
@@ -205,7 +230,7 @@ function RatingChart({ points }) {
 	const d = new Date(t0); d.setDate(1); d.setHours(0, 0, 0, 0); d.setMonth(d.getMonth() + 1);
 	const allMonths = [];
 	while (d.getTime() <= t1) { allMonths.push(new Date(d)); d.setMonth(d.getMonth() + 1); }
-	const every = Math.max(1, Math.ceil(allMonths.length / 7));
+	const every = Math.max(1, Math.ceil(allMonths.length / (W < 500 ? 4 : 7)));
 	allMonths.forEach((m, i) => { if (i % every === 0) xTicks.push(m); });
 	const multiYear = new Date(t0).getFullYear() !== new Date(t1).getFullYear();
 
@@ -222,7 +247,7 @@ function RatingChart({ points }) {
 	const hp = hover != null ? points[hover] : null;
 
 	return (
-		<Box sx={{ position: 'relative' }}>
+		<Box ref={box} sx={{ position: 'relative' }}>
 			<svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label="Rapid rating over time"
 				style={{ display: 'block', fontFamily: 'inherit', touchAction: 'pan-y' }}
 				onMouseMove={onMove} onMouseLeave={() => setHover(null)} onTouchStart={(e) => onMove(e.touches[0] ? { currentTarget: e.currentTarget, clientX: e.touches[0].clientX } : e)}>
@@ -281,44 +306,40 @@ export default function Chess() {
 		.filter((g) => g.time_class === 'rapid')
 		.map((g) => {
 			const side = g.white.username.toLowerCase() === me ? g.white : g.black;
-			return { t: g.end_time * 1000, r: side.rating };
+			return { t: g.end_time * 1000, r: side.rating, outcome: describe(g, me).outcome };
 		});
+	const count = (outcome) => rapid.filter((p) => p.outcome === outcome).length;
 
 	return (
-		<Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' } }}>
-			<SideMenu />
-			<Box sx={{ flexGrow: 1, bgcolor: 'background.default', p: { xs: 2, md: 5 }, maxWidth: 960, mx: 'auto', width: '100%' }}>
-				<p style={{ fontSize: '300%' }}>Chess ♟️</p>
-				<p style={{ fontSize: '120%' }}>
-					My games on <a href={`https://www.chess.com/member/${username}`} target="_blank" rel="noreferrer">chess.com ({username})</a>, updated live.
-				</p>
+		<Page title="Chess ♟️" intro={
+			<>My games on <a href={`https://www.chess.com/member/${username}`} target="_blank" rel="noreferrer">chess.com ({username})</a>, updated live.</>
+		}>
+			{error ? <Typography color="text.secondary">Couldn't load games from chess.com right now. Try again later.</Typography> : null}
+			{!games && !error ? <Box role="status" sx={{ display: 'flex', alignItems: 'center', gap: 1.5, color: MUTED }}><CircularProgress size={24} sx={{ color: ACCENT }} />Loading games from chess.com…</Box> : null}
 
-				{error ? <Typography color="text.secondary">Couldn't load games from chess.com right now. Try again later.</Typography> : null}
-				{!games && !error ? <CircularProgress size={28} sx={{ color: ACCENT }} /> : null}
+			{games ? (
+				<>
+					<Paper sx={{ p: { xs: 2, md: 3 }, mb: 3 }}>
+						<Typography variant="h2" sx={{ mb: 1 }}>Games played</Typography>
+						<Heatmap games={games} me={me} />
+					</Paper>
 
-				{games ? (
-					<>
-						<Paper sx={{ p: { xs: 2, md: 3 }, mb: 3 }}>
-							<Typography variant="h6" sx={{ mb: 1 }}>Games played</Typography>
-							<Heatmap games={games} me={me} />
-						</Paper>
-
-						<Paper sx={{ p: { xs: 2, md: 3 } }}>
-							<Typography variant="h6" sx={{ mb: 1 }}>Rapid rating</Typography>
-							{rapid.length > 1 ? (
-								<>
-									<Box sx={{ display: 'flex', gap: 5, mb: 2 }}>
-										<Stat label="Current" value={rapid[rapid.length - 1].r} />
-										<Stat label="Peak" value={Math.max(...rapid.map((p) => p.r))} />
-										<Stat label="Rapid games" value={rapid.length} />
-									</Box>
-									<RatingChart points={rapid} />
-								</>
-							) : <Typography color="text.secondary">Not enough rapid games yet.</Typography>}
-						</Paper>
-					</>
-				) : null}
-			</Box>
-		</Box>
+					<Paper sx={{ p: { xs: 2, md: 3 } }}>
+						<Typography variant="h2" sx={{ mb: 1 }}>Rapid rating</Typography>
+						{rapid.length > 1 ? (
+							<>
+								<Box sx={{ display: 'flex', flexWrap: 'wrap', gap: { xs: '12px 28px', sm: 5 }, mb: 2 }}>
+									<Stat label="Current" value={rapid[rapid.length - 1].r} />
+									<Stat label="Peak" value={Math.max(...rapid.map((p) => p.r))} />
+									<Stat label="Rapid games" value={rapid.length} />
+									<Stat label="Won / drawn / lost" value={`${count('Win')} / ${count('Draw')} / ${count('Loss')}`} />
+								</Box>
+								<RatingChart points={rapid} />
+							</>
+						) : <Typography color="text.secondary">Not enough rapid games yet.</Typography>}
+					</Paper>
+				</>
+			) : null}
+		</Page>
 	);
 }
