@@ -24,7 +24,7 @@ const LINKS = [
 
 function LinkButtons(props) {
     return LINKS.map(([key, label]) => props[key]
-        ? <Button key={key} size="small"><a href={props[key]} target="_blank" rel="noreferrer" className="button">{label}</a></Button>
+        ? <Button key={key} size="small" component="a" href={props[key]} target="_blank" rel="noreferrer">{label}</Button>
         : null);
 }
 

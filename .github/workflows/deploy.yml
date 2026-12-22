@@ -24,12 +24,13 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
+      # Keeps the picture on the Resume page in step with resume.pdf.
+      - run: sudo apt-get update && sudo apt-get install -y poppler-utils && npm run resume-preview
+        continue-on-error: true
       - run: npm run build
         env:
           NODE_OPTIONS: --openssl-legacy-provider
           CI: false
-      # Lets links such as /about load the app directly.
-      - run: cp build/index.html build/404.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: build

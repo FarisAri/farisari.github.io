@@ -1,0 +1,10 @@
+[
+  { "name": "Home", "path": "/", "title": "", "description": "Faris Ari studies Electrical and Computer Engineering and Mathematics at Oregon State University." },
+  { "name": "About", "path": "/about", "title": "About", "description": "About Faris Ari: studies, interests, and hobbies." },
+  { "name": "Coursework", "path": "/coursework", "title": "Coursework", "description": "Courses Faris Ari has taken at Oregon State University, term by term." },
+  { "name": "Projects", "path": "/projects", "title": "Projects", "description": "Projects by Faris Ari.", "hidden": true },
+  { "name": "Reading", "path": "/reading", "title": "Reading", "description": "Books, articles, and papers Faris Ari is reading, has read, and plans to read." },
+  { "name": "Chess", "path": "/chess", "title": "Chess", "description": "Faris Ari's chess.com games and rapid rating, updated live." },
+  { "name": "Resume", "path": "/resume", "title": "Resume", "description": "Resume of Faris Ari." },
+  { "name": "Sketches", "path": "/sketches", "title": "Sketches", "description": "Sketches by Faris Ari.", "hidden": true }
+]

@@ -1,304 +1,207 @@
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
-import { useNavigate, useLocation, Link } from 'react-router-dom';
-
-import './App.css';
-import React from 'react'
-import Button from '@mui/material/Button';
-import SideMenu from './SideMenu'
-import Project from './Project'
-import Sketch from './Sketch'
-import Chess from './Chess'
-import Stack from '@mui/material/Stack';
-import Avatar from '@mui/material/Avatar';
+import React from 'react';
+import { BrowserRouter as Router, Routes, Route, Link, Outlet, useLocation } from 'react-router-dom';
 import Box from '@mui/material/Box';
-import Grid from '@mui/material/Grid';
-import LinkedInIcon from '@mui/icons-material/LinkedIn';
-import EmailIcon from '@mui/icons-material/Email';
-import GitHubIcon from '@mui/icons-material/GitHub';
-import YouTubeIcon from '@mui/icons-material/YouTube';
-import Accordion from '@mui/material/Accordion';
-import AccordionSummary from '@mui/material/AccordionSummary';
-import AccordionDetails from '@mui/material/AccordionDetails';
-import Typography from '@mui/material/Typography';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
-import CardMedia from '@mui/material/CardMedia';
+import Chip from '@mui/material/Chip';
+import Grid from '@mui/material/Grid';
+import Paper from '@mui/material/Paper';
+import Stack from '@mui/material/Stack';
+import Typography from '@mui/material/Typography';
 
+import Chess from './Chess';
+import Home from './Home';
+import Page from './Page';
+import Project from './Project';
+import SideMenu from './SideMenu';
+import Sketch from './Sketch';
 import content from './content';
+import pages from './pages.json';
+import { termStatus } from './terms';
 
-const allPages = [
-  { name: "About", path: "/about" },
-  { name: "Coursework", path: "/coursework" },
-  // { name: "Projects", path: "/projects" },  // hidden for now
-  { name: "Reading", path: "/reading" },
-  { name: "Resume", path: "/resume" },
-  // { name: content.sketches.title, path: "/sketches" }  // hidden for now
-];
-
-const avatarSize = { xs: "min(150px, 25dvh)", sm: "min(250px, 35dvh)", md: "min(384px, 42dvh)" };
-
-const headingStyle = { fontSize: "clamp(0.8rem, 3vw, 1rem)", fontWeight: "bold", margin: 0 };
-
-const Home = () => {
-	const navigate = useNavigate();
-	const { links } = content;
-	return (
-		<div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", height: "100dvh", overflow: "hidden", boxSizing: "border-box", padding: "1rem 0" }}>
-			<Avatar
-				alt={content.name}
-				src={content.avatar}
-				sx={{ width: avatarSize, height: avatarSize, mb: 2 }}
-			/>
-
-			<h1 style={{ fontSize: "clamp(1.5rem, 6vw, 3rem)", fontWeight: "bold", margin: 0, marginBottom: "0.5rem" }}>
-				{content.name}
-			</h1>
-
-			<Stack direction={{ xs: "column", sm: "row" }} spacing={0.5} justifyContent="center" alignItems="center" sx={{ marginBottom: 2 }}>
-				<h6 style={headingStyle}>{content.location}</h6>
-				<h6 style={headingStyle}>&nbsp;·&nbsp;</h6>
-				<h6 style={headingStyle}>{content.email}</h6>
-			</Stack>
-
-			<Stack spacing={2} direction={{ xs: "column", sm: "row" }} alignItems="center" justifyContent="center" sx={{ marginBottom: 2 }}>
-				{allPages.map((item) => (
-				<Button
-					key={item.name}
-					variant="text"
-					sx={{ color: (theme) => `${theme.palette.primary.main} !important` }}
-					onClick={() => navigate(item.path)}
-				>
-					{item.name}
-				</Button>
-				))}
-			</Stack>
-
-			<Stack spacing={2} direction="row">
-				{links.youtube ? <a href={links.youtube} target="_blank" rel="noreferrer"><YouTubeIcon/></a> : null}
-				{content.email ? <a href={`mailto:${content.email}`} aria-label="Email"><EmailIcon/></a> : null}
-				{links.github ? <a href={links.github} target="_blank" rel="noreferrer"><GitHubIcon/></a> : null}
-				{links.linkedin ? <a href={links.linkedin} target="_blank" rel="noreferrer"><LinkedInIcon/></a> : null}
-			</Stack>
-
-		</div>
-	);
-};
+const External = ({ href, children }) => <a href={href} target="_blank" rel="noreferrer">{children}</a>;
 
 const About = () => (
-  <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' } }}>
-    <SideMenu />
-
-    <Box sx={{ flexGrow: 1, bgcolor: 'background.default', p: { xs: 2, md: 5 }, maxWidth: 960, mx: 'auto', width: '100%' }}>
-	  <p style={{fontSize:"300%"}}>{content.about.greeting}</p>
-
-      <Grid container spacing={2} alignItems="flex-start">
-        {/* Text column */}
-        <Grid item xs={12} md={6}>
-          <Stack spacing={2}>
-            {content.about.paragraphs.map((text, idx) => (
-              <Typography key={idx} sx={{ fontSize: "clamp(1rem, 3vw, 1.2rem)" }}>
-                {Array.isArray(text)
-                  ? text.map((part, i) => typeof part === "string" ? part : <Link key={i} to={part.to}><b>{part.text}</b></Link>)
-                  : text}
-              </Typography>
-            ))}
-          </Stack>
-        </Grid>
-
-        {/* Image column */}
-        <Grid item xs={12} md={6}>
-          <Card>
-            <CardMedia
-              component="img"
-              image={content.about.image}
-              alt="about"
-              sx={{
-                width: "100%",
-                height: "auto",
-                borderRadius: 1,
-              }}
-            />
-          </Card>
-        </Grid>
-      </Grid>
-    </Box>
-  </Box>
+	<Page title={content.about.greeting}>
+		<Grid container spacing={{ xs: 3, md: 5 }} alignItems="flex-start">
+			<Grid item xs={12} sm={6} md={7}>
+				<Stack spacing={2}>
+					{content.about.paragraphs.map((text, idx) => (
+						<Typography key={idx} sx={{ fontSize: '1.15rem' }}>
+							{Array.isArray(text)
+								? text.map((part, i) => typeof part === 'string' ? part : <Link key={i} to={part.to}><b>{part.text}</b></Link>)
+								: text}
+						</Typography>
+					))}
+				</Stack>
+			</Grid>
+			<Grid item xs={12} sm={6} md={5}>
+				<Card sx={{ lineHeight: 0 }}>
+					<img src={content.about.image} alt={content.about.imageAlt} width="754" height="1000" style={{ width: '100%', height: 'auto' }} />
+				</Card>
+			</Grid>
+		</Grid>
+	</Page>
 );
 
+const STATUS_LABEL = { current: 'This term', upcoming: 'Upcoming' };
+
 const Coursework = () => (
-	<Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' } }}>
-
-		<SideMenu/>
-
-		<Box sx={{ flexGrow: 1, bgcolor: 'background.default', p: { xs: 2, md: 5 }, maxWidth: 960, mx: 'auto', width: '100%' }}>
-			<div>
-				<p style={{fontSize:"300%"}}>Coursework</p>
-				<p>{content.coursework.school}</p>
-				{content.coursework.terms.map((term, termIdx) => (
-					<React.Fragment key={term.title}>
-						{termIdx > 0 ? <br></br> : null}
-						<Accordion defaultExpanded>
-							<AccordionSummary
-							expandIcon={<ExpandMoreIcon />}
-							aria-controls={`panel${termIdx}-content`}
-							id={`panel${termIdx}-header`}
-							>
-							<Typography sx={{ pl: 2 }}>{term.title}</Typography>
-							</AccordionSummary>
-							<AccordionDetails>
-								{term.courses.map((item) => (<Typography key={item[0]}>
-									<b>{item[0]}</b>: {item[1]} {item.length > 2 ? (
-									<span>
-										[
-										{Array.from({ length: item.length - 2 }).map((_, index) => (
-										<span key={index}>
-											<a href={item[index + 2]} target="_blank" rel="noreferrer">
-											notes
-											</a>
-											{index !== item.length - 3 ? ", " : ""}
+	<Page title="Coursework" intro={content.coursework.school}>
+		<Grid container spacing={2}>
+			{/* Newest term first */}
+			{content.coursework.terms.slice().reverse().map((term) => {
+				const label = STATUS_LABEL[termStatus(term.title)];
+				return (
+					<Grid item xs={12} sm={6} key={term.title}>
+						<Paper sx={{ p: 2.5, height: '100%' }}>
+							<Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1.5 }}>
+								<Typography variant="h2">{term.title}</Typography>
+								{label ? <Chip label={label} size="small" color="primary" variant={label === 'Upcoming' ? 'outlined' : 'filled'} /> : null}
+							</Box>
+							<Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0 }}>
+								{term.courses.map(([code, name, ...notes]) => (
+									<Box component="li" key={code} sx={{ display: 'grid', gridTemplateColumns: '6rem minmax(0, 1fr)', columnGap: 1, py: 0.4, lineHeight: 1.4 }}>
+										<b>{code}</b>
+										<span>
+											{name.replace(/ (I+)$/, '\u00a0$1')}
+											{notes.map((href, i) => <span key={href}> <External href={href}>notes{notes.length > 1 ? ` ${i + 1}` : ''}</External></span>)}
 										</span>
-										))}
-										]
-									</span>
-									) : ""}
-								</Typography>))}
-							</AccordionDetails>
-						</Accordion>
-					</React.Fragment>
-				))}
-			</div>
-		</Box>
-	</Box>
+									</Box>
+								))}
+							</Box>
+						</Paper>
+					</Grid>
+				);
+			})}
+		</Grid>
+	</Page>
 );
 
 const Projects = () => (
-	<Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' } }}>
-
-		<SideMenu/>
-
-		<Box sx={{ flexGrow: 1, bgcolor: 'background.default', p: { xs: 2, md: 5 }, maxWidth: 960, mx: 'auto', width: '100%' }}>
-			<div>
-				<p style={{fontSize:"300%"}}>Project Gallery</p>
-				<br></br>
-
-				<Grid container spacing={2}>
-					{content.projects.map((project) => (
-						<Grid item xs={12} sm={6} md={4} key={project.title}>
-							<Project alt={project.title} {...project} />
-						</Grid>
-					))}
+	<Page title="Projects">
+		<Grid container spacing={2}>
+			{content.projects.map((project) => (
+				<Grid item xs={12} sm={6} md={4} key={project.title}>
+					<Project alt={project.title} {...project} />
 				</Grid>
-
-			</div>
-		</Box>
-	</Box>
+			))}
+		</Grid>
+	</Page>
 );
 
 const Resume = () => {
-	const pdf = process.env.PUBLIC_URL + "/resume.pdf";
+	const pdf = `${process.env.PUBLIC_URL}/resume.pdf`;
 	return (
-		<Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' } }}>
-
-			<SideMenu/>
-
-			<Box sx={{ flexGrow: 1, bgcolor: 'background.default', p: { xs: 2, md: 5 }, maxWidth: 960, mx: 'auto', width: '100%' }}>
-				<p style={{fontSize:"300%"}}>Resume</p>
-				<p><a href={pdf} target="_blank" rel="noreferrer">Open the PDF in a new tab</a></p>
-				<Box component="iframe" src={pdf} title="Resume"
-					sx={{ width: "100%", height: "85vh", border: "1px solid #ddd", borderRadius: 1 }} />
-			</Box>
-		</Box>
+		<Page title="Resume">
+			<Stack direction="row" spacing={1.5} sx={{ mb: 2 }}>
+				<Button variant="contained" disableElevation component="a" href={pdf} target="_blank" rel="noreferrer">Open PDF</Button>
+				<Button variant="outlined" component="a" href={pdf} download="Faris-Ari-Resume.pdf">Download</Button>
+			</Stack>
+			{/* Phone browsers can't show a PDF inside a page, so they get a picture of it that opens the PDF. */}
+			<Card sx={{ display: { xs: 'block', md: 'none' }, lineHeight: 0 }}>
+				<External href={pdf}>
+					<img src={`${process.env.PUBLIC_URL}/resume-preview.jpg`} alt="Resume preview. Opens the PDF." loading="lazy" style={{ width: '100%' }} />
+				</External>
+			</Card>
+			<Card sx={{ display: { xs: 'none', md: 'block' }, lineHeight: 0 }}>
+				<iframe src={`${pdf}#view=FitH`} title="Resume" style={{ width: '100%', height: '85vh', border: 0 }} />
+			</Card>
+		</Page>
 	);
 };
 
 const ReadingList = () => (
-	<Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' } }}>
-
-		<SideMenu/>
-
-		<Box sx={{ flexGrow: 1, bgcolor: 'background.default', p: { xs: 2, md: 5 }, maxWidth: 960, mx: 'auto', width: '100%' }}>
-			<div>
-				<p style={{fontSize:"300%"}}>Reading</p>
-				<p style={{fontSize:"120%"}}>{content.reading.intro}</p>
-				{content.reading.sections.map((section, sectionIdx) => (
-					<React.Fragment key={section.title}>
-						{sectionIdx > 0 ? <br></br> : null}
-						<Accordion defaultExpanded>
-							<AccordionSummary expandIcon={<ExpandMoreIcon />}>
-								<Typography sx={{ pl: 2 }}>{section.title}</Typography>
-							</AccordionSummary>
-							<AccordionDetails>
-								{section.books.map((book) => (
-									<Typography key={book.title} sx={{ mb: 1 }}>
-										{book.link
-											? <a href={book.link} target="_blank" rel="noreferrer"><b>{book.title}</b></a>
-											: <b>{book.title}</b>}
-										{book.author ? <span> by {book.author}</span> : null}
-										{book.note ? <span style={{ color: "#6b6b6b" }}> — {book.note}</span> : null}
-									</Typography>
-								))}
-							</AccordionDetails>
-						</Accordion>
-					</React.Fragment>
-				))}
-			</div>
-		</Box>
-	</Box>
+	<Page title="Reading" intro={content.reading.intro}>
+		<Stack spacing={2}>
+			{content.reading.sections.map((section) => (
+				<Paper key={section.title} sx={{ p: 2.5 }}>
+					<Typography variant="h2" sx={{ mb: 1 }}>{section.title}</Typography>
+					{section.books.length === 0 ? <Typography color="text.secondary">Nothing here right now.</Typography> : null}
+					<Box component="ul" sx={{ listStyle: 'none', m: 0, p: 0 }}>
+						{section.books.map((book) => (
+							<Box component="li" key={book.title} sx={{ py: 0.75 }}>
+								<b>{book.link ? <External href={book.link}>{book.title}</External> : book.title}</b>
+								{book.author ? <Box component="span" sx={{ color: 'text.secondary' }}> by {book.author}</Box> : null}
+								{book.note ? <Box sx={{ color: 'text.secondary' }}>{book.note}</Box> : null}
+							</Box>
+						))}
+					</Box>
+				</Paper>
+			))}
+		</Stack>
+	</Page>
 );
 
 const Sketches = () => (
-	<Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' } }}>
-
-		<SideMenu/>
-
-		<Box sx={{ flexGrow: 1, bgcolor: 'background.default', p: { xs: 2, md: 5 }, maxWidth: 960, mx: 'auto', width: '100%' }}>
-		<div>
-			<p style={{fontSize:"300%"}}>{content.sketches.title}</p>
-			<p style={{fontSize:"120%"}}>{content.sketches.intro}</p>
-
-			<Grid container spacing={2}>
-				{content.sketches.images.map((img, idx) => (
-					<Grid item xs={12} sm={6} md={4} lg={3} key={idx}>
+	<Page title={content.sketches.title} intro={content.sketches.intro}>
+		<Grid container spacing={2}>
+			{content.sketches.images.map((img, idx) => (
+				<Grid item xs={12} sm={6} md={4} lg={3} key={idx}>
 					<Sketch image={img} alt={`Sketch ${idx + 1}`} />
-					</Grid>
-				))}
-			</Grid>
-		</div>
-		</Box>
+				</Grid>
+			))}
+		</Grid>
+	</Page>
+);
+
+const NotFound = () => (
+	<Page title="Page not found" intro="There's nothing at this address. It may have moved, or the link may have a typo.">
+		<Button variant="contained" disableElevation component={Link} to="/">Go to the home page</Button>
+	</Page>
+);
+
+// On every page change: sets the tab title, scrolls to the top and counts a view in GoatCounter.
+const PageChange = () => {
+	const { pathname } = useLocation();
+	React.useEffect(() => {
+		const page = pages.find((p) => !p.hidden && p.path === (pathname.replace(/\/+$/, '') || '/'));
+		const title = page ? page.title : 'Page not found';
+		document.title = title ? `${title} · ${content.name}` : content.name;
+		window.scrollTo(0, 0);
+
+		let tries = 0;
+		let timer;
+		const send = () => {
+			if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: pathname });
+			else if (tries++ < 20) timer = setTimeout(send, 250);
+		};
+		send();
+		return () => clearTimeout(timer);
+	}, [pathname]);
+	return null;
+};
+
+const Layout = () => (
+	<Box sx={{ display: { md: 'flex' } }}>
+		<SideMenu />
+		<Box component="main" sx={{ flexGrow: 1, minWidth: 0 }}><Outlet /></Box>
 	</Box>
 );
 
-// Counts a page view in GoatCounter each time the page changes.
-const PageTracker = () => {
-  const { pathname } = useLocation();
-  React.useEffect(() => {
-    let tries = 0;
-    const send = () => {
-      if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: pathname });
-      else if (tries++ < 20) setTimeout(send, 250);
-    };
-    send();
-  }, [pathname]);
-  return null;
+const elements = {
+	'/about': <About />,
+	'/coursework': <Coursework />,
+	'/projects': <Projects />,
+	'/reading': <ReadingList />,
+	'/chess': <Chess />,
+	'/resume': <Resume />,
+	'/sketches': <Sketches />,
 };
 
-const App = () => {
-  React.useEffect(() => { document.title = content.name; }, []);
-  return (
-    <Router basename="/">
-      <PageTracker/>
-      <Routes>
-        <Route path="/" element={<Home/>} />
-        <Route path="/about" element={<About/>} />
-        <Route path="/coursework" element={<Coursework/>} />
-        {/* <Route path="/projects" element={<Projects/>} /> hidden for now */}
-        <Route path="/reading" element={<ReadingList/>} />
-        <Route path="/resume" element={<Resume/>} />
-        <Route path="/chess" element={<Chess/>} />
-        {/* <Route path="/sketches" element={<Sketches/>} /> hidden for now */}
-      </Routes>
-    </Router>
-  );
-};
+const App = () => (
+	<Router basename="/">
+		<PageChange />
+		<Routes>
+			<Route path="/" element={<Home />} />
+			<Route element={<Layout />}>
+				{pages.filter((p) => !p.hidden && elements[p.path]).map((p) => (
+					<Route key={p.path} path={p.path} element={elements[p.path]} />
+				))}
+				<Route path="*" element={<NotFound />} />
+			</Route>
+		</Routes>
+	</Router>
+);
 
 export default App;
