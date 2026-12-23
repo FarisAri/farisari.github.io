@@ -34,6 +34,7 @@ const content = {
 			"/reading": "Books, articles, and papers",
 			"/chess": "My games and rating, live",
 			"/geometry": "Curved surfaces in 3D, live",
+			"/imposter": "A party game for one phone",
 			"/resume": "Experience, projects, and skills",
 			"/sketches": "Selected sketches",
 		},
@@ -64,6 +65,12 @@ const content = {
 		github: "https://github.com/FarisAri/Curvature-Cabinet",
 		image: geometryImage,
 		imageAlt: "A torus colored by its curvature, with a brass pin and arrows showing how it bends",
+	},
+
+	// The Imposter game. Its secret words are in imposterWords.js.
+	imposter: {
+		title: "Imposter",
+		intro: "Everyone sees the secret word except the imposter. Pass one phone around, give clues, and work out who is faking it.",
 	},
 
 	coursework: {

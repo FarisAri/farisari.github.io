@@ -12,6 +12,7 @@ import useMediaQuery from '@mui/material/useMediaQuery';
 
 import Chess from './Chess';
 import Home from './Home';
+import Imposter from './Imposter';
 import Page from './Page';
 import Project from './Project';
 import SideMenu from './SideMenu';
@@ -207,6 +208,7 @@ const elements = {
 	'/reading': <ReadingList />,
 	'/chess': <Chess />,
 	'/geometry': <Geometry />,
+	'/imposter': <Imposter />,
 	'/resume': <Resume />,
 	'/sketches': <Sketches />,
 };

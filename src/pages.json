@@ -6,6 +6,7 @@
   { "name": "Reading", "path": "/reading", "title": "Reading", "description": "Books, articles, and papers Faris Ari is reading, has read, and plans to read." },
   { "name": "Chess", "path": "/chess", "title": "Chess", "description": "Faris Ari's chess.com games and rapid rating, updated live." },
   { "name": "Geometry", "path": "/geometry", "title": "Curvature Cabinet", "description": "An interactive 3D lab for differential geometry: curvature, geodesics, parallel transport, and the Gauss map, live in the browser." },
+  { "name": "Imposter", "path": "/imposter", "title": "Imposter", "description": "A party word game for one phone: find the imposter who doesn't know the secret word, with a built-in stopwatch." },
   { "name": "Resume", "path": "/resume", "title": "Resume", "description": "Resume of Faris Ari." },
   { "name": "Sketches", "path": "/sketches", "title": "Sketches", "description": "Sketches by Faris Ari.", "hidden": true }
 ]

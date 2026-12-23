@@ -17,6 +17,7 @@ import WorkIcon from '@mui/icons-material/Work';
 import BrushIcon from '@mui/icons-material/Brush';
 import MenuBookIcon from '@mui/icons-material/MenuBook';
 import DescriptionIcon from '@mui/icons-material/Description';
+import TheaterComedyIcon from '@mui/icons-material/TheaterComedy';
 import SvgIcon from '@mui/material/SvgIcon';
 
 import content from './content';
@@ -38,6 +39,7 @@ const icons = {
 	'/reading': <MenuBookIcon />,
 	'/chess': <PawnIcon />,
 	'/geometry': <TorusIcon />,
+	'/imposter': <TheaterComedyIcon />,
 	'/resume': <DescriptionIcon />,
 	'/sketches': <BrushIcon />,
 };
