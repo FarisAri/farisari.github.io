@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { OPERATIONS, alias, alu, chain, dft, eigen, kruskal, resample, rlc, shortestPaths } from '../src/lab/math.js';
+import { OPERATIONS, alias, alu, chain, dft, drawingToText, eigen, kruskal, resample, rlc, shortestPaths, textToDrawing } from '../src/lab/math.js';
 
 const close = (a, b, within = 1e-9) => assert.ok(Math.abs(a - b) <= within, `${a} is not ${b}`);
 
@@ -19,6 +19,21 @@ test('all the circles together go through every point', () => {
 		close(pen[0], x);
 		close(pen[1], y);
 	});
+});
+
+test('a drawing survives being put in a link', () => {
+	const next = random(5);
+	const path = Array.from({ length: 30 }, () => [3 * next() - 2, next()]);
+	const text = drawingToText(path);
+	assert.match(text, /^[\w-]{288}$/);
+	const points = resample(path, 96), again = textToDrawing(text);
+	// The same shape, moved and scaled to run from -1 to 1.
+	const middle = [0, 1].map((d) => (Math.min(...points.map((p) => p[d])) + Math.max(...points.map((p) => p[d]))) / 2);
+	const half = (Math.max(...points.map((p) => p[0])) - Math.min(...points.map((p) => p[0]))) / 2;
+	again.forEach((p, i) => p.forEach((v, d) => close(v, (points[i][d] - middle[d]) / half, 0.0021)));
+	assert.deepEqual([Math.min(...again.map((p) => p[0])), Math.max(...again.map((p) => p[0]))], [-1, 1]);
+	assert.equal(drawingToText(again).length, 288);
+	for (const bad of ['', 'abc', `${text}A`, text.replace(/^./, '%'), 'A'.repeat(288)]) assert.equal(textToDrawing(bad), null);
 });
 
 test('a sampled tone comes back as the lowest one with the same samples', () => {
