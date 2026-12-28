@@ -37,10 +37,13 @@ const Now = () => {
 				{term ? (
 					<div>
 						<dt><Link to="/coursework">{termStatus(term.title, today) === 'current' ? 'Taking' : 'Taking next'}</Link></dt>
-						{term.courses.map(([code, name]) => <dd key={code}>{name}</dd>)}
+						{term.courses.map(([code, name]) => {
+							const to = onMap.has(code) ? `/coursework${courseHash(code)}` : coursework.demos[code];
+							return <dd key={code}>{to ? <Link to={to}>{name}</Link> : name}</dd>;
+						})}
 					</div>
 				) : null}
-				{book ? <div><dt><Link to="/reading">Reading</Link></dt><dd>{book.title}{book.author ? <span className="muted">{book.author}</span> : null}</dd></div> : null}
+				{book ? <div><dt><Link to="/reading">Reading</Link></dt><dd>{book.link ? <External href={book.link}>{book.title}</External> : book.title}{book.author ? <span className="muted">{book.author}</span> : null}</dd></div> : null}
 			</dl>
 		</section>
 	);
@@ -278,9 +281,18 @@ const stayAt = (id) => {
 // On every page change: sets the tab title, scrolls to the top and counts a view in GoatCounter.
 // After the first page it also moves focus to the heading, so screen readers announce the new page.
 const PageChange = () => {
-	const { pathname, hash } = useLocation();
+	const { pathname, hash, key } = useLocation();
 	const lastPath = useRef(pathname);
 	const type = useNavigationType();
+	// Where the visitor was in each step of this visit. Browsers keep that too, but going back to an address such as
+	// /lab#mst takes Chrome to the demo instead.
+	const scrolled = useRef({ key, places: {} });
+	useLayoutEffect(() => { Object.assign(scrolled.current, { key, back: scrolled.current.places[key] }); }, [key]);
+	useEffect(() => {
+		const keep = () => { scrolled.current.places[scrolled.current.key] = window.scrollY; };
+		window.addEventListener('scroll', keep, { passive: true });
+		return () => window.removeEventListener('scroll', keep);
+	}, []);
 	useEffect(() => {
 		const page = pages.find((p) => !p.hidden && p.path === (pathname.replace(/\/+$/, '') || '/'));
 		const title = page ? page.title : 'Page not found';
@@ -293,7 +305,10 @@ const PageChange = () => {
 			lastPath.current = pathname;
 			document.documentElement.dataset.moved = ''; // lets index.css fade in every page but the first
 			const target = id && document.getElementById(id);
-			if (type === 'POP') { /* going back: the browser returns to where the visitor was */ }
+			if (type === 'POP') { // going back: the browser returns to where the visitor was
+				const { back } = scrolled.current;
+				if (id && back !== undefined) requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo(0, back)));
+			}
 			else if (target) target.scrollIntoView();
 			else window.scrollTo(0, 0);
 			document.querySelector('h1')?.focus({ preventScroll: true });
