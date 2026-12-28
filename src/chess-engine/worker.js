@@ -19,7 +19,7 @@ onmessage = ({ data }) => {
 		seen.add(key(p));
 		make(p, readMove(p, san));
 	}
-	const known = recall(book, p);
+	const known = data.hint ? null : recall(book, p);
 	const move = known?.move || think(p, { seen, ...(data.easy ? EASY : {}) });
 	postMessage({ id: data.id, ...inSquares(move), times: known?.times || 0 });
 };
