@@ -110,6 +110,15 @@ export function add8(a, b, carryIn = 0) {
 	return { sum, carries };
 }
 
+// The same 8 bits read as a signed number, where the first bit is worth -128.
+export const signed8 = (bits) => (bits > 127 ? bits - 256 : bits);
+
+// The bits for a typed number from -128 to 255. Anything outside goes to the nearest end, and null means it isn't a whole number.
+export function toBits(text) {
+	const n = text.trim() === '' ? NaN : Number(text);
+	return Number.isInteger(n) ? Math.min(255, Math.max(-128, n)) & 255 : null;
+}
+
 export const OPERATIONS = [
 	['ADD', '+'], ['SUB', '−'], ['MUL', '×'], ['MOD', 'mod'], ['AND', 'and'], ['OR', 'or'], ['XOR', 'xor'], ['SHL', '≪'], ['SHR', '≫'],
 ];

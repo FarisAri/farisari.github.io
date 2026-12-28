@@ -98,7 +98,7 @@ const content = {
 		},
 		alu: {
 			title: "8-bit ALU",
-			text: "The part of a processor that does the arithmetic. I helped build one in SystemVerilog and ran it on an FPGA; this is a small version for the browser. Flip the bits and pick an operation.",
+			text: "The part of a processor that does the arithmetic. I helped build one in SystemVerilog and ran it on an FPGA; this is a small version for the browser. Flip the bits or type a number, and pick an operation.",
 		},
 		mst: {
 			title: "Minimum spanning tree",
