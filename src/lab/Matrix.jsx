@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { eigen } from './math';
-import { useNarrow } from './narrow';
+import { useNarrow } from '../narrow';
 
 const W = 640, H = 400, UNIT = 45, MOST = 4;
 const LINES = Array.from({ length: 41 }, (_, i) => i - 20);
