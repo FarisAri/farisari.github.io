@@ -20,6 +20,7 @@ const EMPTY = Array.from({ length: 54 }, (_, i) => (middle(i) ? ORDER[Math.floor
 
 export default function CubeSolver({ scramble }) {
 	const [letters, setLetters] = useState(EMPTY);
+	const [replaced, setReplaced] = useState(null); // what one press took away, for Undo: { old, now }
 	const [brush, setBrush] = useState('U');
 	const [answer, setAnswer] = useState(null); // { letters, solution }
 	const [at, setAt] = useState(null); // the move of the solution to do next
@@ -41,6 +42,8 @@ export default function CubeSolver({ scramble }) {
 		if (full && !wrong) ask({ solve: text }).then((solution) => setAnswer({ letters: text, solution }), () => setFailed(true));
 	}, [text]); // eslint-disable-line
 
+	const replace = (now) => { setReplaced(started ? { old: letters, now } : null); setLetters(now); };
+	const canUndo = replaced?.now === letters; // until something is painted
 	const paint = (i, color) => { if (!middle(i)) setLetters((old) => old.map((c, k) => (k === i ? color : c))); };
 	const press = (i) => {
 		painting.current = letters[i] === brush ? null : brush;
@@ -93,8 +96,8 @@ export default function CubeSolver({ scramble }) {
 						{narrow ? <p className="muted">Tilt the top away from you to see the bottom, then once more to see the back.</p> : null}
 					</div>
 					<div className="buttons">
-						<button type="button" className="button small" disabled={!scramble} onClick={() => setLetters([...lettersAfter(scramble)])}>Use the scramble above</button>
-						<button type="button" className="button small" disabled={!started} onClick={() => setLetters(EMPTY)}>Clear</button>
+						<button type="button" className="button small" disabled={!scramble} onClick={() => replace([...lettersAfter(scramble)])}>Use the scramble above</button>
+						<button type="button" className="button small" disabled={!started && !canUndo} onClick={() => { if (canUndo) setLetters(replaced.old); else replace(EMPTY); }}>{canUndo ? 'Undo' : 'Clear'}</button>
 					</div>
 				</div>
 				<div>

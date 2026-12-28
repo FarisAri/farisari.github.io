@@ -44,6 +44,8 @@ export default function Play({ games }) {
 	const [promoting, setPromoting] = useState(null); // the four moves to choose from when a pawn gets to the last row
 	const [answer, setAnswer] = useState(null); // the last reply: { san, times }
 	const [failed, setFailed] = useState(false);
+	const [lastGame, setLastGame] = useState(null); // the game that a new one replaced: { mine, moves }
+	const newGame = useRef(null);
 	const worker = useRef(null);
 	const asked = useRef(0);
 
@@ -109,7 +111,14 @@ export default function Play({ games }) {
 		setFrom(square);
 		return true;
 	};
-	const restart = (side) => { setMine(side); setMoves([]); setFrom(null); setPromoting(null); setAnswer(null); };
+	const begin = (side, played) => { setMine(side); setMoves(played); setFrom(null); setPromoting(null); setAnswer(null); };
+	// One move, which may be the computer's, isn't worth going back to.
+	const restart = (side) => { if (moves.length > 1) setLastGame({ mine, moves }); begin(side, []); };
+	const goBack = () => {
+		begin(lastGame.mine, lastGame.moves);
+		setLastGame(null);
+		setTimeout(() => newGame.current?.focus()); // the button that was pressed is gone
+	};
 	const takeBack = () => {
 		// Back to the visitor's own last turn.
 		setMoves(moves.slice(0, myTurn ? -2 : -1));
@@ -148,7 +157,7 @@ export default function Play({ games }) {
 				</div>
 				{moves.length ? <p className="muted">{moves.length > SHOWN + (moves.length % 2) ? '… ' : ''}{written(moves)}</p> : null}
 				<div className="buttons">
-					<button type="button" className={`button${over ? ' filled' : ''}`} onClick={() => restart(mine)} disabled={!moves.length}>New game</button>
+					<button ref={newGame} type="button" className={`button${over ? ' filled' : ''}`} onClick={() => restart(mine)} disabled={!moves.length}>New game</button>
 					<button type="button" className="button" onClick={takeBack} disabled={moves.length < (mine === 'w' ? 1 : 2)}>Take back</button>
 					<button type="button" className="button" autoFocus={looking === false} onClick={() => setLooking(true)} disabled={!moves.length}>Look back</button>
 				</div>
@@ -157,6 +166,7 @@ export default function Play({ games }) {
 						<button key={side} type="button" aria-pressed={mine === side} onClick={() => { if (side !== mine) restart(side); }}>{label}</button>
 					))}
 				</div>
+				{lastGame && moves.length < 2 ? <p className="small-text"><button type="button" className="link-button" onClick={goBack}>Go back to your last game</button></p> : null}
 			</div>
 		</div>
 	);
