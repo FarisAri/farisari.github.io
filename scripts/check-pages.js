@@ -1,6 +1,7 @@
 // "npm run check", after "npm run build". Opens every page in Chrome at the size of a phone and of a laptop,
 // presses its buttons, and looks for errors, missing pictures, links that lead nowhere, and pages wider than
 // the screen. Nothing outside the site is loaded, so the result doesn't depend on other sites.
+// It also says so when the home page needs scrolling on a common screen, which doesn't stop anything.
 // Uses the Chrome on this computer, or the one that CHROME_PATH points to.
 import fs from 'node:fs';
 import http from 'node:http';
@@ -11,6 +12,8 @@ const root = path.join(import.meta.dirname, '..');
 const build = path.join(root, 'build');
 const pages = JSON.parse(fs.readFileSync(path.join(root, 'src/pages.json'), 'utf8')).filter((page) => !page.hidden).map((page) => page.path);
 const SIZES = [['phone', 390, 844], ['laptop', 1280, 800]];
+// What is left of common screens under the browser's own bars, from an iPhone SE to a laptop.
+const HOME_FITS = [[320, 568], [375, 553], [360, 640], [390, 664], [360, 780], [412, 800], [667, 331], [844, 340], [768, 954], [1024, 700], [1280, 650]];
 const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml', webp: 'image/webp', png: 'image/png', gif: 'image/gif', jpg: 'image/jpeg', woff2: 'font/woff2', pdf: 'application/pdf' };
 
 // The file for an address, found the way GitHub Pages does it, or null.
@@ -82,6 +85,14 @@ try {
 			await page.close();
 		}
 		await context.close();
+	}
+	const home = await browser.newPage({ serviceWorkers: 'block' });
+	await home.route((url) => url.origin !== site, (route) => route.abort());
+	await home.goto(site);
+	for (const [width, height] of HOME_FITS) {
+		await home.setViewportSize({ width, height });
+		const over = await home.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
+		if (over > 0) console.log(`Note: the home page is ${over}px too tall for a screen of ${width} by ${height}.`);
 	}
 } finally {
 	await browser.close();
