@@ -60,7 +60,7 @@ h3 { font-size: 1.05rem; font-weight: 600; line-height: 1.35; }
 h1:focus { outline: none; } /* focused by script on page changes, not by the visitor */
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
-.intro a, .about-text a, .surface-text a, .replay-title a, .small-text a { text-decoration: underline; text-underline-offset: 0.15em; }
+.intro a, .about-text a, .surface-text a, .replay-title a, .small-text a, .demo, .entry-demo a, .now-panel a { text-decoration: underline; text-underline-offset: 0.15em; }
 b { font-weight: 600; }
 img { display: block; max-width: 100%; height: auto; }
 button, select, input { font: inherit; color: inherit; }
@@ -332,6 +332,12 @@ button.square:focus-visible { z-index: 1; outline: 3px solid #260636; outline-of
 	.replay { grid-template-columns: minmax(0, 30rem) minmax(12rem, 1fr); }
 	.moves { max-height: 30rem; }
 }
+
+.demo, .entry-demo { font-size: 0.95rem; }
+.entry-demo { margin-top: 0.35rem; }
+.now-panel { margin-top: 1.75rem; }
+.now-panel dl { display: grid; gap: 0.6rem; margin-top: 0.6rem; }
+.now-panel dt { font-weight: 600; }
 
 /* Lab */
 .lab { scroll-margin-top: 4.5rem; }

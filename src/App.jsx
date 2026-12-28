@@ -11,7 +11,37 @@ import Project from './Project';
 import SideMenu from './SideMenu';
 import content from './content';
 import pages from './pages.json';
-import { termStatus, useToday } from './terms';
+import { activeTerm, termStatus, useToday } from './terms';
+
+// What is going on at the moment, put together from the rest of content.js.
+const Now = () => {
+	const today = useToday();
+	const { about, coursework, reading, resume } = content;
+	const jobs = resume.sections.flatMap((section) => section.entries).filter((entry) => entry.dates?.endsWith('Present'));
+	const term = activeTerm(coursework.terms, today);
+	const [book] = reading.sections[0].books;
+	if (!about.nowTitle) return null;
+	return (
+		<section className="panel now-panel">
+			<h2>{about.nowTitle}</h2>
+			<dl>
+				{jobs.length ? (
+					<div>
+						<dt><Link to="/resume">Working</Link></dt>
+						{jobs.map((job) => <dd key={job.title}>{job.title}, {job.org}</dd>)}
+					</div>
+				) : null}
+				{term ? (
+					<div>
+						<dt><Link to="/coursework">{termStatus(term.title, today) === 'current' ? 'Taking' : 'Taking next'}</Link></dt>
+						<dd>{term.courses.map(([, name]) => name).join(', ')}</dd>
+					</div>
+				) : null}
+				{book ? <div><dt><Link to="/reading">Reading</Link></dt><dd>{book.title}{book.author ? ` by ${book.author}` : ''}</dd></div> : null}
+			</dl>
+		</section>
+	);
+};
 
 const About = () => (
 	<Page title={content.about.greeting}>
@@ -24,6 +54,7 @@ const About = () => (
 							: text}
 					</p>
 				))}
+				<Now />
 			</div>
 			<img className="photo" src={content.about.image} alt={content.about.imageAlt} width="754" height="1000" />
 		</div>
@@ -36,7 +67,7 @@ const subjectOf = ([code]) => content.coursework.subjects[code.split(' ')[0]] ||
 
 const Coursework = () => {
 	const today = useToday();
-	const { terms, subjects, school } = content.coursework;
+	const { terms, subjects, school, demos } = content.coursework;
 	const [subject, setSubject] = useState(null); // null shows everything
 	const all = terms.flatMap((term) => term.courses);
 	const filters = [[null, 'All', all.length], ...[...Object.values(subjects), 'Other']
@@ -68,6 +99,7 @@ const Coursework = () => {
 										<span>
 											{name.replace(/ (I+)$/, '\u00a0$1')}
 											{notes.map((href, i) => <span key={href}> <External href={href}>notes{notes.length > 1 ? ` ${i + 1}` : ''}</External></span>)}
+											{demos[code] ? <> <Link className="demo" to={demos[code]} aria-label={`Demo for ${name}`}>demo</Link></> : null}
 										</span>
 									</li>
 								))}
@@ -107,6 +139,7 @@ const Resume = () => (
 							{entry.org || entry.place ? <p className="muted">{[entry.org, entry.place].filter(Boolean).join(' · ')}</p> : null}
 							{entry.note ? <p>{entry.note}</p> : null}
 							{entry.points ? <ul>{entry.points.map((point) => <li key={point}>{point}</li>)}</ul> : null}
+							{entry.demo ? <p className="entry-demo"><Link to={entry.demo.to}>{entry.demo.text} →</Link></p> : null}
 						</article>
 					))}
 				</section>
@@ -160,6 +193,7 @@ const ReadingList = () => (
 								<b>{book.link ? <External href={book.link}>{book.title}</External> : book.title}</b>
 								{book.author ? <span className="muted"> by {book.author}</span> : null}
 								{book.note ? <div className="muted">{book.note}</div> : null}
+								{book.demo ? <div><Link className="demo" to={book.demo.to}>{book.demo.text} →</Link></div> : null}
 							</li>
 						))}
 					</ul>
@@ -186,7 +220,7 @@ const NotFound = () => (
 // On every page change: sets the tab title, scrolls to the top and counts a view in GoatCounter.
 // After the first page it also moves focus to the heading, so screen readers announce the new page.
 const PageChange = () => {
-	const { pathname } = useLocation();
+	const { pathname, hash } = useLocation();
 	const lastPath = useRef(pathname);
 	useEffect(() => {
 		const page = pages.find((p) => !p.hidden && p.path === (pathname.replace(/\/+$/, '') || '/'));
@@ -195,7 +229,9 @@ const PageChange = () => {
 		if (lastPath.current !== pathname) {
 			lastPath.current = pathname;
 			document.documentElement.dataset.moved = ''; // lets index.css fade in every page but the first
-			window.scrollTo(0, 0);
+			const target = hash && document.getElementById(hash.slice(1)); // such as a demo on the Lab page
+			if (target) target.scrollIntoView();
+			else window.scrollTo(0, 0);
 			document.querySelector('h1')?.focus({ preventScroll: true });
 		}
 
@@ -207,7 +243,7 @@ const PageChange = () => {
 		};
 		send();
 		return () => clearTimeout(timer);
-	}, [pathname]);
+	}, [pathname]); // eslint-disable-line
 	return null;
 };
 
