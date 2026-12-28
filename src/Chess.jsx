@@ -421,13 +421,17 @@ function Openings({ games, onWatch }) {
 	);
 }
 
+// The games, for a visitor who looks at another page and comes back. With them the page is as long as it
+// was from the start, so the browser can go back to the same place on it.
+let kept = null; // { games, asOf }
+
 export default function Chess() {
 	const username = content.chess.username;
-	const [games, setGames] = useState(null);
+	const [games, setGames] = useState(kept?.games || null);
 	const [error, setError] = useState(null);
-	const [asOf, setAsOf] = useState(null); // set when these are saved games, because chess.com didn't answer
+	const [asOf, setAsOf] = useState(kept?.asOf || null); // set when these are saved games, because chess.com didn't answer
 	const [checking, setChecking] = useState(true); // whether chess.com is still being asked
-	const jumped = useRef(false);
+	const jumped = useRef(Boolean(kept)); // whether the page has gone to the section in its address
 	const [progress, setProgress] = useState(null); // [months loaded, months in all]
 	const [picked, setPicked] = useState(null);
 	const replay = useRef(null);
@@ -445,7 +449,7 @@ export default function Chess() {
 		setProgress(null);
 		setChecking(true);
 		loadGames(username, (done, all) => setProgress([done, all]), (saved) => setGames((now) => now || saved))
-			.then((loaded) => { setGames(loaded.games); setAsOf(loaded.asOf); })
+			.then((loaded) => { kept = loaded; setGames(loaded.games); setAsOf(loaded.asOf); })
 			.catch(setError)
 			.finally(() => setChecking(false));
 	};
