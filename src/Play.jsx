@@ -3,6 +3,7 @@ import { Chess as Rules } from 'chess.js';
 import Board from './Board';
 import DamagedLink from './DamagedLink';
 import Replay from './Replay';
+import { PIECES, moveInWords } from './chess-data';
 import { gameToText, textToGame } from './play-link';
 import { shareLink } from './share';
 
@@ -60,6 +61,7 @@ export default function Play({ games }) {
 	const [linked, setLinked] = useState(null); // the moves of a game from a link, until one is made here
 	const [easy, setEasy] = useState(() => { try { return localStorage.getItem(LEVEL) === 'easy'; } catch { return false; } });
 	const [note, setNote] = useState('');
+	const [hint, setHint] = useState(null); // what the computer would do for the visitor: { move, whole }, or { looking } until it knows
 	const newGame = useRef(null);
 	const worker = useRef(null);
 	const asked = useRef(0);
@@ -80,19 +82,22 @@ export default function Play({ games }) {
 		try { sessionStorage.setItem(STORAGE, JSON.stringify({ mine, moves })); } catch { /* the game just isn't kept */ }
 	}, [mine, moves]);
 
+	const startWorker = () => {
+		if (worker.current) return;
+		worker.current = new Worker(new URL('./chess-engine/worker.js', import.meta.url), { type: 'module' });
+		worker.current.onerror = () => setFailed(true);
+		worker.current.postMessage({ games: games.map(({ white, moves: played }) => ({ white, moves: played })) });
+	};
+
 	// Ask for a reply whenever it is the computer's turn.
 	useEffect(() => {
 		if (myTurn || over || failed) return undefined;
-		if (!worker.current) {
-			worker.current = new Worker(new URL('./chess-engine/worker.js', import.meta.url), { type: 'module' });
-			worker.current.onerror = () => setFailed(true);
-			worker.current.postMessage({ games: games.map(({ white, moves: played }) => ({ white, moves: played })) });
-		}
+		startWorker();
 		const id = ++asked.current;
 		const start = performance.now();
 		let timer;
 		worker.current.onmessage = ({ data }) => {
-			if (data.id !== id) return; // an answer to a move that was taken back
+			if (data.id !== asked.current) return; // an answer to a move that was taken back
 			timer = setTimeout(() => {
 				const { san } = new Rules(rules.fen()).move(data);
 				setAnswer({ san, times: data.times });
@@ -152,7 +157,31 @@ export default function Play({ games }) {
 		window.addEventListener('hashchange', read);
 		return () => window.removeEventListener('hashchange', read);
 	}, []);
-	useEffect(() => setNote(''), [moves]);
+	useEffect(() => {
+		setNote('');
+		setHint(null);
+		return () => { asked.current++; }; // a hint that is still on its way is for the old position
+	}, [moves]);
+	// The first hint picks up the piece, which also shows where it can go. The second tells the whole move.
+	const giveHint = () => {
+		if (hint?.looking) return;
+		setPromoting(null);
+		if (hint?.move) {
+			setFrom(hint.move.from);
+			setHint({ move: hint.move, whole: true });
+			return;
+		}
+		startWorker();
+		setHint({ looking: true });
+		const id = ++asked.current;
+		worker.current.onmessage = ({ data }) => {
+			if (data.id !== asked.current) return;
+			const move = new Rules(rules.fen()).move(data);
+			setHint({ move });
+			setFrom(move.from);
+		};
+		worker.current.postMessage({ id, moves, hint: true });
+	};
 	const chooseLevel = (value) => {
 		setEasy(value);
 		try { localStorage.setItem(LEVEL, value ? 'easy' : 'normal'); } catch { /* kept until the page is closed */ }
@@ -165,6 +194,10 @@ export default function Play({ games }) {
 		setAnswer(null);
 	};
 
+	const advice = !hint || !myTurn || over || failed ? null
+		: hint.looking ? 'Looking for a good move…'
+			: hint.whole ? <>The computer would play <b>{hint.move.san}</b>. {moveInWords(hint.move)}</>
+				: `Look at the ${PIECES[hint.move.piece]} on ${hint.move.from}.`;
 	const comment = answer && (answer.times
 		? <><b>{answer.san}</b>. {answer.times === 1 ? 'I played this here once.' : `I've played this here ${answer.times} times.`}</>
 		: <><b>{answer.san}</b>. I've never had this position, so the computer picked that.</>);
@@ -185,7 +218,7 @@ export default function Play({ games }) {
 					last={last ? { from: last.from, to: last.to, ply: moves.length } : null}
 					check={rules.inCheck() ? rules.turn() : null}
 					choice={promoting ? { square: promoting[0].to, color: mine, pick: promote, cancel: () => setPromoting(null) } : null}
-					marked={promoting ? [promoting[0].from] : from ? [from] : last ? [last.from, last.to] : []} targets={legal.map((m) => m.to)} movable={movable} />
+					marked={promoting ? [promoting[0].from] : advice && hint.whole && from === hint.move.from ? [from, hint.move.to] : from ? [from] : last ? [last.from, last.to] : []} targets={legal.map((m) => m.to)} movable={movable} />
 				<div className="puzzle-side">
 					<p>The answers come from my own games for as long as possible. After that, a computer opponent takes over, which you can make easier.</p>
 					{moves === linked ? <p role="status">This game came with the link. {over ? 'Look back to see how it went.' : 'Look back to see how it went, or play on from here.'}</p> : null}
@@ -193,7 +226,7 @@ export default function Play({ games }) {
 						{comment && (myTurn || over) ? <p>{comment}</p> : null}
 						<p>
 							{failed ? 'The computer opponent couldn\u2019t start in this browser.' : over ? <b>{over}</b>
-								: !myTurn ? 'Thinking…' : promoting ? 'What should the pawn become?' : rules.inCheck() ? 'Check! Your move.' : moves.length < 2 ? 'Your move. Choose a piece and then its square, or drag it there.' : 'Your move.'}
+								: !myTurn ? 'Thinking…' : promoting ? 'What should the pawn become?' : advice || (rules.inCheck() ? 'Check! Your move.' : moves.length < 2 ? 'Your move. Choose a piece and then its square, or drag it there.' : 'Your move.')}
 						</p>
 					</div>
 					{moves.length ? <p className="muted">{moves.length > SHOWN + (moves.length % 2) ? '… ' : ''}{written(moves)}</p> : null}
@@ -201,6 +234,7 @@ export default function Play({ games }) {
 						<button ref={newGame} type="button" className={`button${over ? ' filled' : ''}`} onClick={() => restart(mine)} disabled={!moves.length}>New game</button>
 						<button type="button" className="button" onClick={takeBack} disabled={moves.length < (mine === 'w' ? 1 : 2)}>Take back</button>
 						<button type="button" className="button" autoFocus={looking === false} onClick={() => setLooking(true)} disabled={!moves.length}>Look back</button>
+						<button type="button" className="button" onClick={giveHint} disabled={!myTurn || !!over || failed}>{hint?.move ? 'Show the move' : 'Hint'}</button>
 					</div>
 					<div className="segmented" role="group" aria-label="Your side">
 						{[['w', 'Play White'], ['b', 'Play Black']].map(([side, label]) => (
