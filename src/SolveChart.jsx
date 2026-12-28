@@ -1,5 +1,6 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { average, format, groups, total } from './cube';
+import { useWidth } from './width';
 
 const H = 220, L = 52, R = 12, T = 12, B = 26;
 const RECENT = 100; // how many solves are drawn one by one
@@ -51,16 +52,8 @@ const real = (ms) => ms !== null && ms !== undefined && Number.isFinite(ms);
 // Points from left to right. DNFs leave a gap.
 function Chart({ points, last, grouped = false }) {
 	const [hover, setHover] = useState(null);
-	// Drawn at its real width so the labels stay readable on phones.
 	const box = useRef(null);
-	const [W, setW] = useState(860);
-	useLayoutEffect(() => {
-		const measure = () => { if (box.current.clientWidth) setW(box.current.clientWidth); };
-		const observer = new ResizeObserver(measure);
-		measure();
-		observer.observe(box.current);
-		return () => observer.disconnect();
-	}, []);
+	const W = useWidth(box, 860);
 
 	const drawn = points.flatMap(({ dot, low, high }) => [dot, low, high]).filter(real);
 	if (!drawn.length) return <p ref={box} className="muted">No finished solves yet.</p>;

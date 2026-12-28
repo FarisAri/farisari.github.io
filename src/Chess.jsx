@@ -1,10 +1,11 @@
-import { lazy, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { lazy, useEffect, useMemo, useRef, useState } from 'react';
 import DamagedLink from './DamagedLink';
 import External from './External';
 import Page from './Page';
 import Part from './Part';
 import { findGames, loadGames, numbered, parseGameHash, parsePuzzleHash, usualStart } from './chess-data';
 import content from './content';
+import { useWidth } from './width';
 
 const Replay = lazy(() => import('./Replay'));
 const Play = lazy(() => import('./Play'));
@@ -124,7 +125,7 @@ function Heatmap({ games, onWatch }) {
 			</div>
 			<p role="status"><b>{total}</b> {total === 1 ? 'game' : 'games'} {when}</p>
 			<div ref={scroller} className="heatmap">
-				<svg width={width} height={height} role="img" tabIndex={0} onKeyDown={onKeyDown}
+				<svg viewBox={`0 0 ${width} ${height}`} style={{ width: `calc(${width} * var(--px))` }} role="img" tabIndex={0} onKeyDown={onKeyDown}
 					aria-label={`Chess games per day: ${total} ${when}. Use the arrow keys to pick a day.`}>
 					<g fontSize={11} fill="var(--muted)">
 						{monthLabels.map((m) => <text key={m.x} x={m.x} y={10}>{m.text}</text>)}
@@ -183,16 +184,8 @@ function FindGame({ games, onWatch }) {
 // "selected" is the game picked by a press or with the arrow keys, if it is among these.
 function RatingChart({ games, label, selected, onSelect }) {
 	const [hover, setHover] = useState(null);
-	// Drawn at its real width so the labels stay readable on phones.
 	const box = useRef(null);
-	const [W, setW] = useState(860);
-	useLayoutEffect(() => {
-		const measure = () => { if (box.current.clientWidth) setW(box.current.clientWidth); };
-		const observer = new ResizeObserver(measure);
-		measure();
-		observer.observe(box.current);
-		return () => observer.disconnect();
-	}, []);
+	const W = useWidth(box, 860);
 
 	const H = W < 500 ? 220 : 300, L = 44, R = 16, T = 16, B = 28;
 	const t0 = games[0].time, t1 = games[games.length - 1].time;
