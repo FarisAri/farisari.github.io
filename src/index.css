@@ -207,6 +207,19 @@ html { scroll-padding-top: 4.5rem; }
 .drawer { width: 15.625rem; max-width: 85vw; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; border-right: 1px solid var(--border); background: var(--background); color: var(--text); }
 .drawer-inner { position: relative; min-height: 100%; padding: 1.5rem 0.5rem; }
 .drawer-close { position: absolute; top: 0.5rem; right: 0.5rem; }
+.search { width: min(36rem, calc(100vw - 1.5rem)); max-width: none; max-height: min(34rem, calc(100dvh - 1.5rem)); margin: clamp(0.75rem, 10dvh, 6rem) auto auto; padding: 0; overflow: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--panel); color: var(--text); }
+.search-inner { padding: 0.75rem; }
+.search-line { display: flex; align-items: center; gap: 0.25rem; }
+.search-line input { flex: 1; min-width: 0; min-height: 44px; padding: 0.4rem 0.8rem; background: var(--background); border: 1px solid var(--muted); border-radius: 8px; }
+/* The button beside it closes the search, and two crosses would look alike. */
+.search-line input::-webkit-search-cancel-button { display: none; }
+.search-hint { padding: 0.75rem 0.5rem 0.25rem; }
+.found { margin: 0.5rem 0 0; padding: 0; list-style: none; }
+.found a { display: grid; padding: 0.4rem 0.6rem; border-radius: 8px; line-height: 1.35; }
+.found a:hover, .found a:focus-visible { background: var(--selected); text-decoration: none; }
+.found a:focus-visible { outline-offset: -2px; }
+.found b { font-weight: 600; }
+.found span { font-size: 0.95rem; }
 dialog::backdrop { background: rgb(0 0 0 / 0.5); }
 
 .sidebar .avatar, .drawer .avatar { width: 96px; height: 96px; margin: 0 auto; }
@@ -237,7 +250,7 @@ nav a[aria-current] { background: var(--selected); }
 		padding: 1.5rem 0.5rem 0.75rem; border-right: 1px solid var(--border);
 	}
 	.sidebar .avatar { flex: none; }
-	.sidebar .theme-button { flex: none; margin: auto 0 0 0.4rem; }
+	.menu-tools { display: flex; flex: none; gap: 0.25rem; margin: auto 0 0 0.4rem; }
 	.page { padding: 3rem 2.5rem 2.5rem; }
 	.next-page { padding: 0 2.5rem 3rem; }
 	.page-body { margin-top: 2rem; }
