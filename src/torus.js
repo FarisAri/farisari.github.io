@@ -34,5 +34,5 @@ export function step(s, h) {
 // A geodesic keeps the same speed forever.
 export const speed = ([, v, du, dv]) => Math.hypot((R + r * Math.cos(v)) * du, r * dv);
 
-// Starts on the outer edge at unit speed, heading at the given angle from the ring's direction.
-export const launch = (angle) => [0, 0, Math.cos(angle) / (R + r), Math.sin(angle) / r];
+// Starts at unit speed, on the outer edge unless told otherwise, heading at the given angle from the ring's direction.
+export const launch = (angle, [u, v] = [0, 0]) => [u, v, Math.cos(angle) / (R + r * Math.cos(v)), Math.sin(angle) / r];

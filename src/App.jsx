@@ -247,10 +247,20 @@ const PageChange = () => {
 	return null;
 };
 
+// At the bottom of every page: where to go next, in the order of the menu.
+const NextPage = () => {
+	const { pathname } = useLocation();
+	const shown = pages.filter((p) => !p.hidden);
+	const here = shown.findIndex((p) => p.path === (pathname.replace(/\/+$/, '') || '/'));
+	if (here === -1) return null;
+	const next = shown[(here + 1) % shown.length];
+	return <nav className="next-page" aria-label="Next page"><Link to={next.path}>{next.path === '/' ? 'Back to Home' : `Next: ${next.name}`} →</Link></nav>;
+};
+
 const Layout = () => (
 	<div className="layout">
 		<SideMenu />
-		<main id="main"><Outlet /></main>
+		<main id="main"><Outlet /><NextPage /></main>
 	</div>
 );
 
