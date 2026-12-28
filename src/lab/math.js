@@ -89,6 +89,13 @@ export function chain(circles, count, t) {
 	return joints;
 }
 
+// How far the pen of the first "count" circles is from the points, as a part of the shape's longer side.
+// This is the root mean square, and by Parseval's theorem it only takes the circles left out.
+export function missedBy(circles, count, points) {
+	const size = Math.max(...[0, 1].map((d) => Math.max(...points.map((p) => p[d])) - Math.min(...points.map((p) => p[d]))));
+	return Math.sqrt(circles.slice(count + 1).reduce((sum, c) => sum + c.size ** 2, 0)) / size;
+}
+
 // The frequency you get back after sampling a tone "rate" times a second: the lowest one that
 // goes through all the same samples.
 export function alias(frequency, rate) {

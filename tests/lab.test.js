@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { FIELDS, OPERATIONS, alias, alu, chain, dft, drawingToText, eigen, kruskal, numbersToText, resample, rlc, shortestPaths, signed8, textToDrawing, textToNumbers, toBits } from '../src/lab/math.js';
+import { FIELDS, OPERATIONS, alias, alu, chain, dft, drawingToText, eigen, kruskal, missedBy, numbersToText, resample, rlc, shortestPaths, signed8, textToDrawing, textToNumbers, toBits } from '../src/lab/math.js';
 
 const close = (a, b, within = 1e-9) => assert.ok(Math.abs(a - b) <= within, `${a} is not ${b}`);
 
@@ -18,6 +18,20 @@ test('all the circles together go through every point', () => {
 		const pen = chain(circles, 127, k / 128).at(-1);
 		close(pen[0], x);
 		close(pen[1], y);
+	});
+});
+
+test('the circles left out say how far the pen is from the shape', () => {
+	const next = random(3);
+	const points = resample(Array.from({ length: 20 }, () => [4 * next(), next()]), 128);
+	const circles = dft(points);
+	const width = Math.max(...points.map((p) => p[0])) - Math.min(...points.map((p) => p[0]));
+	[1, 5, 40, 127].forEach((count) => {
+		const squares = points.map(([x, y], k) => {
+			const pen = chain(circles, count, k / 128).at(-1);
+			return (pen[0] - x) ** 2 + (pen[1] - y) ** 2;
+		});
+		close(missedBy(circles, count, points), Math.sqrt(squares.reduce((a, b) => a + b) / 128) / width);
 	});
 });
 

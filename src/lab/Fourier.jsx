@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { chain, dft, drawingToText, resample, textToDrawing } from './math';
+import { chain, dft, drawingToText, missedBy, resample, textToDrawing } from './math';
 import { shareLink } from '../share';
 
 const POINTS = 256;
@@ -24,6 +24,16 @@ const STAR = Array.from({ length: 10 }, (_, i) => {
 const BOLT = [[0.2, -1], [-0.6, 0.15], [-0.08, 0.15], [-0.25, 1], [0.6, -0.25], [0.08, -0.25]];
 const SHAPES = [['π', PI], ['Heart', HEART], ['Star', STAR], ['Bolt', BOLT]];
 
+// A path with its points and its circles.
+const split = (path) => {
+	const points = resample(path, POINTS);
+	return { path, points, circles: dft(points) };
+};
+
+// How far the circles are from the shape, in words.
+const howClose = (missed) => (missed < 0.005 ? 'The circles match the shape almost exactly.'
+	: `The circles miss the shape by about ${Math.round(missed * 100)}% of its size.`);
+
 // A shared drawing travels in the address, after "#fourier=".
 const fromAddress = () => {
 	const [name, text] = window.location.hash.slice(1).split('=');
@@ -35,18 +45,23 @@ export default function Fourier() {
 	const canvas = useRef(null);
 	const [count, setCount] = useState(40);
 	const [playing, setPlaying] = useState(false);
-	const [shape, setShape] = useState(PI);
+	const [drawing, setDrawing] = useState(() => split(PI));
+	const [mine, setMine] = useState(null); // your own drawing, or the one from a link
 	const [note, setNote] = useState('');
-	const live = useRef({ circles: null, t: 0.62, stroke: null });
+	const live = useRef({ ...drawing, t: 0.62, stroke: null });
 	live.current.count = count;
 	live.current.playing = playing;
 
 	const load = (path) => {
-		live.current.path = path;
-		live.current.circles = dft(resample(path, POINTS));
+		const next = split(path);
+		Object.assign(live.current, next);
 		live.current.t = live.current.playing ? 0 : 0.999; // all of it, when nothing moves
-		setShape(path);
+		setDrawing(next);
 		setNote('');
+	};
+	const loadMine = (path) => {
+		load(path);
+		setMine(path);
 	};
 	const share = async () => {
 		const hash = `#fourier=${drawingToText(live.current.path)}`;
@@ -61,18 +76,18 @@ export default function Fourier() {
 		const open = () => {
 			const shared = fromAddress();
 			if (shared) {
-				load(shared);
+				loadMine(shared);
 				el.closest('section').scrollIntoView();
 			}
 			return shared;
 		};
-		if (!open() && !state.circles) state.circles = dft(resample(PI, POINTS));
+		open();
 		let frame = 0, last = 0, visible = true;
 
 		const paint = () => {
 			const w = el.clientWidth, h = el.clientHeight, scale = Math.min(w, h) * 0.42;
 			const css = getComputedStyle(el);
-			const accent = css.getPropertyValue('--accent'), muted = css.getPropertyValue('--muted');
+			const accent = css.getPropertyValue('--accent'), muted = css.getPropertyValue('--muted'), other = css.getPropertyValue('--loss');
 			const put = ([x, y]) => [w / 2 + x * scale, h / 2 + y * scale];
 			const line = (points, close) => {
 				ctx.beginPath();
@@ -97,6 +112,12 @@ export default function Fourier() {
 				state.curveCount = state.count;
 			}
 			const { curve } = state;
+			// The shape itself, dashed, to compare with.
+			ctx.strokeStyle = other;
+			ctx.lineWidth = 1.5;
+			ctx.setLineDash([5, 5]);
+			line(state.points, true);
+			ctx.setLineDash([]);
 			// The whole curve faintly, then the part drawn so far.
 			ctx.strokeStyle = muted;
 			ctx.globalAlpha = 0.3;
@@ -176,7 +197,7 @@ export default function Fourier() {
 			// Ignore a tap or a tiny mark.
 			const size = Math.max(...[0, 1].map((d) => Math.max(...stroke.map((p) => p[d])) - Math.min(...stroke.map((p) => p[d]))));
 			if (size > 0.15) {
-				load(stroke);
+				loadMine(stroke);
 				toAddress('');
 			}
 			state.refresh();
@@ -206,15 +227,16 @@ export default function Fourier() {
 
 	useEffect(() => { live.current.refresh(); }, [playing, count]);
 
-	const custom = SHAPES.every(([, path]) => path !== shape);
+	const shapes = mine ? [...SHAPES, ['Drawing', mine]] : SHAPES;
 	const pick = (path) => { load(path); toAddress(''); live.current.refresh(); };
 
 	return (
 		<>
 			<div className="filters" role="group" aria-label="Shapes">
-				{SHAPES.map(([name, path]) => <button key={name} type="button" aria-pressed={path === shape} onClick={() => pick(path)}>{name}</button>)}
+				{shapes.map(([name, path]) => <button key={name} type="button" aria-pressed={path === drawing.path} onClick={() => pick(path)}>{name}</button>)}
 			</div>
 			<canvas ref={canvas} className="fourier" role="img" aria-label="Circles riding on circles, tracing a shape. Draw on it to use your own." />
+			<div className="legend sampling-legend" aria-hidden="true"><span><i className="tone" />The shape</span><span><i className="heard" />What the circles draw</span></div>
 			<div className="lab-controls">
 				<label className="slider">
 					<span>Circles: <b>{count}</b></span>
@@ -222,8 +244,9 @@ export default function Fourier() {
 				</label>
 				<div className="buttons">
 					<button type="button" className="button" onClick={() => setPlaying(!playing)}>{playing ? 'Pause' : 'Play'}</button>
-					{custom ? <button type="button" className="button" onClick={share}>Share drawing</button> : null}
+					{drawing.path === mine ? <button type="button" className="button" onClick={share}>Share drawing</button> : null}
 				</div>
+				<p className="lab-note">{howClose(missedBy(drawing.circles, count, drawing.points))}</p>
 				<p className="muted lab-note" role="status">{note}</p>
 			</div>
 		</>
