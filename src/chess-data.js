@@ -93,14 +93,16 @@ function writeCache(me, months) {
 	try { localStorage.removeItem(`chess-v1-${me}`); localStorage.setItem(cacheKey(me), JSON.stringify(months)); } catch { /* full or blocked: load again next time */ }
 }
 
-export async function loadGames(username) {
+// onProgress(done, all) is called as each month arrives. If a month can't be loaded, this fails, but the
+// months that did load are remembered, so trying again only asks for the rest.
+export async function loadGames(username, onProgress = () => {}) {
 	const me = username.toLowerCase();
 	const { archives } = await fetchJSON(`${API}${me}/games/archives`);
 	const cache = readCache(me);
 	const done = {};
 	const games = [];
 	// Three at a time, to be quick without running into chess.com's limit on parallel requests.
-	let next = 0;
+	let next = 0, finished = 0;
 	const worker = async () => {
 		while (next < archives.length) {
 			const url = archives[next++];
@@ -111,9 +113,12 @@ export async function loadGames(username) {
 			}
 			if (isOver(url)) done[url] = month;
 			games.push(...month);
+			onProgress(++finished, archives.length);
 		}
 	};
-	await Promise.all([worker(), worker(), worker()]);
-	writeCache(me, done);
+	const results = await Promise.allSettled([worker(), worker(), worker()]);
+	writeCache(me, { ...cache, ...done });
+	const failed = results.find((r) => r.status === 'rejected');
+	if (failed) throw failed.reason;
 	return games.sort((a, b) => a.time - b.time);
 }
