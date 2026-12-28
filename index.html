@@ -12,11 +12,18 @@
     <!-- Sets the light or dark theme before anything is drawn, so the page never flashes. -->
     <script>
       (function () {
-        var saved = null;
-        try { saved = localStorage.getItem('theme'); } catch (e) {}
-        var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-        if (dark) document.querySelector('meta[name=theme-color]').content = '#17141b';
+        var device = matchMedia('(prefers-color-scheme: dark)');
+        function set() {
+          var saved = null;
+          try { saved = localStorage.getItem('theme'); } catch (e) {}
+          var dark = saved ? saved === 'dark' : device.matches;
+          document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+          document.querySelector('meta[name=theme-color]').content = dark ? '#17141b' : '#f7f5f1';
+        }
+        set();
+        // Also while the page is open: when the device switches, or the button is pressed in another tab.
+        if (device.addEventListener) device.addEventListener('change', set);
+        addEventListener('storage', function (e) { if (e.key === 'theme') set(); });
       })();
     </script>
     <!-- Without JavaScript, leaves out what would never load or never work. -->

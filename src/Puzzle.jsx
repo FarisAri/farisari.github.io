@@ -1,19 +1,14 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Chess as Rules } from 'chess.js';
 import Board from './Board';
 import External from './External';
+import { changeList, useSavedList } from './saved-list';
 
 // Puzzles from real games: the position just before a checkmate. Any checkmate counts as
 // solved, not only the one that was played.
 
 // The puzzles this visitor has solved, by the time of the game. Kept in the browser.
 const STORAGE = 'chess-puzzles-solved';
-const saved = () => {
-	try {
-		const list = JSON.parse(localStorage.getItem(STORAGE));
-		return Array.isArray(list) ? list : [];
-	} catch { return []; }
-};
 
 // A random puzzle that isn't solved yet, or any other one once they all are.
 const pick = (list, solved, not) => {
@@ -31,14 +26,11 @@ function setUp(game) {
 }
 
 export default function Puzzle({ games }) {
-	const [solved, setSolved] = useState(saved);
+	const solved = useSavedList(STORAGE);
 	const [game, setGame] = useState(() => pick(games, solved));
 	const { fen, answer } = useMemo(() => setUp(game), [game]);
 	const [from, setFrom] = useState(null);
 	const [result, setResult] = useState(null); // { san, mate, shown, from, to, board }
-	useEffect(() => {
-		try { localStorage.setItem(STORAGE, JSON.stringify(solved)); } catch { /* kept until the page is closed */ }
-	}, [solved]);
 	const count = games.filter((g) => solved.includes(g.time)).length;
 
 	const rules = useMemo(() => new Rules(fen), [fen]);
@@ -64,7 +56,7 @@ export default function Puzzle({ games }) {
 		const best = tries.find((t) => t.mate) || tries[0];
 		setResult(best);
 		setFrom(null);
-		if (best.mate && !solved.includes(game.time)) setSolved([...solved, game.time]);
+		if (best.mate) changeList(STORAGE, (old) => (old.includes(game.time) ? old : [...old, game.time]));
 	};
 	const onGrab = (square) => {
 		if (done || rules.get(square)?.color !== rules.turn()) return false;
@@ -94,7 +86,7 @@ export default function Puzzle({ games }) {
 					{done ? null : <button type="button" className="button" onClick={show}>Show me</button>}
 				</div>
 				<p className="muted small-text">
-					{count === games.length ? <>You solved all {count} puzzles! <button type="button" className="link-button" onClick={() => setSolved([])}>Start over</button> · </>
+					{count === games.length ? <>You solved all {count} puzzles! <button type="button" className="link-button" onClick={() => changeList(STORAGE, () => [])}>Start over</button> · </>
 						: count ? `You solved ${count} of ${games.length} puzzles, all from my games. ` : `${games.length} puzzles, all from my games. `}<External href={game.url}>See this game on chess.com</External>
 				</p>
 			</div>
