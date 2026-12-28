@@ -1,6 +1,6 @@
 # Personal Homepage
 
-Built with React. Layout based on [jianzhi-1.github.io](https://github.com/jianzhi-1/jianzhi-1.github.io).
+Built with React and Vite. `npm run build` writes every page as complete HTML (`scripts/prerender.js`). Layout based on [jianzhi-1.github.io](https://github.com/jianzhi-1/jianzhi-1.github.io).
 
 ## Editing
 
@@ -8,7 +8,9 @@ Built with React. Layout based on [jianzhi-1.github.io](https://github.com/jianz
 - Pages in the menu, their titles and descriptions: `src/pages.json` (set `"hidden": true` to hide a page)
 - Images: `src/static/` (then point to them in `src/content.js`)
 - Geometry app: `public/curvature-cabinet/index.html` is a copy of `index.html` from [Curvature-Cabinet](https://github.com/FarisAri/Curvature-Cabinet). Make changes there, then copy the file over.
-- Resume: replace `public/resume.pdf`. The picture of it shown on phones is remade when the site is published.
+- Resume: replace `public/resume.pdf`, and make the same change under `resume` in `src/content.js`, which is the text shown on the page
+- Home page picture card and "This year" line: `home` in `src/content.js`
+- Colors, light and dark: the top of `src/index.css`
 
 ## Publishing
 
@@ -22,4 +24,5 @@ npm install
 npm start
 ```
 
-On Node 17 or newer, run `export NODE_OPTIONS=--openssl-legacy-provider` first.
+This needs Node 22.12 or newer. To see the site exactly as it will be published, run
+`npm run build` and then `npm run preview`.

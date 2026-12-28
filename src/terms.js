@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react';
+
 // Works out whether a term such as "Winter 2027 ❄️" is happening now or still ahead.
 // Rough Oregon State term dates, as [month, day] of the first and last day.
 const DATES = {
@@ -7,7 +9,7 @@ const DATES = {
 	Fall: [[9, 16], [12, 15]],
 };
 
-export function termStatus(title, today = new Date()) {
+export function termStatus(title, today) {
 	const match = title.match(/^(Winter|Spring|Summer|Fall) (\d{4})/);
 	if (!match) return null;
 	const year = Number(match[2]);
@@ -18,8 +20,16 @@ export function termStatus(title, today = new Date()) {
 }
 
 // The term happening now or, between terms, the next one.
-export function activeTerm(terms, today = new Date()) {
+export function activeTerm(terms, today) {
 	return terms.find((t) => termStatus(t.title, today) === 'current')
 		|| terms.find((t) => termStatus(t.title, today) === 'upcoming')
 		|| null;
+}
+
+// The published HTML is written on the day the site is built. The first draw has to match it,
+// so this starts at that day and then moves to the visitor's.
+export function useToday() {
+	const [today, setToday] = useState(() => new Date(__BUILD_DATE__));
+	useEffect(() => setToday(new Date()), []);
+	return today;
 }

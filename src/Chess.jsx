@@ -1,0 +1,312 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import External from './External';
+import Page from './Page';
+import { loadGames } from './chess-data';
+import content from './content';
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const HEAT = [0, 1, 2, 3, 4].map((n) => `var(--heat-${n})`);
+const LEGEND = ['No games', '1–2 games', '3–5 games', '6–9 games', '10+ games'];
+const level = (n) => (n === 0 ? 0 : n <= 2 ? 1 : n <= 5 ? 2 : n <= 9 ? 3 : 4);
+
+const dayKey = (d) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+const fmtDate = (d) => `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+const capitalize = (s) => s[0].toUpperCase() + s.slice(1);
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+function record(games) {
+	const count = (outcome) => games.filter((g) => g.outcome === outcome).length;
+	return { win: count('win'), draw: count('draw'), loss: count('loss') };
+}
+
+function DayGames({ day, games }) {
+	return (
+		<div className="day">
+			<h3>{fmtDate(day)}: {plural(games.length, 'game')}</h3>
+			{games.length === 0 ? <p className="muted">No games this day.</p> : null}
+			<ul>
+				{games.map((g) => (
+					<li key={g.url || g.time}>
+						<span className={`outcome ${g.outcome}`}>{capitalize(g.outcome)}</span>
+						<span>
+							vs <b>{g.opponent}</b> ({g.opponentRating})
+							<span className="muted">
+								{' '}· {[g.white ? 'White' : 'Black', g.type, g.reason && `by ${g.reason}`, g.opening].filter(Boolean).join(' · ')}
+							</span>
+						</span>
+						{g.url ? <External href={g.url}>view game</External> : null}
+					</li>
+				))}
+			</ul>
+		</div>
+	);
+}
+
+function Heatmap({ games }) {
+	const [tip, setTip] = useState(null);
+	const [selected, setSelected] = useState(null);
+	const scroller = useRef(null);
+
+	const byDay = {};
+	games.forEach((g) => {
+		const k = dayKey(new Date(g.time));
+		(byDay[k] = byDay[k] || []).push(g);
+	});
+
+	// 53 week-columns ending this week, Sunday at the top like GitHub.
+	const today = new Date(); today.setHours(0, 0, 0, 0);
+	const start = new Date(today); start.setDate(today.getDate() - (52 * 7 + today.getDay()));
+	const CELL = 11, GAP = 3, STEP = CELL + GAP, LEFT = 30, TOP = 18;
+	const cells = [];
+	const monthLabels = [];
+	let total = 0;
+	for (let i = 0; ; i++) {
+		const d = new Date(start); d.setDate(start.getDate() + i);
+		if (d > today) break;
+		const col = Math.floor(i / 7), row = d.getDay();
+		const n = (byDay[dayKey(d)] || []).length;
+		total += n;
+		cells.push({ d, n, x: LEFT + col * STEP, y: TOP + row * STEP });
+		if (d.getDate() === 1 && col < 52) monthLabels.push({ x: LEFT + col * STEP, text: MONTHS[d.getMonth()] });
+	}
+	const width = LEFT + 53 * STEP, height = TOP + 7 * STEP;
+	const selectedCell = selected && cells.find((c) => dayKey(c.d) === dayKey(selected));
+
+	// Arrow keys move the selected day, for people not using a mouse.
+	const onKeyDown = (e) => {
+		const move = { ArrowLeft: -7, ArrowRight: 7, ArrowUp: -1, ArrowDown: 1 }[e.key];
+		if (!move) return;
+		e.preventDefault();
+		const d = new Date(selected || today);
+		if (selected) d.setDate(d.getDate() + move);
+		if (d >= start && d <= today) setSelected(d);
+	};
+
+	useEffect(() => {
+		scroller.current.scrollLeft = scroller.current.scrollWidth;
+	}, []);
+
+	return (
+		<>
+			<p><b>{total}</b> games in the last year</p>
+			<div ref={scroller} className="heatmap">
+				<svg width={width} height={height} role="img" tabIndex={0} onKeyDown={onKeyDown}
+					aria-label={`Chess games per day: ${total} in the last year. Use the arrow keys to pick a day.`}>
+					<g fontSize={11} fill="var(--muted)">
+						{monthLabels.map((m) => <text key={m.x} x={m.x} y={10}>{m.text}</text>)}
+						{[['Mon', 1], ['Wed', 3], ['Fri', 5]].map(([t, r]) => <text key={t} x={0} y={TOP + r * STEP + CELL - 1}>{t}</text>)}
+					</g>
+					{cells.map((c) => (
+						<rect key={`${c.x}-${c.y}`} x={c.x} y={c.y} width={CELL} height={CELL} rx={2} fill={HEAT[level(c.n)]}
+							onClick={() => setSelected(c === selectedCell ? null : c.d)}
+							onMouseEnter={(e) => {
+								const b = e.target.getBoundingClientRect();
+								setTip({ x: b.left + b.width / 2, y: b.top, text: `${c.n === 0 ? 'No games' : plural(c.n, 'game')} on ${fmtDate(c.d)}` });
+							}}
+							onMouseLeave={() => setTip(null)} />
+					))}
+					{selectedCell ? (
+						<rect x={selectedCell.x - 2} y={selectedCell.y - 2} width={CELL + 4} height={CELL + 4} rx={3}
+							fill="none" stroke="var(--text)" strokeWidth={1.5} pointerEvents="none" />
+					) : null}
+				</svg>
+			</div>
+			<div className="legend">
+				<span>Less</span>
+				{HEAT.map((color, i) => <i key={color} title={LEGEND[i]} style={{ background: color }} />)}
+				<span>More</span>
+			</div>
+			<div aria-live="polite">{selected
+				? <DayGames day={selected} games={(byDay[dayKey(selected)] || []).slice().reverse()} />
+				: <p className="muted">Click a day to see its games.</p>}</div>
+			{tip ? <div className="tip" style={{ position: 'fixed', zIndex: 10, left: tip.x, top: tip.y - 8, transform: 'translate(-50%, -100%)' }}>{tip.text}</div> : null}
+		</>
+	);
+}
+
+function RatingChart({ games, label }) {
+	const [hover, setHover] = useState(null);
+	// Drawn at its real width so the labels stay readable on phones.
+	const box = useRef(null);
+	const [W, setW] = useState(860);
+	useLayoutEffect(() => {
+		const measure = () => { if (box.current.clientWidth) setW(box.current.clientWidth); };
+		const observer = new ResizeObserver(measure);
+		measure();
+		observer.observe(box.current);
+		return () => observer.disconnect();
+	}, []);
+
+	const H = W < 500 ? 220 : 300, L = 44, R = 16, T = 16, B = 28;
+	const t0 = games[0].time, t1 = games[games.length - 1].time;
+	const ratings = games.map((g) => g.rating);
+	const lo = Math.floor((Math.min(...ratings) - 20) / 50) * 50;
+	const rawHi = Math.ceil((Math.max(...ratings) + 20) / 50) * 50;
+	const yStep = Math.max(50, Math.ceil((rawHi - lo) / 5 / 50) * 50);
+	const hi = lo + Math.ceil((rawHi - lo) / yStep) * yStep;
+	const x = (t) => L + ((t - t0) / Math.max(t1 - t0, 1)) * (W - L - R);
+	const y = (r) => T + (1 - (r - lo) / (hi - lo)) * (H - T - B);
+
+	const yTicks = [];
+	for (let v = lo; v <= hi; v += yStep) yTicks.push(v);
+
+	// x ticks: month starts, thinned to at most ~7 labels
+	const allMonths = [];
+	const d = new Date(t0); d.setDate(1); d.setHours(0, 0, 0, 0); d.setMonth(d.getMonth() + 1);
+	while (d.getTime() <= t1) { allMonths.push(new Date(d)); d.setMonth(d.getMonth() + 1); }
+	const every = Math.max(1, Math.ceil(allMonths.length / (W < 500 ? 4 : 7)));
+	const xTicks = allMonths.filter((_, i) => i % every === 0);
+	const multiYear = new Date(t0).getFullYear() !== new Date(t1).getFullYear();
+
+	const path = games.map((g, i) => `${i ? 'L' : 'M'}${x(g.time).toFixed(1)},${y(g.rating).toFixed(1)}`).join('');
+
+	const onPointer = (e) => {
+		const b = e.currentTarget.getBoundingClientRect();
+		const px = ((e.clientX - b.left) / b.width) * W;
+		let best = 0;
+		games.forEach((g, i) => { if (Math.abs(x(g.time) - px) < Math.abs(x(games[best].time) - px)) best = i; });
+		setHover(best);
+	};
+	const point = hover != null ? games[hover] : null;
+
+	return (
+		<div ref={box} style={{ position: 'relative' }}>
+			<svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img"
+				aria-label={`${label} rating over time, from ${ratings[0]} to ${ratings[ratings.length - 1]}`}
+				style={{ display: 'block', touchAction: 'pan-y' }}
+				onPointerDown={onPointer} onPointerMove={onPointer} onPointerLeave={() => setHover(null)}>
+				<g fontSize={12} fill="var(--muted)">
+					{yTicks.map((v) => (
+						<g key={v}>
+							<line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="var(--border)" strokeWidth={1} />
+							<text x={L - 8} y={y(v) + 4} textAnchor="end">{v}</text>
+						</g>
+					))}
+					{xTicks.map((m) => (
+						<text key={m.getTime()} x={x(m.getTime())} y={H - 8} textAnchor="middle">
+							{MONTHS[m.getMonth()]}{multiYear && (m.getMonth() === 0 || m === xTicks[0]) ? ` ’${String(m.getFullYear()).slice(2)}` : ''}
+						</text>
+					))}
+				</g>
+				<path d={path} fill="none" stroke="var(--accent)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+				{point ? (
+					<g>
+						<line x1={x(point.time)} x2={x(point.time)} y1={T} y2={H - B} stroke="var(--muted)" strokeWidth={1} strokeDasharray="3 3" />
+						<circle cx={x(point.time)} cy={y(point.rating)} r={5} fill="var(--accent)" stroke="var(--panel)" strokeWidth={2} />
+					</g>
+				) : null}
+			</svg>
+			{point ? (
+				<div className="tip" style={{
+					position: 'absolute', top: 0, left: `${(x(point.time) / W) * 100}%`,
+					transform: `translateX(${x(point.time) > W * 0.6 ? '-105%' : '5%'})`,
+				}}><b>{point.rating}</b> · {fmtDate(new Date(point.time))}</div>
+			) : null}
+		</div>
+	);
+}
+
+function Rating({ games }) {
+	// Time controls with enough games to draw a line, most played first.
+	const byType = {};
+	games.forEach((g) => { (byType[g.type] = byType[g.type] || []).push(g); });
+	const types = Object.keys(byType).filter((t) => byType[t].length > 1).sort((a, b) => byType[b].length - byType[a].length);
+	const [picked, setPicked] = useState(types.includes('rapid') ? 'rapid' : types[0]);
+
+	if (!picked) return <><h2>Rating</h2><p className="muted">Not enough games yet.</p></>;
+	const list = byType[picked];
+	const { win, draw, loss } = record(list);
+	const stats = [
+		['Current', list[list.length - 1].rating],
+		['Peak', Math.max(...list.map((g) => g.rating))],
+		['Games', list.length],
+		['Won / drawn / lost', `${win} / ${draw} / ${loss}`],
+	];
+	return (
+		<>
+			<div className="rating-head">
+				<h2>{capitalize(picked)} rating</h2>
+				{types.length > 1 ? (
+					<div className="segmented" role="group" aria-label="Time control">
+						{types.map((t) => <button key={t} type="button" aria-pressed={t === picked} onClick={() => setPicked(t)}>{capitalize(t)}</button>)}
+					</div>
+				) : null}
+			</div>
+			<dl className="stats">
+				{stats.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+			</dl>
+			<RatingChart key={picked} games={list} label={capitalize(picked)} />
+		</>
+	);
+}
+
+function OpeningList({ title, games }) {
+	const byName = {};
+	games.forEach((g) => { (byName[g.opening] = byName[g.opening] || []).push(g); });
+	const top = Object.entries(byName).sort((a, b) => b[1].length - a[1].length).slice(0, 5);
+	return (
+		<div>
+			<h3>{title}</h3>
+			{top.length === 0 ? <p className="muted">No games yet.</p> : null}
+			<ul>
+				{top.map(([name, list]) => {
+					const { win, draw, loss } = record(list);
+					return (
+						<li key={name}>
+							<div className="opening-line"><span>{name}</span><span className="muted">{plural(list.length, 'game')}</span></div>
+							<div className="bar" role="img" aria-label={`${win} won, ${draw} drawn, ${loss} lost`} title={`${win} won, ${draw} drawn, ${loss} lost`}>
+								{[['win', win], ['draw', draw], ['loss', loss]].map(([key, n]) => (n ? <span key={key} className={key} style={{ flexGrow: n }} /> : null))}
+							</div>
+						</li>
+					);
+				})}
+			</ul>
+		</div>
+	);
+}
+
+function Openings({ games }) {
+	const named = games.filter((g) => g.opening);
+	if (named.length === 0) return null;
+	return (
+		<section className="panel">
+			<h2>Most played openings</h2>
+			<div className="key">
+				<span><i className="win" />Won</span><span><i className="draw" />Drawn</span><span><i className="loss" />Lost</span>
+			</div>
+			<div className="openings">
+				<OpeningList title="As White" games={named.filter((g) => g.white)} />
+				<OpeningList title="As Black" games={named.filter((g) => !g.white)} />
+			</div>
+		</section>
+	);
+}
+
+export default function Chess() {
+	const username = content.chess.username;
+	const [games, setGames] = useState(null);
+	const [error, setError] = useState(null);
+
+	useEffect(() => {
+		loadGames(username).then(setGames).catch(setError);
+	}, [username]);
+
+	return (
+		<Page title="Chess ♟️" intro={
+			<>My games on <External href={`https://www.chess.com/member/${username}`}>chess.com ({username})</External>, updated automatically.</>
+		}>
+			{error ? <p className="muted">Couldn't load games from chess.com right now. Try again later.</p> : null}
+			{!games && !error ? <div role="status" className="loading"><span className="spinner" />Loading games from chess.com…</div> : null}
+			{games ? (
+				<div className="chess stack">
+					<section className="panel">
+						<h2>Games played</h2>
+						<Heatmap games={games} />
+					</section>
+					<section className="panel"><Rating games={games} /></section>
+					<Openings games={games} />
+				</div>
+			) : null}
+		</Page>
+	);
+}
