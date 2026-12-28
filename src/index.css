@@ -168,6 +168,31 @@ button, select, input { font: inherit; color: inherit; }
 	.home-now { display: none; }
 	.surface-text { display: none; }
 }
+/* A phone on its side: two columns like on a wide screen, and the links in two columns too. */
+@media (orientation: landscape) and (min-width: 34em) and (max-height: 32em) {
+	.home { flex-direction: row; align-items: center; gap: clamp(1rem, 4vw, 4rem); padding: 0.75rem 1.25rem; }
+	.home-theme { top: 0.25rem; right: 0.25rem; }
+	.home-who { flex: 0 0 clamp(11.5rem, 32vw, 20rem); align-items: flex-start; text-align: left; }
+	.home-who .avatar { width: clamp(56px, 22dvh, 110px); }
+	.home-who h1 { margin-top: 0.3rem; font-size: 1.8rem; }
+	.home-who .tagline { margin-top: 0.1rem; font-size: 1rem; text-wrap: pretty; }
+	.home-who .location { display: none; }
+	.contact { justify-content: flex-start; margin-top: 0.1rem; }
+	.home-what { flex: 1; max-width: 40rem; margin: 0; }
+	.surface canvas { height: clamp(90px, 100dvh - 12.5rem, 260px); }
+	.page-list { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1rem; }
+	.page-list a { grid-template-columns: 5.75rem minmax(0, 1fr); padding: 0.35rem 0.25rem; }
+	.page-list a:nth-child(2) { border-top: 1px solid var(--border); }
+}
+/* Too narrow for the notes beside the names. */
+@media (orientation: landscape) and (max-width: 63em) and (max-height: 32em) {
+	.page-list span { display: none; }
+}
+/* The icons go under the email address together. */
+@media (orientation: landscape) and (max-width: 52em) and (max-height: 32em) {
+	.contact .email { flex-basis: 100%; margin: 0; }
+	.contact .email + .icon-button { margin-left: -0.6rem; }
+}
 
 /* ---------- Every other page ---------- */
 .sidebar { display: none; }
@@ -613,6 +638,9 @@ button.bit:hover { border-color: var(--accent); }
 @media (orientation: landscape) and (max-height: 30em) {
 	.scramble { flex-wrap: nowrap; }
 	.scramble .button { flex: none; }
+	.panel:has(> .scramble) { padding-block: 0.6rem; }
+	.scramble-notes { margin-top: 0.25rem; border: 0; }
+	.scramble-notes summary { padding-top: 0; }
 	.timer, .timer-place { min-height: 9.5rem; }
 }
 .for-touch { display: none; }
