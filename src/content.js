@@ -258,7 +258,7 @@ const content = {
 
 	// The Resume page. This is the same text as public/resume.pdf, so when you replace the PDF,
 	// update it here too. An entry can have: title, org, place, dates, note, a list of points,
-	// and a demo: a link to something on this site.
+	// and a demo: a link to something on this site. Skills go under the first section, as in the PDF.
 	resume: {
 		sections: [
 			{
@@ -269,6 +269,7 @@ const content = {
 						place: "Corvallis, Oregon",
 						dates: "Expected June 2029",
 						note: "B.S. in Electrical and Computer Engineering and Mathematics, minor in Computer Science. GPA: 4.0",
+						demo: { to: "/coursework", text: "See my courses" },
 						points: ["National Society of Black Engineers, Muslim Student Association, AI Club"],
 					},
 				],
@@ -276,16 +277,6 @@ const content = {
 			{
 				title: "Experience",
 				entries: [
-					{
-						title: "Course Grader, Discrete Mathematics",
-						org: "Oregon State University",
-						place: "Remote",
-						dates: "Oct. 2026 – Present",
-						points: [
-							"Grade weekly assignments for approximately 80 students, evaluating proofs for correctness, rigor, and clarity",
-							"Assess work on logic and set theory, direct proof, contradiction and contraposition, induction and recursion, combinatorics, and graph theory, including minimum spanning trees",
-						],
-					},
 					{
 						title: "Community and Program Assistant",
 						org: "Ettihad Cultural Center",
@@ -296,6 +287,17 @@ const content = {
 							"Planned and ran cultural events for 100+ attendees, covering logistics, promotion, check-in, and room setup",
 							"Collaborated with student organizations and campus departments to build an inclusive community for students from underrepresented backgrounds",
 							"Connected students to campus resources such as food and housing support, and referred crises to professional staff",
+						],
+					},
+					{
+						title: "Course Grader, Discrete Mathematics",
+						org: "Oregon State University",
+						place: "Remote",
+						dates: "Oct. 2026 – Present",
+						demo: { to: "/lab#mst", text: "Watch a minimum spanning tree grow in the Lab" },
+						points: [
+							"Grade weekly assignments for approximately 80 students, evaluating proofs for correctness, rigor, and clarity",
+							"Assess work on logic and set theory, direct proof, contradiction and contraposition, induction and recursion, combinatorics, and graph theory, including minimum spanning trees",
 						],
 					},
 					{
