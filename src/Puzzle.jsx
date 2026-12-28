@@ -10,6 +10,8 @@ import { changeList, useSavedList } from './saved-list';
 // The puzzles this visitor has solved, by the time of the game. Kept in the browser.
 const STORAGE = 'chess-puzzles-solved';
 
+const PIECES = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
+
 // A random puzzle that isn't solved yet, or any other one once they all are.
 const pick = (list, solved, not) => {
 	const others = list.filter((g) => g !== not);
@@ -31,6 +33,7 @@ export default function Puzzle({ games }) {
 	const { fen, answer } = useMemo(() => setUp(game), [game]);
 	const [from, setFrom] = useState(null);
 	const [result, setResult] = useState(null); // { san, mate, shown, from, to, board }
+	const [hint, setHint] = useState('');
 	const count = games.filter((g) => solved.includes(g.time)).length;
 
 	const rules = useMemo(() => new Rules(fen), [fen]);
@@ -63,7 +66,14 @@ export default function Puzzle({ games }) {
 		setFrom(square);
 		return true;
 	};
-	const next = () => { setGame(pick(games, solved, game)); setFrom(null); setResult(null); };
+	const next = () => { setGame(pick(games, solved, game)); setFrom(null); setResult(null); setHint(''); };
+	// Picks up the piece that gives the checkmate, which also shows where it can go.
+	const giveHint = () => {
+		const { from: square } = attempt(answer);
+		setHint(`Look at the ${PIECES[rules.get(square).type]} on ${square}.`);
+		setFrom(square);
+		setResult(null);
+	};
 	const show = () => { setResult({ ...attempt(answer), shown: true }); setFrom(null); };
 
 	const same = result?.san === answer;
@@ -71,18 +81,20 @@ export default function Puzzle({ games }) {
 		<div className="replay">
 			<Board white={game.white} board={done ? result.board : rules.board()} onPick={onPick} onGrab={onGrab}
 				last={done ? { from: result.from, to: result.to, ply: 1 } : null}
+				check={done ? (game.white ? 'b' : 'w') : rules.inCheck() ? rules.turn() : null}
 				label={`Puzzle board, ${game.white ? 'White' : 'Black'} to move`}
 				marked={done ? [result.from, result.to] : [from]} targets={legal.map((m) => m.to)} />
 			<div className="puzzle-side">
 				<p>I had checkmate in one move here, playing {game.white ? 'White' : 'Black'} against <b>{game.opponent}</b> ({game.opponentRating}). Can you find it?</p>
 				<p className="puzzle-result" role="status">
-					{!result ? 'Choose a piece and then its square, or drag it with a mouse.' : null}
+					{!result ? hint || 'Choose a piece and then its square, or drag it with a mouse.' : null}
 					{result && !done ? <><b className="outcome loss">{result.san}</b> isn't checkmate. Try again.</> : null}
 					{done && result.shown ? <>I played <b className="outcome win">{answer}</b>.</> : null}
 					{done && !result.shown ? <><b className="outcome win">{result.san}</b> Checkmate! {same ? 'That\u2019s the move I played.' : `I played ${answer}, but yours works too.`}</> : null}
 				</p>
 				<div className="buttons">
 					<button type="button" className={`button${done ? ' filled' : ''}`} onClick={next}>Next puzzle</button>
+					{done ? null : <button type="button" className="button" onClick={giveHint}>Hint</button>}
 					{done ? null : <button type="button" className="button" onClick={show}>Show me</button>}
 				</div>
 				<p className="muted small-text">

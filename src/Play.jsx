@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Chess as Rules } from 'chess.js';
 import Board from './Board';
+import Replay from './Replay';
 
 // A game against the moves from my own games, with a small engine (src/chess-engine) taking over
 // once a position is new.
@@ -16,9 +17,29 @@ function ending(rules, mine) {
 	return null;
 }
 
+// The game is kept until the tab is closed, so a visitor can look at another page and come back to it.
+const STORAGE = 'chess-play';
+function savedGame() {
+	try {
+		const { mine, moves } = JSON.parse(sessionStorage.getItem(STORAGE));
+		const game = new Rules();
+		moves.forEach((san) => game.move(san));
+		return { mine: mine === 'b' ? 'b' : 'w', moves };
+	} catch { return { mine: 'w', moves: [] }; }
+}
+
+// The last few moves in writing: "12. Nf3 Nc6 13. d4".
+const SHOWN = 6;
+const written = (moves) => moves.slice(-SHOWN - (moves.length % 2)).map((san, i, list) => {
+	const n = moves.length - list.length + i;
+	return n % 2 ? san : `${n / 2 + 1}.\u00a0${san}`;
+}).join(' ');
+
 export default function Play({ games }) {
-	const [mine, setMine] = useState('w'); // the visitor's side
-	const [moves, setMoves] = useState([]);
+	const [saved] = useState(savedGame);
+	const [mine, setMine] = useState(saved.mine); // the visitor's side
+	const [moves, setMoves] = useState(saved.moves);
+	const [looking, setLooking] = useState(null); // true while looking back, false after coming back from it
 	const [from, setFrom] = useState(null);
 	const [answer, setAnswer] = useState(null); // the last reply: { san, times }
 	const [failed, setFailed] = useState(false);
@@ -36,6 +57,9 @@ export default function Play({ games }) {
 	const legal = from && myTurn && !over ? rules.moves({ square: from, verbose: true }) : [];
 
 	useEffect(() => () => worker.current?.terminate(), []);
+	useEffect(() => {
+		try { sessionStorage.setItem(STORAGE, JSON.stringify({ mine, moves })); } catch { /* the game just isn't kept */ }
+	}, [mine, moves]);
 
 	// Ask for a reply whenever it is the computer's turn.
 	useEffect(() => {
@@ -90,10 +114,19 @@ export default function Play({ games }) {
 		? <><b>{answer.san}</b>. {answer.times === 1 ? 'I played this here once.' : `I've played this here ${answer.times} times.`}</>
 		: <><b>{answer.san}</b>. I've never had this position, so the computer picked that.</>);
 
+	if (looking) {
+		return (
+			<>
+				<div className="buttons look-back"><button type="button" className="button filled" autoFocus onClick={() => setLooking(false)}>Back to {over ? 'the board' : 'your game'}</button></div>
+				<Replay game={{ moves: moves.join(' '), white: mine === 'w' }} start={moves.length} yours />
+			</>
+		);
+	}
 	return (
 		<div className="replay">
 			<Board white={mine === 'w'} board={rules.board()} onPick={onPick} onGrab={onGrab} label={`Your game, you are ${mine === 'w' ? 'White' : 'Black'}`}
 				last={last ? { from: last.from, to: last.to, ply: moves.length } : null}
+				check={rules.inCheck() ? rules.turn() : null}
 				marked={from ? [from] : last ? [last.from, last.to] : []} targets={legal.map((m) => m.to)} />
 			<div className="puzzle-side">
 				<p>The answers come from my own games for as long as possible. After that, a small computer opponent takes over.</p>
@@ -104,9 +137,11 @@ export default function Play({ games }) {
 							: !myTurn ? 'Thinking…' : rules.inCheck() ? 'Check! Your move.' : moves.length < 2 ? 'Your move. Choose a piece and then its square, or drag it with a mouse.' : 'Your move.'}
 					</p>
 				</div>
+				{moves.length ? <p className="muted">{moves.length > SHOWN + (moves.length % 2) ? '… ' : ''}{written(moves)}</p> : null}
 				<div className="buttons">
 					<button type="button" className={`button${over ? ' filled' : ''}`} onClick={() => restart(mine)} disabled={!moves.length}>New game</button>
 					<button type="button" className="button" onClick={takeBack} disabled={moves.length < (mine === 'w' ? 1 : 2)}>Take back</button>
+					<button type="button" className="button" autoFocus={looking === false} onClick={() => setLooking(true)} disabled={!moves.length}>Look back</button>
 				</div>
 				<div className="segmented" role="group" aria-label="Your side">
 					{[['w', 'Play White'], ['b', 'Play Black']].map(([side, label]) => (
