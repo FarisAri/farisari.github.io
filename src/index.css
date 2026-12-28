@@ -417,6 +417,7 @@ button.square:focus-visible { z-index: 1; outline: 3px solid #260636; outline-of
 .lab-note { flex-basis: 100%; }
 .lab-note:empty { display: none; }
 .fourier { display: block; width: 100%; height: clamp(280px, 55vw, 420px); border: 1px solid var(--border); border-radius: 8px; background: var(--background); cursor: crosshair; touch-action: none; }
+.fourier.field { margin-top: 0.75rem; cursor: pointer; touch-action: pan-y; }
 .slider { display: flex; flex-wrap: wrap; flex: 1 1 16rem; align-items: center; gap: 1rem; max-width: 26rem; }
 .slider span { flex: none; min-width: 6rem; }
 .slider input { flex: 1 1 6rem; min-width: 0; height: 28px; accent-color: var(--accent); }

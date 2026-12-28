@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { OPERATIONS, alias, alu, chain, dft, drawingToText, eigen, kruskal, resample, rlc, shortestPaths, textToDrawing } from '../src/lab/math.js';
+import { FIELDS, OPERATIONS, alias, alu, chain, dft, drawingToText, eigen, kruskal, resample, rlc, shortestPaths, textToDrawing } from '../src/lab/math.js';
 
 const close = (a, b, within = 1e-9) => assert.ok(Math.abs(a - b) <= within, `${a} is not ${b}`);
 
@@ -86,6 +86,18 @@ test('Kruskal finds a tree as short as the one Prim finds', () => {
 		const tree = kruskal(points).filter((s) => s.taken);
 		assert.equal(tree.length, points.length - 1);
 		close(tree.reduce((sum, s) => sum + s.length, 0), shortest, 1e-6);
+	}
+});
+
+test('the divergence and curl of every field match its slopes', () => {
+	const next = random(3), h = 1e-5;
+	for (const { at, div, curl } of FIELDS) {
+		for (let i = 0; i < 50; i++) {
+			const x = 6 * next() - 3, y = 4 * next() - 2;
+			const slope = (part, dx, dy) => (at(x + dx, y + dy)[part] - at(x - dx, y - dy)[part]) / (2 * h);
+			close(div(x, y), slope(0, h, 0) + slope(1, 0, h), 1e-6);
+			close(curl(x, y), slope(1, h, 0) - slope(0, 0, h), 1e-6);
+		}
 	}
 });
 
