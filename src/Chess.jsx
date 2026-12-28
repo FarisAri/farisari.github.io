@@ -29,11 +29,11 @@ function describe(g) {
 	return [g.white ? 'White' : 'Black', g.type, g.reason && `by ${g.reason}`, g.opening].filter(Boolean).join(' · ');
 }
 
-function DayGames({ day, games, onWatch }) {
+// "about" gives the small text after the opponent.
+function GameList({ title, games, onWatch, about = describe }) {
 	return (
 		<div className="day">
-			<h3>{fmtDate(day)}: {plural(games.length, 'game')}</h3>
-			{games.length === 0 ? <p className="muted">No games this day.</p> : null}
+			<h3>{title}</h3>
 			<ul>
 				{games.map((g) => (
 					<li key={g.url || g.time}>
@@ -41,7 +41,7 @@ function DayGames({ day, games, onWatch }) {
 						<span>
 							vs <b>{g.opponent}</b> ({g.opponentRating})
 							<span className="muted">
-								{' '}· {describe(g)}
+								{' '}· {about(g)}
 							</span>
 						</span>
 						{g.moves ? <button type="button" className="link-button" onClick={() => onWatch(g)}>watch</button> : null}
@@ -127,7 +127,7 @@ function Heatmap({ games, onWatch }) {
 				<span>More</span>
 			</div>
 			<div aria-live="polite">{selected
-				? <DayGames day={selected} games={(byDay[dayKey(selected)] || []).slice().reverse()} onWatch={onWatch} />
+				? <GameList title={`${fmtDate(selected)}: ${plural((byDay[dayKey(selected)] || []).length, 'game')}`} games={(byDay[dayKey(selected)] || []).slice().reverse()} onWatch={onWatch} />
 				: <p className="muted">Choose a day to see its games.</p>}</div>
 			{tip ? <div className="tip" style={{ position: 'fixed', zIndex: 10, left: tip.x, top: tip.y - 8, transform: 'translate(-50%, -100%)' }}>{tip.text}</div> : null}
 		</>
@@ -317,7 +317,7 @@ function PlayMe({ games }) {
 	);
 }
 
-function OpeningList({ title, games }) {
+function OpeningList({ title, games, chosen, onChoose }) {
 	const byName = {};
 	games.forEach((g) => { (byName[g.opening] = byName[g.opening] || []).push(g); });
 	const top = Object.entries(byName).sort((a, b) => b[1].length - a[1].length).slice(0, 5);
@@ -330,7 +330,10 @@ function OpeningList({ title, games }) {
 					const { win, draw, loss } = record(list);
 					return (
 						<li key={name}>
-							<div className="opening-line"><span>{name}</span><span className="muted">{plural(list.length, 'game')}</span></div>
+							<div className="opening-line">
+								<button type="button" className="link-button" aria-expanded={chosen === list[0]} onClick={() => onChoose(chosen === list[0] ? null : list[0])}>{name}</button>
+								<span className="muted">{plural(list.length, 'game')}</span>
+							</div>
 							<div className="bar" role="img" aria-label={`${win} won, ${draw} drawn, ${loss} lost`} title={`${win} won, ${draw} drawn, ${loss} lost`}>
 								{[['win', win], ['draw', draw], ['loss', loss]].map(([key, n]) => (n ? <span key={key} className={key} style={{ flexGrow: n }} /> : null))}
 							</div>
@@ -342,9 +345,15 @@ function OpeningList({ title, games }) {
 	);
 }
 
-function Openings({ games }) {
+const LATEST = 6; // games to list for an opening
+
+function Openings({ games, onWatch }) {
+	const [first, setFirst] = useState(null); // the first game with the chosen opening, which stands for all of them
 	const named = games.filter((g) => g.opening);
 	if (named.length === 0) return null;
+	// Matched by address, because the games are read again when newer ones arrive.
+	const chosen = first && named.find((g) => g.url === first.url);
+	const same = chosen ? named.filter((g) => g.opening === chosen.opening && g.white === chosen.white && g.moves) : [];
 	return (
 		<section className="panel" id="openings">
 			<h2>Most played openings</h2>
@@ -352,9 +361,13 @@ function Openings({ games }) {
 				<span><i className="win" />Won</span><span><i className="draw" />Drawn</span><span><i className="loss" />Lost</span>
 			</div>
 			<div className="openings">
-				<OpeningList title="As White" games={named.filter((g) => g.white)} />
-				<OpeningList title="As Black" games={named.filter((g) => !g.white)} />
+				<OpeningList title="As White" games={named.filter((g) => g.white)} chosen={chosen} onChoose={setFirst} />
+				<OpeningList title="As Black" games={named.filter((g) => !g.white)} chosen={chosen} onChoose={setFirst} />
 			</div>
+			<div aria-live="polite">{chosen
+				? <GameList title={`${chosen.opening} as ${chosen.white ? 'White' : 'Black'}, latest games`} games={same.slice(-LATEST).reverse()} onWatch={onWatch}
+					about={(g) => [fmtDate(new Date(g.time)), g.type, g.reason && `by ${g.reason}`].filter(Boolean).join(' · ')} />
+				: <p className="muted">Choose an opening to see games with it.</p>}</div>
 		</section>
 	);
 }
@@ -430,7 +443,7 @@ export default function Chess() {
 					<Puzzles games={games} />
 					<PlayMe games={games} />
 					<section className="panel" id="rating"><Rating games={games} /></section>
-					<Openings games={games} />
+					<Openings games={games} onWatch={watch} />
 				</div>
 			) : null}
 		</Page>
