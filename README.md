@@ -32,8 +32,8 @@ Built with React and Vite. `npm run build` writes every page as complete HTML (`
 request, and before anything is published.
 
 `npm run check` opens every page of the built site in Chrome, at the size of a phone and of a laptop, and presses
-its buttons (`scripts/check-pages.js`). It finds errors, links that lead nowhere, missing pictures, and pages wider
-than the screen. It runs in the same places, after the build. If it finds something, the site stays as it was, and
+its buttons (`scripts/check-pages.js`). It finds errors, links that lead nowhere, missing pictures, pages wider
+than the screen, and buttons on a phone that are too small for a finger. It runs in the same places, after the build. If it finds something, the site stays as it was, and
 the Actions tab says which page and which button.
 
 ## Publishing

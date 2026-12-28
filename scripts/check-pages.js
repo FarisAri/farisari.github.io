@@ -1,6 +1,6 @@
 // "npm run check", after "npm run build". Opens every page in Chrome at the size of a phone and of a laptop,
-// presses its buttons, and looks for errors, missing pictures, links that lead nowhere, and pages wider than
-// the screen. Nothing outside the site is loaded, so the result doesn't depend on other sites.
+// presses its buttons, and looks for errors, missing pictures, links that lead nowhere, pages wider than
+// the screen, and buttons on a phone that are too small for a finger. Nothing outside the site is loaded, so the result doesn't depend on other sites.
 // It also says so when the home page needs scrolling on a common screen, which doesn't stop anything.
 // Uses the Chrome on this computer, or the one that CHROME_PATH points to.
 import fs from 'node:fs';
@@ -66,6 +66,16 @@ try {
 			found.links.forEach((link) => links.set(link, address));
 			found.missing.forEach((src) => report(`the picture ${src} is missing`));
 			ids[address] = found.ids;
+			// The part of each button that answers a finger, which can be larger than its words.
+			if (size === 'phone') {
+				const small = await page.evaluate(() => [...document.querySelectorAll('main button:not(.square)')].filter((button) => {
+					button.scrollIntoView({ block: 'center' });
+					const { x, y, width, height } = button.getBoundingClientRect();
+					const middle = y + height / 2;
+					return height && height < 24 && ![middle - 11.9, middle + 11.9].every((at) => button.contains(document.elementFromPoint(x + width / 2, at)));
+				}).map((button) => button.textContent.trim()));
+				if (small.length) report(`too small for a finger: ${small.join(', ')}`);
+			}
 
 			// Every button once, apart from the squares of the chess boards. Some appear or go away on the way.
 			const buttons = page.locator('main button:not(.square):visible:enabled');

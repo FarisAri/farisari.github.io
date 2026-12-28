@@ -767,6 +767,27 @@ button.bit:hover { border-color: var(--accent); }
 	.page-list span { display: none; }
 }
 
+/* Fingers need more room than a mouse. Links and buttons that stand alone can be tapped a little outside
+   their words, and lists of links get taller rows, so that neighbors don't share the same spot. */
+@media (pointer: coarse) {
+	.link-button, .demo, .lab-head a, .replay-title a, .small-text a, .entry-demo a, .courses b a, .books b a, .now-panel :is(dt, dd) a, .geometry-parts a { position: relative; }
+	:is(.lab-head, .entry-demo, .small-text, .courses b, .books b, .geometry-parts) a, .now-panel :is(dt, dd) a, .demo { display: inline-block; }
+	:is(.link-button, .demo, .lab-head a, .replay-title a, .small-text a, .entry-demo a, .courses b a, .books b a, .now-panel :is(dt, dd) a, .geometry-parts a)::after { content: ''; position: absolute; inset: -0.6rem -0.4rem; }
+	.courses li { padding-block: 0.5rem; }
+	.courses li :is(b a, .demo)::after { inset-block: -0.5rem; }
+	.now-panel dd { padding-block: 0.4rem; }
+	.now-panel dd a::after { inset-block: -0.4rem; }
+	.openings li { padding-block: 0.6rem; }
+	.moves button { padding-block: 0.4rem; }
+	.segmented button, .filters button, .filters a { padding-block: 0.55rem; }
+	.resume-contact { row-gap: 0; }
+	.resume-contact a { padding-block: 0.45rem; }
+	.surface-pause { padding: 0.5rem 0.9rem; }
+	.inspect { margin-block: -0.6rem; padding-block: 0.6rem; }
+	.solves button { padding-block: 0.4rem; }
+	div:has(> .solves) + .link-button { margin-top: 0.5rem; }
+}
+
 /* High contrast mode replaces the site's colors with the visitor's own. Selected things keep a filled
    background, and pictures whose colors mean something keep theirs. */
 @media (forced-colors: active) {
