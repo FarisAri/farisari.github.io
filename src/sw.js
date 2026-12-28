@@ -6,10 +6,12 @@
 // Publish one that says only: self.registration.unregister();
 const CACHE = '__CACHE__'; // a new name for every version of the site
 const FILES = __FILES__;
+// GitHub Pages lets browsers reuse a page for 10 minutes without asking. This makes them ask.
+const FRESH = { cache: 'no-cache' };
 const PATIENCE = 4000; // how long to wait for a slow connection when there is a copy, in milliseconds
 
 self.addEventListener('install', (event) => {
-	event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(FILES)));
+	event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(FILES.map((file) => new Request(file, FRESH)))));
 });
 
 // Runs once no page is using the version before this one, so its files can go.
@@ -22,7 +24,7 @@ self.addEventListener('activate', (event) => {
 const copy = (request) => caches.match(request, { ignoreSearch: true, ignoreVary: true });
 
 async function fromNetwork(request) {
-	const response = await fetch(request);
+	const response = await fetch(request, FRESH);
 	if (response.status === 200 && !response.redirected) {
 		const cache = await caches.open(CACHE);
 		// Not waited for, and it doesn't matter if the visitor's disk is full.
