@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import useArrowKeys from './arrow-keys';
 import { courseMap, reach } from './course-map';
 import content from './content';
 
@@ -11,7 +12,8 @@ export default function CourseMap() {
 	const { map, terms } = content.coursework;
 	const { columns, rows, courses, links } = useMemo(() => courseMap({ ...map, terms }), [map, terms]);
 	const [picked, setPicked] = useState(null);
-	const [over, setOver] = useState(null); // the course under the mouse
+	const [over, setOver] = useState(null); // the course under the mouse or the keyboard focus
+	const arrowKeys = useArrowKeys();
 	const code = over || picked;
 	const course = courses.find((c) => c.code === code);
 	const before = useMemo(() => (code ? reach(code, links, false) : new Set()), [code, links]);
@@ -22,13 +24,13 @@ export default function CourseMap() {
 	const names = (set) => courses.filter((c) => set.has(c.code)).map((c) => c.code.replace(' ', '\u00a0'));
 
 	return (
-		<section className="panel course-map">
+		<section className="panel course-map" data-keys="Arrow keys move">
 			<h2>{map.title}</h2>
 			<p className="muted">{map.text}</p>
 			<div className="map-terms" style={{ '--columns': columns.length }} aria-hidden="true">
 				{columns.map((title) => <span key={title}>{termWords(title).map((word) => <span key={word}>{word} </span>)}</span>)}
 			</div>
-			<div className="map" style={{ '--columns': columns.length, '--rows': rows }} onPointerLeave={() => setOver(null)}>
+			<div className="map" style={{ '--columns': columns.length, '--rows': rows }} role="group" aria-label="Courses by term" {...arrowKeys} onPointerLeave={() => setOver(null)}>
 				<svg viewBox={`0 0 ${columns.length} ${rows}`} preserveAspectRatio="none" aria-hidden="true">
 					{[...links].sort((p, q) => litLink(p) - litLink(q)).map((link) => {
 						const [a, b] = link;
@@ -38,9 +40,10 @@ export default function CourseMap() {
 				</svg>
 				{courses.map((c) => (
 					<button key={c.code} type="button" style={{ gridColumn: c.x + 1, gridRow: c.y + 1 }} className={lit(c.code) ? undefined : 'dim'}
-						aria-pressed={picked === c.code} aria-label={`${c.code}, ${c.name}`}
+						aria-pressed={picked === c.code} aria-label={`${c.code}, ${c.name}, ${termWords(columns[c.x]).join(' ')}`}
 						onClick={() => setPicked(picked === c.code ? null : c.code)}
-						onPointerEnter={(e) => { if (e.pointerType === 'mouse') setOver(c.code); }}>
+						onPointerEnter={(e) => { if (e.pointerType === 'mouse') setOver(c.code); }}
+						onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) setOver(c.code); }} onBlur={() => setOver(null)}>
 						{c.code.split(' ').map((word) => <span key={word}>{word} </span>)}
 					</button>
 				))}
