@@ -224,6 +224,7 @@ nav a[aria-current] { background: var(--selected); }
 .page > .intro { margin-top: 0.5rem; max-width: 65ch; font-size: 1.15rem; color: var(--muted); }
 .page-body { margin-top: 1.5rem; }
 .next-page { max-width: 960px; margin: 0 auto; padding: 0 1rem 2.5rem; }
+.page.wide + .next-page { max-width: 1400px; }
 .next-page a { display: inline-block; padding: 0.4rem 0; font-size: 1.1rem; font-weight: 600; }
 
 @media (min-width: 37.5em) { .page { padding: 1.5rem 2rem 2.5rem; } .next-page { padding-inline: 2rem; } }
