@@ -78,7 +78,7 @@ const content = {
 		fourier: {
 			title: "Draw with circles",
 			course: "ECE 200", // only needed when coursework.demos has no link here
-			text: "Draw any shape in one stroke. The discrete Fourier transform splits it into circles, each turning at its own steady speed, and together they draw it again. Use fewer circles to see what gets lost.",
+			text: "Draw any shape in one stroke, or pick one. The discrete Fourier transform splits it into circles, each turning at its own steady speed, and together they draw it again. Use fewer circles to see what gets lost.",
 		},
 		sampling: {
 			title: "Hear a sampled tone",

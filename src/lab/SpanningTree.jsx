@@ -3,6 +3,8 @@ import { kruskal } from './math';
 import { useNarrow } from '../narrow';
 
 const W = 640, H = 360, EDGE = 24, MOST = 40;
+const STEP = 12; // how far an arrow key moves the crosshair
+const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 const REACH = 18; // how close to a point still counts as on it, which is easier to hit than the point itself
 
 // The same starting points for everyone, so the published page matches what the browser draws first.
@@ -48,13 +50,22 @@ export default function SpanningTree() {
 		return [((e.clientX - b.left) / b.width) * width, ((e.clientY - b.top) / b.height) * height];
 	};
 	const save = ([x, y]) => (narrow ? [y / SHORTER, x] : [x, y]);
-	const down = (e) => {
-		held.current = null;
-		if (e.button || !e.isPrimary) return;
-		const [x, y] = placeOf(e);
+	const inside = (value, most) => Math.max(EDGE / 2, Math.min(most - EDGE / 2, value));
+	const keepIn = ([x, y]) => [inside(x, width), inside(y, height)];
+	// The point within reach of a place, or -1.
+	const pointAt = ([x, y]) => {
 		const far = points.map((q) => Math.hypot(x - q[0], y - q[1]));
 		const i = far.indexOf(Math.min(...far));
-		if (i < 0 || far[i] > REACH) return;
+		return far[i] <= REACH ? i : -1;
+	};
+	const put = (i, place) => adjust(saved.map((q, k) => (k === i ? save(place) : q)));
+	const down = (e) => {
+		held.current = null;
+		setCarried(-1);
+		if (e.button || !e.isPrimary) return;
+		const [x, y] = placeOf(e);
+		const i = pointAt([x, y]);
+		if (i < 0) return;
 		held.current = { i, dx: points[i][0] - x, dy: points[i][1] - y, x: e.clientX, y: e.clientY };
 		board.current.setPointerCapture(e.pointerId);
 	};
@@ -65,9 +76,7 @@ export default function SpanningTree() {
 		h.moved = true;
 		setMoving(true);
 		const [x, y] = placeOf(e);
-		const inside = (value, most) => Math.max(EDGE / 2, Math.min(most - EDGE / 2, value));
-		const p = save([inside(x + h.dx, width), inside(y + h.dy, height)]);
-		adjust(saved.map((q, i) => (i === h.i ? p : q)));
+		put(h.i, keepIn([x + h.dx, y + h.dy]));
 	};
 	const letGo = () => { if (held.current) held.current.done = true; setMoving(false); };
 	// A tap takes away the point under it, or adds one where there is none.
@@ -75,8 +84,34 @@ export default function SpanningTree() {
 		const h = held.current;
 		held.current = null;
 		if (h?.moved) return;
-		if (h) adjust(saved.filter((_, i) => i !== h.i));
-		else if (points.length < MOST) adjust([...saved, save(placeOf(e))]);
+		addOrRemove(h ? h.i : -1, placeOf(e));
+	};
+	const addOrRemove = (i, place) => {
+		if (i >= 0) adjust(saved.filter((_, k) => k !== i));
+		else if (points.length < MOST) adjust([...saved, save(place)]);
+	};
+
+	// The same with the keyboard: the arrow keys move a crosshair, and a point it has picked up.
+	const [aim, setAim] = useState([W / 2, H / 2]); // as it is on a wide screen, like the points
+	const [carried, setCarried] = useState(-1);
+	const cross = narrow ? [aim[1], aim[0] * SHORTER] : aim;
+	const under = pointAt(cross);
+	const onKeyDown = (e) => {
+		if (e.ctrlKey || e.metaKey || e.altKey) return;
+		const arrow = ARROWS[e.key];
+		if (!arrow && e.key !== ' ' && e.key !== 'Enter') return;
+		e.preventDefault();
+		if (arrow) {
+			const place = keepIn(cross.map((value, d) => value + arrow[d] * STEP));
+			setAim(save(place));
+			if (carried >= 0) put(carried, place);
+		} else if (e.repeat) return;
+		else if (carried >= 0) setCarried(-1);
+		else if (e.key === ' ') addOrRemove(under, cross);
+		else if (under >= 0) {
+			setCarried(under);
+			setAim(saved[under]);
+		}
 	};
 	// Moving a point must not scroll the page too.
 	useEffect(() => {
@@ -101,17 +136,25 @@ export default function SpanningTree() {
 
 	return (
 		<>
-			<svg ref={board} className={`mst${moving ? ' moving' : ''}`} viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Points being connected by the shortest possible tree"
-				onPointerDown={down} onPointerMove={move} onPointerUp={letGo} onPointerCancel={letGo} onClick={tap}>
-				{seen.filter((s) => !s.taken).map((s) => (
-					<line key={`${s.a}-${s.b}`} className={`skipped ${s === last && !finished ? 'now' : ''}`} x1={points[s.a][0]} y1={points[s.a][1]} x2={points[s.b][0]} y2={points[s.b][1]} />
-				))}
-				{tree.map((s) => (
-					<line key={`${s.a}-${s.b}`} className="taken" x1={points[s.a][0]} y1={points[s.a][1]} x2={points[s.b][0]} y2={points[s.b][1]} />
-				))}
-				{points.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="7" />)}
-				{points.map(([x, y], i) => <circle key={i} className="reach" cx={x} cy={y} r={REACH} />)}
-			</svg>
+			<div className="mst-box" data-keys="Arrow keys move, Space adds or removes, Enter picks up">
+				<svg ref={board} className={`mst${moving ? ' moving' : ''}`} viewBox={`0 0 ${width} ${height}`} role="application" tabIndex={0} aria-label="Points being connected by the shortest possible tree" aria-describedby="mst-keys"
+					onKeyDown={onKeyDown} onBlur={() => setCarried(-1)} onPointerDown={down} onPointerMove={move} onPointerUp={letGo} onPointerCancel={letGo} onClick={tap}>
+					{seen.filter((s) => !s.taken).map((s) => (
+						<line key={`${s.a}-${s.b}`} className={`skipped ${s === last && !finished ? 'now' : ''}`} x1={points[s.a][0]} y1={points[s.a][1]} x2={points[s.b][0]} y2={points[s.b][1]} />
+					))}
+					{tree.map((s) => (
+						<line key={`${s.a}-${s.b}`} className="taken" x1={points[s.a][0]} y1={points[s.a][1]} x2={points[s.b][0]} y2={points[s.b][1]} />
+					))}
+					{points.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="7" />)}
+					{points.map(([x, y], i) => <circle key={i} className="reach" cx={x} cy={y} r={REACH} />)}
+					<g className={`cross${carried >= 0 ? ' carrying' : ''}`} transform={`translate(${cross[0]} ${cross[1]})`}>
+						<circle r="14" />
+						<path d="M-22,0H-9M9,0H22M0,-22V-9M0,9V22" />
+					</g>
+				</svg>
+				<span id="mst-keys" className="visually-hidden">Arrow keys move a crosshair. Space adds a point there, or removes the one under it. Enter picks a point up, and puts it down again.</span>
+				<span className="visually-hidden" role="status">{carried >= 0 ? 'Picked up a point.' : under >= 0 ? 'On a point.' : ''}</span>
+			</div>
 			<div className="lab-controls">
 				<p role="status">{playing ? <span aria-hidden="true">{status}</span> : status}</p>
 				<div className="buttons">
