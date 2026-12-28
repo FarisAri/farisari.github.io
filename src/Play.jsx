@@ -95,7 +95,7 @@ export default function Play({ games }) {
 					{comment && (myTurn || over) ? <p>{comment}</p> : null}
 					<p>
 						{failed ? 'The computer opponent couldn\u2019t start in this browser.' : over ? <b>{over}</b>
-							: !myTurn ? 'Thinking…' : rules.inCheck() ? 'Check! Your move.' : moves.length < 2 ? 'Your move. Click a piece, then where it should go.' : 'Your move.'}
+							: !myTurn ? 'Thinking…' : rules.inCheck() ? 'Check! Your move.' : moves.length < 2 ? 'Your move. Choose a piece, then where it should go.' : 'Your move.'}
 					</p>
 				</div>
 				<div className="buttons">

@@ -298,7 +298,8 @@ nav a[aria-current] { background: var(--selected); }
 /* Chess replay */
 .replay-title { margin-bottom: 1rem; }
 .replay-title .outcome { width: auto; }
-.replay-loading { min-height: 20rem; justify-content: center; }
+.retry { margin-top: 0.75rem; }
+.replay-loading { min-height: 32rem; justify-content: center; }
 .replay { display: grid; gap: 1rem 2rem; }
 .board { position: relative; display: grid; grid-template-columns: repeat(8, 1fr); max-width: 30rem; overflow: hidden; border-radius: 6px; user-select: none; }
 .square { position: relative; aspect-ratio: 1; min-width: 0; padding: 0; border: 0; background: #efe6f3; color: #7a5394; }
@@ -340,7 +341,8 @@ button.square:focus-visible { z-index: 1; outline: 3px solid #260636; outline-of
 .now-panel dt { font-weight: 600; }
 
 /* Lab */
-.lab { scroll-margin-top: 4.5rem; }
+.lab, .chess > .panel { scroll-margin-top: 4.5rem; }
+.chess > .filters { margin-bottom: 0; }
 .lab h2 { margin-bottom: 0.35rem; font-size: 1.35rem; }
 .lab > .muted { max-width: 65ch; margin-bottom: 1rem; }
 .lab-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; margin-top: 0.9rem; }

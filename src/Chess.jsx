@@ -13,6 +13,8 @@ const HEAT = [0, 1, 2, 3, 4].map((n) => `var(--heat-${n})`);
 const LEGEND = ['No games', '1–2 games', '3–5 games', '6–9 games', '10+ games'];
 const level = (n) => (n === 0 ? 0 : n <= 2 ? 1 : n <= 5 ? 2 : n <= 9 ? 3 : 4);
 
+const SECTIONS = [['games', 'Games played'], ['watch', 'Watch a game'], ['puzzles', 'Find the checkmate'], ['play', 'Play against my moves'], ['rating', 'Rating'], ['openings', 'Openings']];
+
 const dayKey = (d) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 const fmtDate = (d) => `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
 const capitalize = (s) => s[0].toUpperCase() + s.slice(1);
@@ -126,7 +128,7 @@ function Heatmap({ games, onWatch }) {
 			</div>
 			<div aria-live="polite">{selected
 				? <DayGames day={selected} games={(byDay[dayKey(selected)] || []).slice().reverse()} onWatch={onWatch} />
-				: <p className="muted">Click a day to see its games.</p>}</div>
+				: <p className="muted">Choose a day to see its games.</p>}</div>
 			{tip ? <div className="tip" style={{ position: 'fixed', zIndex: 10, left: tip.x, top: tip.y - 8, transform: 'translate(-50%, -100%)' }}>{tip.text}</div> : null}
 		</>
 	);
@@ -268,7 +270,7 @@ function GameReplay({ games, picked, onPick, panel }) {
 	if (!game) return null;
 	const choices = [['Latest game', latest], ['Best win', best]].filter(([, g]) => g);
 	return (
-		<section className="panel" ref={panel} tabIndex={-1} aria-label="Game replay">
+		<section className="panel" id="watch" ref={panel} tabIndex={-1} aria-label="Game replay">
 			<div className="rating-head">
 				<h2>Watch a game</h2>
 				<div className="segmented" role="group" aria-label="Game">
@@ -291,7 +293,7 @@ function Puzzles({ games }) {
 	const mates = games.filter((g) => g.outcome === 'win' && g.reason === 'checkmate' && g.moves);
 	if (mates.length === 0) return null;
 	return (
-		<section className="panel">
+		<section className="panel" id="puzzles">
 			<h2>Find the checkmate</h2>
 			<Suspense fallback={<div className="loading replay-loading"><span className="spinner" />Setting up the board…</div>}>
 				<Puzzle games={mates} />
@@ -304,7 +306,7 @@ function PlayMe({ games }) {
 	const played = games.filter((g) => g.moves);
 	if (played.length === 0) return null;
 	return (
-		<section className="panel">
+		<section className="panel" id="play">
 			<h2>Play against my moves</h2>
 			<Suspense fallback={<div className="loading replay-loading"><span className="spinner" />Setting up the board…</div>}>
 				<Play games={played} />
@@ -342,7 +344,7 @@ function Openings({ games }) {
 	const named = games.filter((g) => g.opening);
 	if (named.length === 0) return null;
 	return (
-		<section className="panel">
+		<section className="panel" id="openings">
 			<h2>Most played openings</h2>
 			<div className="key">
 				<span><i className="win" />Won</span><span><i className="draw" />Drawn</span><span><i className="loss" />Lost</span>
@@ -359,6 +361,7 @@ export default function Chess() {
 	const username = content.chess.username;
 	const [games, setGames] = useState(null);
 	const [error, setError] = useState(null);
+	const [progress, setProgress] = useState(null); // [months loaded, months in all]
 	const [picked, setPicked] = useState(null);
 	const replay = useRef(null);
 	const watch = (g) => {
@@ -367,26 +370,47 @@ export default function Chess() {
 		replay.current.focus({ preventScroll: true });
 	};
 
+	const load = () => {
+		setError(null);
+		setProgress(null);
+		loadGames(username, (done, all) => setProgress([done, all])).then(setGames).catch(setError);
+	};
+	useEffect(load, [username]); // eslint-disable-line
+
+	// The sections appear only once the games are here, so a link such as /chess#play has to
+	// wait for them, and for the boards above it to take up their space.
 	useEffect(() => {
-		loadGames(username).then(setGames).catch(setError);
-	}, [username]);
+		const target = games && window.location.hash && document.getElementById(window.location.hash.slice(1));
+		if (!target) return undefined;
+		let timer;
+		Promise.all([import('./Replay'), import('./Puzzle'), import('./Play')]).then(() => { timer = setTimeout(() => target.scrollIntoView(), 50); }).catch(() => {});
+		return () => clearTimeout(timer);
+	}, [games]);
 
 	return (
 		<Page title="Chess ♟️" intro={
 			<>My games on <External href={`https://www.chess.com/member/${username}`}>chess.com ({username})</External>, updated automatically.</>
 		}>
-			{error ? <p className="muted">Couldn't load games from chess.com right now. Try again later.</p> : null}
-			{!games && !error ? <div role="status" className="loading"><span className="spinner" />Loading games from chess.com…</div> : null}
+			{error ? (
+				<div role="alert">
+					<p className="muted">Couldn't load my games from chess.com.</p>
+					<div className="buttons retry"><button type="button" className="button" onClick={load}>Try again</button></div>
+				</div>
+			) : null}
+			{!games && !error ? <div role="status" className="loading"><span className="spinner" />Loading games from chess.com…{progress ? <span aria-hidden="true">{progress[0]} of {progress[1]} months</span> : null}</div> : null}
 			{games ? (
 				<div className="chess stack">
-					<section className="panel">
+					<nav className="filters" aria-label="Sections">
+						{SECTIONS.map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}
+					</nav>
+					<section className="panel" id="games">
 						<h2>Games played</h2>
 						<Heatmap games={games} onWatch={watch} />
 					</section>
 					<GameReplay games={games} picked={picked} onPick={setPicked} panel={replay} />
 					<Puzzles games={games} />
 					<PlayMe games={games} />
-					<section className="panel"><Rating games={games} /></section>
+					<section className="panel" id="rating"><Rating games={games} /></section>
 					<Openings games={games} />
 				</div>
 			) : null}

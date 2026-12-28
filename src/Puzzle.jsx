@@ -62,7 +62,7 @@ export default function Puzzle({ games }) {
 			<div className="puzzle-side">
 				<p>I had checkmate in one move here, playing {game.white ? 'White' : 'Black'} against <b>{game.opponent}</b> ({game.opponentRating}). Can you find it?</p>
 				<p className="puzzle-result" role="status">
-					{!result ? 'Click a piece, then where it should go.' : null}
+					{!result ? 'Choose a piece, then where it should go.' : null}
 					{result && !done ? <><b className="outcome loss">{result.san}</b> isn't checkmate. Try again.</> : null}
 					{done && result.shown ? <>I played <b className="outcome win">{answer}</b>.</> : null}
 					{done && !result.shown ? <><b className="outcome win">{result.san}</b> Checkmate! {same ? 'That\u2019s the move I played.' : `I played ${answer}, but yours works too.`}</> : null}
