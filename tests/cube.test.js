@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { average, countdown, format, inspectionPenalty, place, scramble, stickers, turn } from '../src/cube.js';
+import { average, countdown, format, inspectionPenalty, leftOut, place, scramble, stickers, turn } from '../src/cube.js';
 
 const net = (moves) => stickers(moves.split(' ').filter(Boolean).map((m) => m.replace("'", '\u2019')))
 	.map((s) => `${s.face}${s.row}${s.col}${s.color}`).sort().join(' ');
@@ -38,6 +38,17 @@ test('averages drop the best and worst, and count penalties', () => {
 	assert.equal(format(61230), '1:01.23');
 	assert.equal(format(9999), '9.99');
 	assert.equal(format(Infinity), 'DNF');
+});
+
+test('the solves an average leaves out', () => {
+	const solves = (...times) => times.map((s) => (s === 'DNF' ? { ms: 1, penalty: 'DNF' } : { ms: s * 1000 }));
+	assert.deepEqual([...leftOut(solves(12, 10, 11, 14, 13))], [1, 3]);
+	assert.deepEqual([...leftOut(solves(12, 'DNF', 11, 10, 'DNF'))], [3, 4]);
+	assert.deepEqual([...leftOut(solves(10, 10, 10, 10, 10))], [0, 4]);
+	const many = solves(...Array.from({ length: 100 }, (_, i) => 10 + ((i * 37) % 100)));
+	const kept = many.filter((_, i) => !leftOut(many).has(i)).map((solve) => solve.ms);
+	assert.equal(kept.length, 90);
+	assert.ok(Math.abs(kept.reduce((a, b) => a + b, 0) / 90 - average(many, 100)) < 1e-6);
 });
 
 test('the 3D cube turns a layer to exactly where the move leaves it', () => {

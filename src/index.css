@@ -634,6 +634,8 @@ button.bit:hover { border-color: var(--accent); }
 .timer-news { text-wrap: balance; font-weight: 600; color: var(--accent); }
 .button.small { padding: 0.15rem 0.75rem; }
 .button[aria-pressed='true'] { background: var(--accent); color: var(--on-accent); }
+.cube-stats button { padding: 0; border: 0; background: none; font-weight: inherit; cursor: pointer; text-decoration: underline dotted var(--draw); text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+.cube-stats button:hover, .cube-stats button[aria-pressed='true'] { color: var(--accent); text-decoration-color: currentColor; }
 .solves { display: flex; flex-wrap: wrap; gap: 0.25rem; max-height: 14rem; margin: 0 -0.5rem 0.25rem; padding: 0; overflow-y: auto; list-style: none; font-variant-numeric: tabular-nums; }
 .solves button { position: relative; padding: 0.15rem 0.5rem; border: 0; border-radius: 6px; background: none; cursor: pointer; }
 .solves button:hover { background: var(--selected); }

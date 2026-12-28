@@ -99,14 +99,22 @@ export function average(solves, n) {
 	return times.reduce((sum, t) => sum + t, 0) / times.length;
 }
 
-// The latest and the best average of n: { now, best, isNew }. isNew tells whether the last solve made the
-// best one, beating an earlier average.
+// Which of the solves an average leaves out, as a set of their places in the list.
+export function leftOut(solves) {
+	const cut = Math.ceil(solves.length / 20);
+	const order = solves.map(total).map((t, i) => [t, i]).sort(([a, i], [b, j]) => (a === b ? i - j : a - b)).map(([, i]) => i);
+	return new Set([...order.slice(0, cut), ...order.slice(-cut)]);
+}
+
+// The latest and the best average of n: { now, best, bestEnd, isNew }. bestEnd is the place of the last solve in
+// the best one. isNew tells whether the last solve made the best one, beating an earlier average.
 export function averages(solves, n) {
 	const all = [];
 	for (let end = n; end <= solves.length; end++) all.push(average(solves.slice(end - n, end), n));
-	if (!all.length) return { now: null, best: null, isNew: false };
+	if (!all.length) return { now: null, best: null, bestEnd: null, isNew: false };
 	const now = all[all.length - 1], before = all.slice(0, -1).reduce((a, b) => Math.min(a, b), Infinity);
-	return { now, best: Math.min(now, before), isNew: all.length > 1 && now < before };
+	const best = Math.min(now, before);
+	return { now, best, bestEnd: all.indexOf(best) + n - 1, isNew: all.length > 1 && now < before };
 }
 
 export function format(ms) {
