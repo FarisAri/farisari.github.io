@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { FIELDS, OPERATIONS, alias, alu, chain, dft, drawingToText, eigen, kruskal, numbersToText, resample, rlc, shortestPaths, textToDrawing, textToNumbers } from '../src/lab/math.js';
+import { FIELDS, OPERATIONS, alias, alu, chain, dft, drawingToText, eigen, kruskal, numbersToText, resample, rlc, shortestPaths, signed8, textToDrawing, textToNumbers, toBits } from '../src/lab/math.js';
 
 const close = (a, b, within = 1e-9) => assert.ok(Math.abs(a - b) <= within, `${a} is not ${b}`);
 
@@ -75,6 +75,17 @@ test('the ALU matches ordinary arithmetic for every input', () => {
 		if (op === 'MUL' && flags.carry !== a * b > 255) wrong++;
 	}
 	assert.equal(wrong, 0);
+});
+
+test('typed numbers become the right bits', () => {
+	for (let n = -128; n < 256; n++) {
+		const bits = toBits(String(n));
+		assert.equal(bits, n < 0 ? n + 256 : n);
+		if (n < 128) assert.equal(signed8(bits), n);
+	}
+	assert.equal(toBits('900'), 255);
+	assert.equal(toBits('-900'), 128);
+	for (const text of ['', ' ', '-', '1.5', 'x']) assert.equal(toBits(text), null);
 });
 
 test('Kruskal finds a tree as short as the one Prim finds', () => {

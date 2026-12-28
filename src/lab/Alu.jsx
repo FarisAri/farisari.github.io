@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import useArrowKeys from '../arrow-keys';
-import { OPERATIONS, alu } from './math';
+import { OPERATIONS, alu, signed8, toBits } from './math';
 
 const BITS = [7, 6, 5, 4, 3, 2, 1, 0];
 const hex = (n) => `0x${n.toString(16).toUpperCase().padStart(2, '0')}`;
@@ -24,15 +24,24 @@ function Display({ text }) {
 	);
 }
 
+const signedText = (n) => (n < 0 ? `−${-n}` : `${n}`);
+
 function Input({ name, value, onChange }) {
+	const [draft, setDraft] = useState(null); // what is being typed, such as a lone minus sign
+	const type = (e) => {
+		setDraft(e.target.value);
+		const bits = toBits(e.target.value);
+		if (bits !== null) onChange(bits);
+	};
 	return (
 		<div className="bits" role="group" aria-label={`Input ${name}, now ${value}`}>
 			<b>{name}</b>
 			{BITS.map((i) => {
 				const on = (value >> i) & 1;
-				return <button key={i} type="button" className="bit" aria-pressed={on === 1} aria-label={`${name} bit ${i}, worth ${1 << i}`} onClick={() => onChange(value ^ (1 << i))}>{on}</button>;
+				return <button key={i} type="button" className="bit" aria-pressed={on === 1} aria-label={`${name} bit ${i}, worth ${1 << i}`} onClick={() => { setDraft(null); onChange(value ^ (1 << i)); }}>{on}</button>;
 			})}
-			<span className="bits-value">{value}</span>
+			<input type="number" min="-128" max="255" step="1" aria-label={`${name}, from −128 to 255`} value={draft ?? value}
+				onChange={type} onBlur={() => setDraft(null)} onKeyDown={(e) => { if (e.key === 'Enter') setDraft(null); }} />
 		</div>
 	);
 }
@@ -44,12 +53,17 @@ export default function Alu() {
 	const arrowKeys = useArrowKeys();
 	const { result, carries, flags } = alu(op, a, b);
 	const symbol = OPERATIONS.find(([name]) => name === op)[1];
+	// Adding and subtracting work the same way on signed numbers. This says what they make of the same bits.
+	const [sa, sb, sr] = [a, b, result].map(signed8);
+	const signed = !carries ? null
+		: Math.max(a, b, result) < 128 ? 'The same with signed numbers'
+			: `Signed: ${signedText(sa)} ${symbol} ${sb < 0 ? `(${signedText(sb)})` : sb} = ${signedText(sr)}${flags.overflow ? ', which is wrong' : ''}`;
 	const lights = [
 		['Zero', !flags.error && result === 0, 'The result is 0'],
 		['Negative', result > 127, 'The first bit is 1, which means negative for signed numbers'],
 		['Carry', flags.carry, 'The result needed more than 8 bits'],
 		['Borrow', flags.borrow, 'The answer is below 0, so it wrapped around'],
-		['Overflow', flags.overflow, 'Wrong if you read the bits as signed numbers, from −128 to 127'],
+		['Overflow', flags.overflow, 'The signed answer doesn\u2019t fit between −128 and 127'],
 	];
 	return (
 		<div className="alu" data-keys="Arrow keys move, and Space presses" {...arrowKeys}>
@@ -73,7 +87,7 @@ export default function Alu() {
 				</div>
 				<div className="alu-display">
 					<Display text={flags.error ? 'Err' : String(result).padStart(3)} />
-					<p role="status">{flags.error ? 'Can\u2019t divide by 0' : `${a} ${symbol} ${b} = ${result}`}</p>
+					<p role="status">{flags.error ? 'Can\u2019t divide by 0' : `${a} ${symbol} ${b} = ${result}`}{signed ? <span className="muted">{signed}</span> : null}</p>
 				</div>
 			</div>
 			<ul className="lights">

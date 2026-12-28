@@ -72,6 +72,8 @@ button, select, input { font: inherit; color: inherit; }
 /* A group of buttons where the arrow keys work says so when the keyboard gets there. */
 [data-keys] { position: relative; }
 [data-keys]:has(:focus-visible)::after { content: attr(data-keys); content: attr(data-keys) / ''; position: absolute; z-index: 3; top: calc(100% + 6px); left: 0; padding: 0.15rem 0.6rem; border: 1px solid var(--draw); border-radius: 6px; background: var(--panel); color: var(--text); font-size: 0.85rem; pointer-events: none; }
+/* A box for typing uses those keys itself. */
+.alu:has(input:focus-visible)::after { content: none; }
 .paint-net[data-keys]:has(:focus-visible)::after { top: auto; bottom: 0; left: calc(50% + 0.75rem); right: 0; }
 .course-map[data-keys]:has(:focus-visible)::after, .network-box[data-keys]:has(:focus-visible)::after { top: auto; bottom: 0.6rem; left: auto; right: 0.6rem; }
 
@@ -479,8 +481,8 @@ button.square:focus-visible { z-index: 1; outline: 3px solid #260636; outline-of
 .matrix { display: grid; grid-template-columns: repeat(2, minmax(0, 4.5rem)); gap: 0.35rem; padding: 0.35rem 0.6rem; border: solid var(--text); border-width: 0 2px; border-radius: 10px; }
 .matrix input { width: 100%; padding: 0.35rem; text-align: center; background: var(--background); border: 1px solid var(--border); border-radius: 6px; }
 /* Without the small up and down buttons, which leave no room for the number in some browsers. The arrow keys still work. */
-.matrix input { appearance: textfield; }
-.matrix input::-webkit-inner-spin-button { appearance: none; margin: 0; }
+.matrix input, .bits input { appearance: textfield; }
+.matrix input::-webkit-inner-spin-button, .bits input::-webkit-inner-spin-button { appearance: none; margin: 0; }
 .matrix input:nth-child(odd) { color: var(--accent); }
 .matrix input:nth-child(even) { color: var(--loss); }
 .matrix-facts dl { flex: 1 1 17rem; display: grid; gap: 0.35rem; }
@@ -501,11 +503,14 @@ button.square:focus-visible { z-index: 1; outline: 3px solid #260636; outline-of
 .alu-ops button[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
 .alu-body { display: grid; align-items: center; gap: 1.25rem 2.5rem; margin-top: 1.25rem; }
 .alu-bits { display: grid; gap: 0.4rem; }
-.bits { display: grid; grid-template-columns: 2.4rem repeat(8, minmax(0, 2.6rem)) 2.8rem; align-items: center; gap: clamp(2px, 0.7vw, 6px); }
+.bits { display: grid; grid-template-columns: 2.4rem repeat(8, minmax(0, 2.6rem)) 3.2rem; align-items: center; gap: clamp(2px, 0.7vw, 6px); }
 .bit { display: grid; place-items: center; height: 2.6rem; padding: 0; border: 1px solid var(--border); border-radius: 6px; background: var(--background); font-weight: 600; font-variant-numeric: tabular-nums; }
 button.bit { cursor: pointer; }
 button.bit:hover { border-color: var(--accent); }
 .bit[aria-pressed='true'], .bit.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.bits input { width: 100%; height: 2.6rem; padding: 0 0.2rem; text-align: center; font-variant-numeric: tabular-nums; background: var(--panel); border: 1px solid var(--muted); border-radius: 6px; }
+.alu-display p { min-height: 3.2em; }
+.alu-display p span { display: block; font-size: 1rem; }
 .bits-value { padding-left: 0.3rem; font-variant-numeric: tabular-nums; color: var(--muted); }
 .carries { color: var(--muted); font-size: 0.8rem; text-align: center; }
 .carries > :first-child { text-align: left; }
