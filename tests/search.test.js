@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import pages from '../src/pages.json' with { type: 'json' };
-import { PARTS, search, searchEntries, slug } from '../src/search.js';
+import { MODELS, PARTS, search, searchEntries, slug } from '../src/search.js';
 
 // The real text, without the pictures.
 const source = readFileSync(new URL('../src/content.js', import.meta.url), 'utf8').replace(/^import (\w+) from .*$/gm, "const $1 = '';");
@@ -21,6 +21,8 @@ test('the search finds pages, demos, courses, books and the resume', () => {
 	assert.equal(first('Fourier'), '/lab#fourier');
 	assert.equal(first('puzzle'), '/chess#puzzles');
 	assert.equal(first('geodesic'), '/curvature-cabinet/#geodesics');
+	assert.equal(first('klein bottle'), '/curvature-cabinet/#curvature=klein');
+	assert.equal(first('mobius'), '/curvature-cabinet/#curvature=mobius');
 	assert.equal(first('Treil'), '/reading');
 	assert.equal(first('python'), '/resume#skills');
 	assert.equal(first('rover'), '/resume#semiconductor-and-robotics-manufacturing-program');
@@ -38,4 +40,12 @@ test('the parts of pages are there', () => {
 	PARTS.forEach(([, to]) => assert.ok(code.includes(`id="${to.split('#')[1]}"`), to));
 	const ids = content.resume.sections.flatMap((s) => s.entries.map((e) => slug(e.title)));
 	assert.equal(new Set(ids).size, ids.length);
+});
+
+test('the models are the ones in Curvature Cabinet, and it has what its addresses need', () => {
+	const app = readFileSync(new URL('../public/curvature-cabinet/index.html', import.meta.url), 'utf8');
+	const inApp = (list) => Object.fromEntries([...app.split(`const ${list} = {`)[1].split('\n};')[0].matchAll(/^ {2}(\w+): \{ name:'([^']*)'/gm)].map(([, key, name]) => [key, name]));
+	assert.deepEqual(MODELS, { curvature: inApp('SURFACES'), curves: inApp('CURVES') });
+	assert.match(app, /window\.cabinet = \{ S, [^}]*\bgo, mode\b/);
+	['id="c-params"', "id:'par-'+n", 'id="shelf"', 'id="tries"', 'class="tools"', 'data-k="${k}"'].forEach((part) => assert.ok(app.includes(part), part));
 });
