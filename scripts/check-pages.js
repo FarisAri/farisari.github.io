@@ -1,6 +1,7 @@
 // "npm run check", after "npm run build". Opens every page in Chrome at the size of a phone and of a laptop,
 // presses its buttons, and looks for errors, missing pictures, links that lead nowhere, pages wider than
-// the screen, and buttons on a phone that are too small for a finger. Nothing outside the site is loaded, so the result doesn't depend on other sites.
+// the screen, and buttons on a phone that are too small for a finger. Then it does so once more on pages whose text
+// has been swapped the way Chrome does it when it translates a page. Nothing outside the site is loaded, so the result doesn't depend on other sites.
 // It also says so when the home page needs scrolling on a common screen, which doesn't stop anything.
 // Uses the Chrome on this computer, or the one that CHROME_PATH points to.
 import fs from 'node:fs';
@@ -11,7 +12,7 @@ import { chromium } from 'playwright-core';
 const root = path.join(import.meta.dirname, '..');
 const build = path.join(root, 'build');
 const pages = JSON.parse(fs.readFileSync(path.join(root, 'src/pages.json'), 'utf8')).filter((page) => !page.hidden).map((page) => page.path);
-const SIZES = [['phone', 390, 844], ['laptop', 1280, 800]];
+const SIZES = [['phone', 390, 844], ['laptop', 1280, 800], ['translated', 1280, 800]];
 // What is left of common screens under the browser's own bars, from an iPhone SE to a laptop.
 const HOME_FITS = [[320, 568], [375, 553], [360, 640], [390, 664], [360, 780], [412, 800], [667, 331], [844, 340], [768, 954], [1024, 700], [1280, 650]];
 const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml', webp: 'image/webp', png: 'image/png', gif: 'image/gif', jpg: 'image/jpeg', woff2: 'font/woff2', pdf: 'application/pdf' };
@@ -20,6 +21,32 @@ const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', json:
 function fileFor(address) {
 	const name = path.join(build, decodeURIComponent(address));
 	return [name, `${name}.html`, path.join(name, 'index.html')].find((file) => fs.statSync(file, { throwIfNoEntry: false })?.isFile()) || null;
+}
+
+// Runs in the page. Puts every piece of text in new <font> elements, as Chrome's translation does, and keeps doing so.
+// The words stay the same. Text that is changed after it was swapped away is reported, because nobody would see it.
+function translate() {
+	const swap = (node) => {
+		const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+		const texts = [];
+		while (walker.nextNode()) texts.push(walker.currentNode);
+		for (const text of texts) {
+			if (!text.data.trim() || text.parentElement?.closest('font, svg, script, style, textarea, [translate=no]') !== null) continue;
+			const outer = document.createElement('font');
+			outer.append(document.createElement('font'));
+			outer.firstChild.textContent = text.data;
+			text.replaceWith(outer);
+		}
+	};
+	const value = Object.getOwnPropertyDescriptor(Node.prototype, 'nodeValue');
+	Object.defineProperty(Node.prototype, 'nodeValue', { ...value, set(text) {
+		if (!this.isConnected && this.nodeType === Node.TEXT_NODE) console.error(`"${this.data}" should have become "${text}"`);
+		value.set.call(this, text);
+	} });
+	swap(document.body);
+	new MutationObserver((changes) => {
+		for (const { addedNodes } of changes) for (const node of addedNodes) if (node.isConnected && node.nodeName !== 'FONT') swap(node.nodeType === Node.TEXT_NODE ? node.parentNode : node);
+	}).observe(document.body, { childList: true, subtree: true });
 }
 
 const server = http.createServer((request, response) => {
@@ -57,6 +84,7 @@ try {
 			await page.goto(site + address);
 			if (address === '/chess') await page.locator('#openings').waitFor({ timeout: 20000 }).catch(() => report('the games didn’t load'));
 			await page.waitForTimeout(500);
+			if (size === 'translated') await page.evaluate(translate);
 			await look();
 			const found = await page.evaluate(() => ({
 				links: [...document.querySelectorAll('a[href]')].filter((a) => a.origin === window.location.origin).map((a) => a.pathname + a.hash),

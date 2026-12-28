@@ -144,7 +144,7 @@ export default function Replay({ game, start = 0, yours = false }) {
 					{!turning ? (end > 1 ? <button type="button" className="link-button" onClick={findTurn}>Find the turning point</button> : null)
 						: turning.failed ? 'The computer couldn’t start in this browser.'
 							: turning.done !== undefined ? <>Looking through the game… <span aria-hidden="true">{Math.round(turning.done * 100)}%</span></>
-								: turning.ply ? <>The turning point was <button type="button" className="link-button" onClick={() => go(turning.ply)}>{moveName(turning.ply)}</button>{turning.reply ? `, which allows ${turning.reply}` : ''}. {turning.better} was better. <span className="muted">That’s from the small engine on this page, which can be wrong.</span></>
+								: turning.ply ? <>The turning point was <button type="button" className="link-button" translate="no" onClick={() => go(turning.ply)}>{moveName(turning.ply)}</button>{turning.reply ? <>, which allows <span translate="no">{turning.reply}</span></> : ''}. <span translate="no">{turning.better}</span> was better. <span className="muted">That’s from the small engine on this page, which can be wrong.</span></>
 									: 'No single move turned this game, as far as the small engine on this page can see.'}
 				</div>
 				{game.url ? (
@@ -152,7 +152,7 @@ export default function Replay({ game, start = 0, yours = false }) {
 				) : null}
 				<p className="visually-hidden" role="status">{!playing && san ? `${moveName(at)}. ${words}` : ''}</p>
 			</div>
-			<ol ref={moveList} className="moves" aria-label="Moves">
+			<ol ref={moveList} className="moves" translate="no" aria-label="Moves">
 				{Array.from({ length: Math.ceil(end / 2) }, (_, i) => (
 					<li key={i}>
 						<span className="muted">{i + 1}.</span>

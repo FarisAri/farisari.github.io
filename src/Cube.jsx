@@ -297,7 +297,7 @@ export default function Cube() {
 					<DamagedLink name="race" what="the scramble" good={(text) => parseRaceHash(`#race=${text}`)} />
 					<div className="scramble">
 						{/* Before there is a scramble, an unseen one keeps its place. */}
-						<p className="scramble-moves" style={moves ? undefined : { visibility: 'hidden' }}><Moves moves={moves || PLACEHOLDER} at={at} /></p>
+						<p className="scramble-moves" translate="no" style={moves ? undefined : { visibility: 'hidden' }}><Moves moves={moves || PLACEHOLDER} at={at} /></p>
 						<button type="button" className="button" onClick={() => { endRace(); nextScramble(); }}>New scramble</button>
 					</div>
 					{racing || raced ? (
@@ -315,7 +315,7 @@ export default function Cube() {
 				<div className="timer-place">
 					<button type="button" ref={pad} className="timer">
 						<span className="visually-hidden">Timer</span>
-						<span className="timer-time">{looked !== null ? countdown(looked) : phase === 'holding' || phase === 'ready' ? '0.00' : showLast ? format(total(last)) : phase === 'idle' ? '0.00' : format(elapsed)}</span>
+						<span className="timer-time" translate="no">{looked !== null ? countdown(looked) : phase === 'holding' || phase === 'ready' ? '0.00' : showLast ? format(total(last)) : phase === 'idle' ? '0.00' : format(elapsed)}</span>
 						{news && showLast ? <span className="timer-news">{news}</span> : null}
 						<span className="timer-help">
 							{phase === 'running' ? <><span className="for-keys">Press anything to stop</span><span className="for-touch">Tap anywhere to stop</span></> : phase === 'ready' ? 'Let go to start' : phase === 'holding' ? 'Keep holding…'
@@ -347,7 +347,7 @@ export default function Cube() {
 						{last ? (
 							<>
 								<div data-keys="Arrow keys move">
-									<ol className="solves" aria-label="Solves, newest first" {...arrowKeys}>
+									<ol className="solves" translate="no" aria-label="Solves, newest first" {...arrowKeys}>
 										{listed.map((s, i) => (
 											<li key={s.at}>
 												<button type="button" aria-pressed={s === chosen} onClick={() => choose(s.at)}>{format(total(s))}{s.penalty === '+2' ? '+' : ''}<span className="visually-hidden">, solve {solves.length - i}</span></button>
@@ -360,7 +360,7 @@ export default function Cube() {
 									<div className="solve">
 										<p><b>{group.best ? 'Best' : 'Latest'} average of {group.n}: {format(average(grouped, group.n))}</b> <span className="muted">Solves {groupEnd - group.n + 1} to {groupEnd}</span></p>
 										<div data-keys="Arrow keys move">
-											<ol className="solves" aria-label="Solves in this average, oldest first" {...groupKeys}>
+											<ol className="solves" translate="no" aria-label="Solves in this average, oldest first" {...groupKeys}>
 												{grouped.map((s, i) => (
 													<li key={s.at}>
 														<button type="button" aria-pressed={s === chosen} onClick={() => setPicked(s.at)}>{without.has(i) ? '(' : ''}{format(total(s))}{s.penalty === '+2' ? '+' : ''}{without.has(i) ? ')' : ''}<span className="visually-hidden">, solve {groupEnd - group.n + 1 + i}{without.has(i) ? ', left out' : ''}</span></button>
@@ -373,7 +373,7 @@ export default function Cube() {
 								) : null}
 								<div className="solve">
 									<p><b>Solve {solves.indexOf(chosen) + 1}</b> <span className="muted">{new Date(chosen.at).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}</span></p>
-									{chosen.scramble ? <p className="solve-scramble">{chosen.scramble}</p> : null}
+									{chosen.scramble ? <p className="solve-scramble" translate="no">{chosen.scramble}</p> : null}
 									<div className="buttons">
 										<button type="button" className="button small" aria-pressed={chosen.penalty === '+2'} onClick={() => setPenalty('+2')}>+2</button>
 										<button type="button" className="button small" aria-pressed={chosen.penalty === 'DNF'} onClick={() => setPenalty('DNF')}>DNF</button>

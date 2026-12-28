@@ -9,6 +9,7 @@ function math(tex, displayMode) {
 	// KaTeX stops the build if the LaTeX has a mistake in it.
 	const html = katex.renderToString(tex, { output: 'mathml', displayMode, strict: 'error' });
 	return html.match(/<math[^]*<\/math>/)[0]
+		.replace('<math', '<math translate="no"')
 		.replace(/<annotation[^]*?<\/annotation>/, '')
 		.replace(/<\/?semantics>/g, '');
 }

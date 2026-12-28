@@ -140,7 +140,7 @@ export default function CubeSolver({ scramble }) {
 					</p>
 					{solution?.length ? (
 						<>
-							<p className="solution"><Moves moves={solution} at={at} /></p>
+							<p className="solution" translate="no"><Moves moves={solution} at={at} /></p>
 							<Cube3D key={text} setup={[...solution].reverse().map(opposite)} moves={solution} solving done={answer.done} onMove={setAt} />
 							<p className="muted small-text">{content.cube.letters}</p>
 						</>
