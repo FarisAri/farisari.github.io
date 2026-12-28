@@ -41,6 +41,22 @@ $$\lambda = \frac{a + d}{2} \pm \sqrt{\left(\frac{a - d}{2}\right)^2 + bc}$$
 
 When the part under the root is negative, no direction stays put.
 
+# field
+
+A field gives an arrow $F = (P, Q)$ at every point, and a particle always moves the way its arrow points. That makes its path the solution of a system of differential equations:
+
+$$\frac{dx}{dt} = P(x, y) \qquad \frac{dy}{dt} = Q(x, y)$$
+
+Divergence says how fast a small patch of particles spreads out:
+
+$$\nabla \cdot F = \frac{\partial P}{\partial x} + \frac{\partial Q}{\partial y}$$
+
+Curl says how it turns. A small wheel spins at half the curl:
+
+$$\nabla \times F = \frac{\partial Q}{\partial x} - \frac{\partial P}{\partial y}$$
+
+A pendulum's angle $\theta$ follows $\theta'' = -\sin\,\theta - \theta'/4$ here. With $x = \theta$ and $y = \theta'$, that one equation turns into a field of this kind.
+
 # circuit
 
 The voltages around the loop have to add up to the source, $V_s = 5$ volts. With $v$ for the capacitor's voltage, that is

@@ -85,6 +85,10 @@ const content = {
 			title: "What a matrix does",
 			text: "A 2×2 matrix moves the whole plane at once. Its columns say where the two arrows land, and everything else follows. Drag the arrows, or type your own numbers.",
 		},
+		field: {
+			title: "Follow the field",
+			text: "A vector field puts an arrow at every point, and these particles go where the arrows say. Move the paddle wheel around to feel the field at one point.",
+		},
 		circuit: {
 			title: "RLC circuit",
 			text: "When the switch closes, the capacitor charges. The inductor makes it overshoot and swing, and the resistor calms it down. Move the sliders to change how the voltage settles.",
@@ -131,7 +135,10 @@ const content = {
 			"ECE 200": "/lab#sampling",
 			"ECE 201": "/lab#circuit",
 			"ECE 204": "/lab#alu",
+			"MTH 255": "/lab#field",
+			"MTH 256": "/lab#circuit",
 			"MTH 341": "/lab#matrix",
+			"MTH 342": "/lab#matrix",
 			"CS 325": "/lab#mst",
 			"ECE 372": "/lab#routing",
 			"MTH 434": "/geometry",

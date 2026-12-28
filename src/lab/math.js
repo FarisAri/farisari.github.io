@@ -211,6 +211,18 @@ export function shortestPaths(routers, links, start) {
 	return { cost, path };
 }
 
+// ---------- Vector fields ----------
+
+// "at" gives the arrow at a point. "div" and "curl" are worked out by hand from it.
+export const FIELDS = [
+	{ name: 'Whirlpool', text: 'F(x, y) = (−y, x). Everything goes around at the same rate.', at: (x, y) => [-y, x], div: () => 0, curl: () => 2 },
+	{ name: 'Source', text: 'F(x, y) = (x/2, y/2). Everything leaves the middle.', at: (x, y) => [x / 2, y / 2], div: () => 1, curl: () => 0 },
+	{ name: 'Saddle', text: 'F(x, y) = (x, −y). In along one line, out along the other.', at: (x, y) => [x, -y], div: () => 0, curl: () => 0 },
+	{ name: 'Shear', text: 'F(x, y) = (y, 0). Every path is straight, and the wheel still turns.', at: (x, y) => [y, 0], div: () => 0, curl: () => -1 },
+	{ name: 'Pendulum', text: 'F(x, y) = (y, −sin x − y/4). x is the angle of a pendulum with friction, and y is its speed.', at: (x, y) => [y, -Math.sin(x) - y / 4], div: () => -0.25, curl: (x) => -Math.cos(x) - 1 },
+	{ name: 'Van der Pol', text: 'F(x, y) = (y, (1 − x²)y − x). An oscillator that settles into one loop from almost anywhere.', at: (x, y) => [y, (1 - x * x) * y - x], div: (x) => 1 - x * x, curl: (x, y) => -2 * x * y - 2 },
+];
+
 // ---------- Linear algebra ----------
 
 // The eigenvalues of the 2x2 matrix [a b; c d], and a unit vector along each direction that stays
