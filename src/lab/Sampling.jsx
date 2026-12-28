@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { alias } from './math';
+import Share from './Share';
 
 const SPAN = 0.005; // seconds across the plot
 const H = 190, PAD = 12, B = 30;
@@ -66,7 +67,8 @@ function Plot({ tone, rate, heard }) {
 	);
 }
 
-const SLIDERS = [['tone', 'Tone', 200, 2000, 'Hz'], ['rate', 'Samples', 1000, 5000, 'a second']];
+const SLIDERS = [['tone', 'Tone', 200, 2000, 20, 'Hz'], ['rate', 'Samples', 1000, 5000, 100, 'a second']];
+const LIMITS = SLIDERS.map(([, , min, max]) => [min, max]);
 
 export default function Sampling() {
 	const [set, setSet] = useState({ tone: 1400, rate: 2000 });
@@ -94,10 +96,10 @@ export default function Sampling() {
 			<div className="legend sampling-legend" aria-hidden="true"><span><i className="tone" />The tone</span><span><i className="heard" />What comes back</span></div>
 			<Plot tone={tone} rate={rate} heard={heard} />
 			<div className="circuit-sliders sampling-sliders">
-				{SLIDERS.map(([key, name, min, max, unit]) => (
+				{SLIDERS.map(([key, name, min, max, step, unit]) => (
 					<label className="slider" key={key}>
 						<span>{name}: <b>{set[key]} {unit}</b></span>
-						<input type="range" min={min} max={max} step={key === 'tone' ? 20 : 100} value={set[key]} aria-valuetext={`${set[key]} ${unit}`}
+						<input type="range" min={min} max={max} step={step} value={set[key]} aria-valuetext={`${set[key]} ${unit}`}
 							onChange={(e) => setSet({ ...set, [key]: Number(e.target.value) })} />
 					</label>
 				))}
@@ -110,6 +112,10 @@ export default function Sampling() {
 					))}
 				</div>
 			</div>
+			<Share name="sampling" numbers={[tone, rate]} limits={LIMITS} onOpen={(numbers) => {
+				const [newTone, newRate] = numbers.map((x, i) => Math.round(x / SLIDERS[i][4]) * SLIDERS[i][4]); // where the sliders can stop
+				setSet({ tone: newTone, rate: newRate });
+			}}>Share this tone</Share>
 		</>
 	);
 }

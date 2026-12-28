@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { FIELDS } from './math';
+import Share from './Share';
 
 const CROWD = 900; // square pixels for each particle
 const TAIL = 8, SHADES = 4; // how many places on its path each particle remembers, and in how many shades they fade
 const GAP = 0.055; // seconds between those places
 const ACROSS = 7, DOWN = 4.6; // the part of the plane that always fits
 const EDGE = [3, 2]; // how far the sliders can move the wheel
+const LIMITS = [[0, FIELDS.length - 1], ...EDGE.map((edge) => [-edge, edge])]; // for a link: the field, and where the wheel is
 const show = (x) => (Math.abs(x) < 0.005 ? '0' : String(Number(x.toFixed(2))).replace('-', '−'));
 
 export default function Field() {
@@ -199,6 +201,10 @@ export default function Field() {
 					<div><dt>Curl at the wheel</dt><dd>{show(curl)}. {flat(curl) ? 'The wheel doesn’t turn.' : `The wheel turns ${curl > 0 ? 'counterclockwise' : 'clockwise'}.`}</dd></div>
 				</dl>
 			</div>
+			<Share name="field" numbers={[chosen, ...wheel]} limits={LIMITS} onOpen={([number, ...at]) => {
+				setChosen(Math.round(number));
+				setWheel(at.map((x) => Math.round(x * 10) / 10));
+			}}>Share this field</Share>
 		</>
 	);
 }
