@@ -111,20 +111,24 @@ export async function fetchMonth(url, me) {
 // The addresses of every month with games, oldest first.
 export const fetchMonths = async (me) => (await fetchJSON(`${API}${me}/games/archives`, 1, 6000)).archives;
 
+const byTime = (a, b) => a.time - b.time;
+
 // Gives { games, asOf }. asOf is normally null; if chess.com couldn't be reached, it is the time of the
-// site's own copy, which was used instead. onProgress(done, all) is called as each month arrives.
-// If a month can't be loaded and isn't in the copy, this fails, but the months that did load are
+// site's own copy, which was used instead. onProgress(done, all) is called as each month arrives, and
+// onCopy(games) as soon as the copy is here, so that there is something to show while chess.com answers.
+// If a month can't be loaded and there is no copy, this fails, but the months that did load are
 // remembered, so trying again only asks for the rest.
-export async function loadGames(username, onProgress = () => {}) {
+export async function loadGames(username, onProgress = () => {}, onCopy = () => {}) {
 	const me = username.toLowerCase();
 	const copying = readCopy(me);
+	copying.then((copy) => { if (copy) onCopy(Object.values(copy.months).flat().sort(byTime)); });
 	let archives;
 	let asOf = null;
 	const fromCopy = async (error, url) => {
 		const copy = await copying;
-		if (!copy || (url && !copy.months[url])) throw error;
+		if (!copy) throw error;
 		asOf = copy.saved;
-		return url ? copy.months[url] : Object.keys(copy.months);
+		return url ? copy.months[url] || [] : Object.keys(copy.months);
 	};
 	try { archives = await fetchMonths(me); } catch (error) { archives = await fromCopy(error); }
 	const copy = await copying;
@@ -137,7 +141,7 @@ export async function loadGames(username, onProgress = () => {}) {
 		while (next < archives.length) {
 			const url = archives[next++];
 			// A month in the copy is complete if it was over when the copy was made.
-			let month = asOf || isOver(url, copy?.saved || 0) ? copy?.months[url] : null;
+			let month = isOver(url, copy?.saved || 0) ? copy.months[url] : null;
 			if (!month) {
 				month = cache[url];
 				if (!month) {
@@ -153,5 +157,5 @@ export async function loadGames(username, onProgress = () => {}) {
 	writeCache(me, { ...cache, ...done });
 	const failed = results.find((r) => r.status === 'rejected');
 	if (failed) throw failed.reason;
-	return { games: games.sort((a, b) => a.time - b.time), asOf };
+	return { games: games.sort(byTime), asOf };
 }

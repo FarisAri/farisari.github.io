@@ -268,13 +268,15 @@ function GameReplay({ games, picked, onPick, panel }) {
 	const { best } = highlights(games);
 	const game = picked || latest;
 	if (!game) return null;
+	// Once someone uses the board, it stays on this game, even if a newer one arrives.
+	const keep = () => { if (!picked) onPick(game); };
 	const choices = [['Latest game', latest], ['Best win', best]].filter(([, g]) => g);
 	return (
-		<section className="panel" id="watch" ref={panel} tabIndex={-1} aria-label="Game replay">
+		<section className="panel" id="watch" ref={panel} tabIndex={-1} aria-label="Game replay" onClickCapture={keep} onKeyDownCapture={keep}>
 			<div className="rating-head">
 				<h2>Watch a game</h2>
 				<div className="segmented" role="group" aria-label="Game">
-					{choices.map(([label, g]) => <button key={label} type="button" aria-pressed={g === game} onClick={() => onPick(g)}>{label}</button>)}
+					{choices.map(([label, g]) => <button key={label} type="button" aria-pressed={g.url === game.url} onClick={() => onPick(g)}>{label}</button>)}
 				</div>
 			</div>
 			<p className="replay-title">
@@ -362,6 +364,8 @@ export default function Chess() {
 	const [games, setGames] = useState(null);
 	const [error, setError] = useState(null);
 	const [asOf, setAsOf] = useState(null); // set when these are saved games, because chess.com didn't answer
+	const [checking, setChecking] = useState(true); // whether chess.com is still being asked
+	const jumped = useRef(false);
 	const [progress, setProgress] = useState(null); // [months loaded, months in all]
 	const [picked, setPicked] = useState(null);
 	const replay = useRef(null);
@@ -374,7 +378,11 @@ export default function Chess() {
 	const load = () => {
 		setError(null);
 		setProgress(null);
-		loadGames(username, (done, all) => setProgress([done, all])).then((loaded) => { setGames(loaded.games); setAsOf(loaded.asOf); }).catch(setError);
+		setChecking(true);
+		loadGames(username, (done, all) => setProgress([done, all]), (saved) => setGames((now) => now || saved))
+			.then((loaded) => { setGames(loaded.games); setAsOf(loaded.asOf); })
+			.catch(setError)
+			.finally(() => setChecking(false));
 	};
 	useEffect(load, [username]); // eslint-disable-line
 
@@ -382,10 +390,15 @@ export default function Chess() {
 	// wait for them, and for the boards above it to take up their space.
 	useEffect(() => {
 		const target = games && window.location.hash && document.getElementById(window.location.hash.slice(1));
-		if (!target) return undefined;
-		let timer;
-		Promise.all([import('./Replay'), import('./Puzzle'), import('./Play')]).then(() => { timer = setTimeout(() => target.scrollIntoView(), 50); }).catch(() => {});
-		return () => clearTimeout(timer);
+		if (!target || jumped.current) return undefined;
+		let frame;
+		const jump = () => {
+			if (document.querySelector('.replay-loading')) { frame = requestAnimationFrame(jump); return; }
+			jumped.current = true; // only once, not again when newer games arrive
+			target.scrollIntoView();
+		};
+		frame = requestAnimationFrame(jump);
+		return () => cancelAnimationFrame(frame);
 	}, [games]);
 
 	return (
@@ -398,7 +411,11 @@ export default function Chess() {
 					<div className="buttons retry"><button type="button" className="button" onClick={load}>Try again</button></div>
 				</div>
 			) : null}
-			{asOf ? <p className="muted chess-note" role="status">chess.com didn't answer, so these are my games up to {fmtDate(new Date(asOf))}.</p> : null}
+			{games ? (
+				<p className="muted chess-note" role="status">
+					{checking ? 'Checking chess.com for new games…' : asOf ? `chess.com didn't answer, so these are my games up to ${fmtDate(new Date(asOf))}.` : 'Up to date with chess.com.'}
+				</p>
+			) : null}
 			{!games && !error ? <div role="status" className="loading"><span className="spinner" />Loading games from chess.com…{progress ? <span aria-hidden="true">{progress[0]} of {progress[1]} months</span> : null}</div> : null}
 			{games ? (
 				<div className="chess stack">

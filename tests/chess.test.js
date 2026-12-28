@@ -76,6 +76,15 @@ test("the site's own copy of the games saves requests, and stands in for chess.c
 	assert.deepEqual(result.games.map((g) => g.url), ['a', 'b', 'c']);
 	assert.equal(result.asOf, saved);
 
+	// A new month that can't be loaded doesn't take the rest down with it.
+	down = (url) => url === month(4);
+	const early = [];
+	result = await loadGames('Someone', undefined, (games) => early.push(games.map((g) => g.url)));
+	assert.deepEqual(result.games.map((g) => g.url), ['a', 'b', 'live3']);
+	assert.equal(result.asOf, saved);
+	assert.deepEqual(early, [['a', 'b', 'c']]);
+	down = () => true;
+
 	// Another player's games are never shown.
 	await assert.rejects(loadGames('SomeoneElse'), /Failed to fetch/);
 });
