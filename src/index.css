@@ -264,6 +264,7 @@ nav a[aria-current] { background: var(--selected); }
 .loading { display: flex; align-items: center; gap: 0.75rem; color: var(--muted); }
 .heatmap { overflow-x: auto; margin-top: 0.5rem; }
 .heatmap svg { display: block; outline-offset: -2px; }
+.heatmap svg:focus:not(:focus-visible) { outline: none; } /* Safari draws one after a click */
 .heatmap rect { cursor: pointer; }
 .legend { display: flex; align-items: center; justify-content: flex-end; gap: 3px; margin-top: 0.5rem; font-size: 0.8rem; color: var(--muted); }
 .legend i { width: 11px; height: 11px; border-radius: 2px; }
@@ -374,6 +375,9 @@ button.square:focus-visible { z-index: 1; outline: 3px solid #260636; outline-of
 .matrix-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem; margin-top: 1rem; }
 .matrix { display: grid; grid-template-columns: repeat(2, minmax(0, 4.5rem)); gap: 0.35rem; padding: 0.35rem 0.6rem; border: solid var(--text); border-width: 0 2px; border-radius: 10px; }
 .matrix input { width: 100%; padding: 0.35rem; text-align: center; background: var(--background); border: 1px solid var(--border); border-radius: 6px; }
+/* Without the small up and down buttons, which leave no room for the number in some browsers. The arrow keys still work. */
+.matrix input { appearance: textfield; }
+.matrix input::-webkit-inner-spin-button { appearance: none; margin: 0; }
 .matrix input:nth-child(odd) { color: var(--accent); }
 .matrix input:nth-child(even) { color: var(--loss); }
 .matrix-facts dl { flex: 1 1 17rem; display: grid; gap: 0.35rem; }
