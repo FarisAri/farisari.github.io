@@ -30,7 +30,7 @@ const content = {
 		// The line under the spinning surface, which leads to the Geometry page.
 		featured: {
 			to: "/geometry",
-			text: "A geodesic, the straightest path there is on a curved surface. Drag to turn it.",
+			text: "A geodesic, the straightest path there is on a curved surface. Drag to turn it, tap to start a new one.",
 			label: "Explore more in Curvature Cabinet",
 		},
 		// The line next to each page name. Coursework and Reading fill themselves in

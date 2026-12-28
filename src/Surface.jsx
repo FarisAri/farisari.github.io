@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { gaussianCurvature, launch, normal, point, step } from './torus';
 
-// A slowly turning torus with a geodesic drawing itself across it. Drag to turn it.
+// A slowly turning torus with a geodesic drawing itself across it. Drag to turn it, or tap it to
+// start a new geodesic there.
 // Plain canvas, no 3D library: every small patch is drawn from back to front.
 
 const RING = 48, TUBE = 40; // patches around the ring and around the tube
@@ -19,7 +20,7 @@ for (let i = 0; i < RING; i++) {
 		const v = (v0 + v1) / 2;
 		const K = gaussianCurvature(v);
 		const color = K > 0 ? mix(ZERO, POSITIVE, K / gaussianCurvature(0)) : mix(ZERO, NEGATIVE, Math.sqrt(K / gaussianCurvature(Math.PI)));
-		patches.push({ corners: [point(u0, v0), point(u1, v0), point(u1, v1), point(u0, v1)], normal: normal((u0 + u1) / 2, v), color });
+		patches.push({ corners: [point(u0, v0), point(u1, v0), point(u1, v1), point(u0, v1)], normal: normal((u0 + u1) / 2, v), color, at: [(u0 + u1) / 2, v] });
 	}
 }
 
@@ -30,13 +31,32 @@ function rotate([x, y, z], { spin, tilt }) {
 	return [x1, ct * z + st * y1, st * z - ct * y1];
 }
 
-function draw(ctx, width, height, view, trail) {
-	const scale = Math.min(width / 3.15, height / 3.05);
-	const project = (p) => {
+const scaleFor = (width, height) => Math.min(width / 3.15, height / 3.05);
+
+// Where a point in space lands on the canvas, and its depth.
+function camera(width, height, view) {
+	const scale = scaleFor(width, height);
+	return (p) => {
 		const [x, y, z] = rotate(p, view);
 		const k = scale * (7 / (7 - z)); // a little perspective
 		return [width / 2 + x * k, height / 2 - y * k, z];
 	};
+}
+
+// The u and v of the patch seen at a place on the canvas, or null beside the torus.
+function touched(width, height, view, place) {
+	const project = camera(width, height, view);
+	let best = null;
+	for (const patch of patches) {
+		const corners = patch.corners.map(project);
+		if (inside(place, corners) && (!best || corners[0][2] > best.depth)) best = { depth: corners[0][2], at: patch.at };
+	}
+	return best && best.at;
+}
+
+function draw(ctx, width, height, view, trail) {
+	const scale = scaleFor(width, height);
+	const project = camera(width, height, view);
 	const items = [];
 	for (const patch of patches) {
 		const n = rotate(patch.normal, view);
@@ -111,7 +131,7 @@ export default function Surface() {
 		const ctx = el.getContext('2d');
 		const view = { spin: -2.2, tilt: 0.72 };
 		let state = launch(1.08);
-		const trail = [[state[0], state[1]]];
+		let trail = [[state[0], state[1]]];
 		const advance = () => {
 			state = step(state, STEP);
 			trail.push([state[0], state[1]]);
@@ -119,7 +139,7 @@ export default function Surface() {
 		};
 		for (let i = 0; i < 260; i++) advance(); // so there is a path to see from the start
 
-		let frame = 0, last = 0, owed = 0, visible = true, drag = null;
+		let frame = 0, last = 0, owed = 0, visible = true, drag = null, pressed = null;
 		const paint = () => draw(ctx, el.clientWidth, el.clientHeight, view, trail);
 		const tick = (now) => {
 			frame = 0;
@@ -149,7 +169,7 @@ export default function Surface() {
 		const watch = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; last = 0; run(); });
 		watch.observe(el);
 
-		const down = (e) => { drag = [e.clientX, e.clientY]; el.setPointerCapture(e.pointerId); };
+		const down = (e) => { drag = [e.clientX, e.clientY]; pressed = drag; el.setPointerCapture(e.pointerId); };
 		const move = (e) => {
 			if (!drag) return;
 			view.spin += (e.clientX - drag[0]) * 0.01;
@@ -157,7 +177,18 @@ export default function Surface() {
 			drag = [e.clientX, e.clientY];
 			if (!frame) paint();
 		};
-		const up = () => { drag = null; };
+		const up = (e) => {
+			drag = null;
+			if (e.type !== 'pointerup' || Math.hypot(e.clientX - pressed[0], e.clientY - pressed[1]) > 6) return;
+			const box = el.getBoundingClientRect();
+			const at = touched(el.clientWidth, el.clientHeight, view, [e.clientX - box.left, e.clientY - box.top]);
+			if (!at) return;
+			state = launch(Math.random() * 2 * Math.PI, at);
+			trail = [at];
+			if (playingRef.current) return;
+			for (let i = 0; i < 260; i++) advance(); // while paused, show the new path at once
+			paint();
+		};
 		el.addEventListener('pointerdown', down);
 		el.addEventListener('pointermove', move);
 		el.addEventListener('pointerup', up);
