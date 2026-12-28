@@ -90,6 +90,25 @@ export function usualStart(games, most = 10) {
 	return { moves, count: same.length };
 }
 
+// How long a game was, counted the way chess players do: a move of White and the answer to it are one.
+export const moveCount = (game) => Math.ceil(game.moves.split(' ').length / 2);
+
+// The games grouped by how long they took and by how they ended, as [name, games], without empty groups.
+// Also the longest game, and the quickest one won by checkmate.
+const LENGTHS = [['Up to 19 moves', 19], ['20 to 29 moves', 29], ['30 to 39 moves', 39], ['40 to 49 moves', 49], ['50 moves or more', Infinity]];
+const WAYS = { checkmate: 'Checkmate', resignation: 'Resignation', time: 'Time ran out', abandonment: 'Someone left' };
+export function endings(games) {
+	const played = games.filter((g) => g.moves);
+	const group = (names, nameOf) => names.map((name) => [name, played.filter((g) => nameOf(g) === name)]).filter(([, list]) => list.length);
+	const first = (list, better) => list.reduce((best, g) => (!best || better(moveCount(g), moveCount(best)) ? g : best), null);
+	return {
+		lengths: group(LENGTHS.map(([name]) => name), (g) => LENGTHS.find(([, most]) => moveCount(g) <= most)[0]),
+		ways: group([...Object.values(WAYS), 'Draw'], (g) => (g.outcome === 'draw' ? 'Draw' : WAYS[g.reason])),
+		longest: first(played, (a, b) => a > b),
+		quickest: first(played.filter((g) => g.outcome === 'win' && g.reason === 'checkmate'), (a, b) => a < b),
+	};
+}
+
 // Moves with their numbers, such as "1. e4 d5 2. exd5". The space after a number never breaks.
 export const numbered = (moves) => moves.map((san, i) => (i % 2 ? san : `${i / 2 + 1}.\u00a0${san}`)).join(' ');
 

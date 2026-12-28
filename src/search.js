@@ -9,6 +9,7 @@ export const PARTS = [
 	['Play against my moves', '/chess#play', 'A chess game against the moves I play', 'computer opponent engine easy'],
 	['Find a game', '/chess#find', 'My chess games by opponent or opening', 'username chess.com'],
 	['Chess rating', '/chess#rating', 'How my rating changed', 'elo rapid blitz bullet chart'],
+	['How my games end', '/chess#endings', 'My chess results by length and ending', 'checkmate resignation time draw stalemate longest quickest win'],
 	['Chess openings', '/chess#openings', 'The openings I play most', 'scandinavian italian vienna gambit'],
 	['Solve your cube', '/cube#solver', 'Paint in your cube and get a solution', "rubik's rubiks solver"],
 ];

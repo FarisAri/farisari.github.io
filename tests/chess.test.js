@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Chess } from 'chess.js';
-import { findGames, gameHash, parseGameHash, parsePuzzleHash, puzzleHash, lead, loadGames, moveInWords, moveText, numbered, openingName, usualStart } from '../src/chess-data.js';
+import { endings, findGames, gameHash, parseGameHash, parsePuzzleHash, puzzleHash, lead, loadGames, moveInWords, moveText, numbered, openingName, usualStart } from '../src/chess-data.js';
 
 const link = (slug) => openingName(`https://www.chess.com/openings/${slug}`);
 
@@ -160,4 +160,15 @@ test('how games with an opening usually start', () => {
 	assert.deepEqual(usualStart([]), { moves: [], count: 0 });
 	assert.equal(usualStart(played('a a a a a a a a a a a a')).moves.length, 10);
 	assert.equal(numbered(['e4', 'd5', 'exd5']), '1.\u00a0e4 d5 2.\u00a0exd5');
+});
+
+test('games are grouped by their length and their ending', () => {
+	const game = (outcome, reason, count) => ({ outcome, reason, moves: Array(count).fill('e4').join(' ') });
+	const [mate, quick, long, drawn, left] = [game('win', 'checkmate', 39), game('win', 'checkmate', 13), game('loss', 'time', 98), game('draw', 'stalemate', 97), { outcome: 'win', reason: 'abandonment', moves: '' }];
+	const { lengths, ways, longest, quickest } = endings([mate, quick, long, drawn, left]);
+	assert.deepEqual(lengths, [['Up to 19 moves', [quick]], ['20 to 29 moves', [mate]], ['40 to 49 moves', [long, drawn]]]);
+	assert.deepEqual(ways, [['Checkmate', [mate, quick]], ['Time ran out', [long]], ['Draw', [drawn]]]);
+	assert.equal(longest, long);
+	assert.equal(quickest, quick);
+	assert.equal(endings([]).longest, null);
 });
