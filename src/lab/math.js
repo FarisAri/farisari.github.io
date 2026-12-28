@@ -152,6 +152,31 @@ export function kruskal(points) {
 	return steps;
 }
 
+// Dijkstra's algorithm, the way routers use it. Links are [router, router, cost] and work both ways.
+// Returns the lowest cost to every router, and a function giving the route to one, or [] if there is none.
+export function shortestPaths(routers, links, start) {
+	const cost = Object.fromEntries(routers.map((r) => [r, r === start ? 0 : Infinity]));
+	const previous = {};
+	const left = new Set(routers);
+	while (left.size) {
+		const near = [...left].reduce((best, r) => (cost[r] < cost[best] ? r : best));
+		if (cost[near] === Infinity) break;
+		left.delete(near);
+		for (const [a, b, price] of links) {
+			if (a !== near && b !== near) continue;
+			const other = a === near ? b : a;
+			if (cost[near] + price < cost[other]) { cost[other] = cost[near] + price; previous[other] = near; }
+		}
+	}
+	const path = (end) => {
+		if (cost[end] === Infinity) return [];
+		const route = [end];
+		while (route[0] !== start) route.unshift(previous[route[0]]);
+		return route;
+	};
+	return { cost, path };
+}
+
 // ---------- Linear algebra ----------
 
 // The eigenvalues of the 2x2 matrix [a b; c d], and a unit vector along each direction that stays

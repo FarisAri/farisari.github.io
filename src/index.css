@@ -410,6 +410,27 @@ button.bit:hover { border-color: var(--accent); }
 .mst .skipped { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 5; opacity: 0.35; }
 .mst .skipped.now { stroke: var(--loss); stroke-width: 3; opacity: 1; }
 
+.network { display: block; width: 100%; border: 1px solid var(--border); border-radius: 8px; background: var(--background); user-select: none; -webkit-user-select: none; }
+.network text { text-anchor: middle; dominant-baseline: central; font-size: 15px; font-weight: 600; fill: var(--text); pointer-events: none; }
+.network .link { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
+.network .reach { stroke: transparent; stroke-width: 34; }
+.network .wire { stroke: var(--draw); stroke-width: 3; }
+.network .link circle { fill: var(--background); }
+.network .link:hover circle, .network .link:focus-visible circle { stroke: var(--accent); stroke-width: 2.5; }
+.network .used .wire { stroke: var(--accent); stroke-width: 6; }
+.network .down .wire { stroke: var(--loss); stroke-dasharray: 3 8; }
+.network .down text { fill: var(--loss); font-size: 20px; }
+.router circle { fill: var(--panel); stroke: var(--muted); stroke-width: 2; }
+.router.end circle { fill: var(--accent); stroke: var(--accent); }
+.network .router.end text { fill: var(--on-accent); }
+.network .packet { fill: #ffa04d; stroke: #1b1720; stroke-width: 1.5; }
+@media (max-width: 600px) {
+	.network text, .network .down text { font-size: 25px; }
+	.network .reach { stroke-width: 50; }
+}
+.network-buttons { align-items: center; }
+.network-buttons select { padding: 0.3rem 0.4rem; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); }
+
 /* Cube */
 .cube { display: grid; gap: 1rem; }
 .scramble { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; }

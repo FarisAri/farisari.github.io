@@ -4,9 +4,10 @@ import Alu from './Alu';
 import Circuit from './Circuit';
 import Fourier from './Fourier';
 import Matrix from './Matrix';
+import Routing from './Routing';
 import SpanningTree from './SpanningTree';
 
-const demos = [['fourier', Fourier], ['matrix', Matrix], ['circuit', Circuit], ['alu', Alu], ['mst', SpanningTree]];
+const demos = [['fourier', Fourier], ['matrix', Matrix], ['circuit', Circuit], ['alu', Alu], ['mst', SpanningTree], ['routing', Routing]];
 
 export default function Lab() {
 	return (

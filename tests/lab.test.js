@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { OPERATIONS, alu, chain, dft, eigen, kruskal, resample, rlc } from '../src/lab/math.js';
+import { OPERATIONS, alu, chain, dft, eigen, kruskal, resample, rlc, shortestPaths } from '../src/lab/math.js';
 
 const close = (a, b, within = 1e-9) => assert.ok(Math.abs(a - b) <= within, `${a} is not ${b}`);
 
@@ -104,4 +104,28 @@ test('the RLC formulas match solving the circuit step by step', () => {
 		if (circuit.kind === 'under') close(circuit.peak, peak, 1e-3);
 	}
 	assert.deepEqual([...kinds].sort(), ['critical', 'over', 'under']);
+});
+
+test('routes are as cheap as trying every router in between, and add up', () => {
+	const next = random(3);
+	for (let round = 0; round < 100; round++) {
+		const routers = 'ABCDEFGH'.split('');
+		const links = [];
+		routers.forEach((a, i) => routers.slice(0, i).forEach((b) => { if (next() < 0.35) links.push([a, b, 1 + Math.floor(next() * 9)]); }));
+		// Floyd and Warshall's method, which works in a different way.
+		const best = Object.fromEntries(routers.map((a) => [a, Object.fromEntries(routers.map((b) => [b, a === b ? 0 : Infinity]))]));
+		links.forEach(([a, b, price]) => { best[a][b] = best[b][a] = price; });
+		for (const k of routers) for (const a of routers) for (const b of routers) best[a][b] = Math.min(best[a][b], best[a][k] + best[k][b]);
+
+		const { cost, path } = shortestPaths(routers, links, 'A');
+		assert.deepEqual(cost, best.A);
+		for (const end of routers) {
+			const route = path(end);
+			if (cost[end] === Infinity) { assert.deepEqual(route, []); continue; }
+			assert.equal(route[0], 'A');
+			assert.equal(route.at(-1), end);
+			const sum = route.slice(1).reduce((total, r, i) => total + links.find(([a, b]) => (a === r && b === route[i]) || (b === r && a === route[i]))[2], 0);
+			assert.equal(sum, cost[end]);
+		}
+	}
 });

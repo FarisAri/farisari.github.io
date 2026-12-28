@@ -72,7 +72,7 @@ const content = {
 	// The Lab page. The demos are in src/lab.
 	lab: {
 		title: "Lab",
-		intro: "Some of what I study, turned into things you can play with: signals, matrices, circuits, and graphs.",
+		intro: "Some of what I study, turned into things you can play with: signals, matrices, circuits, graphs, and networks.",
 		fourier: {
 			title: "Draw with circles",
 			text: "Draw any shape in one stroke. The discrete Fourier transform splits it into circles, each turning at its own steady speed, and together they draw it again. Use fewer circles to see what gets lost.",
@@ -92,6 +92,10 @@ const content = {
 		mst: {
 			title: "Minimum spanning tree",
 			text: "The shortest way to connect every point. Kruskal's algorithm takes the shortest line left, and skips it if it would close a loop. Click or tap the board to add your own points.",
+		},
+		routing: {
+			title: "Finding a route",
+			text: "Routers send packets along the cheapest route, found with Dijkstra's algorithm. The numbers are what each link costs. Tap a link to cut it, and watch the network find a way around.",
 		},
 	},
 
@@ -121,6 +125,7 @@ const content = {
 			"ECE 204": "/lab#alu",
 			"MTH 341": "/lab#matrix",
 			"CS 325": "/lab#mst",
+			"ECE 372": "/lab#routing",
 			"MTH 434": "/geometry",
 		},
 		// Each term: a title and a list of courses, oldest term first. The page marks the
