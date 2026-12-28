@@ -1,0 +1,35 @@
+<!-- Added by scripts/cabinet.js when the site is built. -->
+<style>
+/* An upright phone: the page scrolls, with the model staying in view, instead of a small strip of text scrolling. */
+@media (max-width: 619px) and (orientation: portrait) {
+	html, body { height: auto; }
+	body { overflow: visible; }
+	.app { display: block; height: auto; }
+	.stage { position: sticky; top: 0; z-index: 2; height: 46vh; height: 46svh; min-height: 230px; background: radial-gradient(ellipse 90% 80% at 50% 46%, var(--lit), var(--velvet) 60%, var(--deep)); }
+	.panel { overflow: visible; min-height: 54vh; min-height: 54svh; }
+	/* A swipe up or down over a curve scrolls. Sideways still moves along it. */
+	.plot { touch-action: pan-y; }
+}
+/* A phone on its side: the text goes next to the model, as on a laptop. */
+@media (max-width: 899px) and (max-height: 500px) and (orientation: landscape) {
+	.app { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) min(40%, 320px); grid-template-areas: "head panel" "stage panel" "shelf panel"; }
+	.panel .cols { display: block; }
+	header { flex-wrap: nowrap; padding-top: 0; gap: 0 12px; }
+	h1 { position: absolute; clip-path: inset(50%); }
+	.shelf canvas, .legend, #hint, .plate p { display: none; }
+	.shelf button { width: auto; min-height: 36px; justify-content: center; padding: 4px 10px; }
+	.plot { touch-action: pan-y; }
+}
+.site-link { order: 3; align-self: center; margin-left: auto; padding: 10px 0; color: var(--dim); text-decoration: none; white-space: nowrap; }
+.site-link:hover { color: var(--plaster); }
+@media (max-width: 899px) and (orientation: portrait) { .site-link { order: 0; padding: 4px 0; } .tabs { flex-basis: 100%; } .tabs, h1 { order: 0; } }
+</style>
+<script>
+// A way back to the rest of the site, except inside the Geometry page.
+if (window.self === window.top) {
+	const link = Object.assign(document.createElement('a'), { className: 'site-link', href: '/geometry', textContent: '← Faris Ari' });
+	document.querySelector('header h1').after(link);
+}
+// Only the upright layout scrolls, so the others start from the top after the phone is turned.
+window.addEventListener('resize', () => { if (getComputedStyle(document.body).overflowY === 'hidden') window.scrollTo(0, 0); });
+</script>
