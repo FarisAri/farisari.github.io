@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Chess } from 'chess.js';
-import { findGames, gameHash, parseGameHash, parsePuzzleHash, puzzleHash, lead, loadGames, moveInWords, moveText, openingName } from '../src/chess-data.js';
+import { findGames, gameHash, parseGameHash, parsePuzzleHash, puzzleHash, lead, loadGames, moveInWords, moveText, numbered, openingName, usualStart } from '../src/chess-data.js';
 
 const link = (slug) => openingName(`https://www.chess.com/openings/${slug}`);
 
@@ -150,4 +150,14 @@ test('moves in plain words', () => {
 		const game = new Chess();
 		for (const san of moves.split(' ').filter(Boolean)) assert.match(moveInWords(game.move(san)), /^(White|Black)(’s [a-z]+ (goes to|takes the [a-z]+ on) [a-h][1-8]| castles)[^]*\.$/);
 	}
+});
+
+test('how games with an opening usually start', () => {
+	const played = (...list) => list.map((moves) => ({ moves }));
+	assert.deepEqual(usualStart(played('e4 d5 exd5 Qxd5', 'e4 d5 exd5 Nf6', 'e4 d5 e5')), { moves: ['e4', 'd5', 'exd5'], count: 2 });
+	assert.deepEqual(usualStart(played('e4 e5')), { moves: ['e4', 'e5'], count: 1 });
+	assert.deepEqual(usualStart(played('e4', 'd4', 'c4')), { moves: [], count: 3 });
+	assert.deepEqual(usualStart([]), { moves: [], count: 0 });
+	assert.equal(usualStart(played('a a a a a a a a a a a a')).moves.length, 10);
+	assert.equal(numbered(['e4', 'd5', 'exd5']), '1.\u00a0e4 d5 2.\u00a0exd5');
 });

@@ -75,6 +75,24 @@ export function findGames(games, words) {
 	return games.filter((g) => plain(g.opponent).includes(looked) || plain(g.opening).includes(looked)).reverse();
 }
 
+// How these games usually start: the first moves that at least half of them have in common, and how many do.
+export function usualStart(games, most = 10) {
+	let same = games.map((g) => g.moves.split(' '));
+	const moves = [];
+	while (moves.length < most) {
+		const next = {};
+		for (const game of same) if (game[moves.length]) (next[game[moves.length]] ||= []).push(game);
+		const [san, having] = Object.entries(next).reduce((best, one) => (one[1].length > best[1].length ? one : best), ['', []]);
+		if (!san || having.length * 2 < games.length) break;
+		moves.push(san);
+		same = having;
+	}
+	return { moves, count: same.length };
+}
+
+// Moves with their numbers, such as "1. e4 d5 2. exd5". The space after a number never breaks.
+export const numbered = (moves) => moves.map((san, i) => (i % 2 ? san : `${i / 2 + 1}.\u00a0${san}`)).join(' ');
+
 // The moves alone, such as "e4 e5 Nf3", without the clock times, move numbers and result.
 export function moveText(pgn) {
 	return (pgn || '').split('\n\n').slice(1).join(' ')

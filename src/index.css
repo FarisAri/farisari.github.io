@@ -341,6 +341,15 @@ nav a[aria-current] { background: var(--selected); }
 .key .loss { background: var(--loss); }
 @media (min-width: 43.75em) { .openings { grid-template-columns: 1fr 1fr; } }
 
+.opening-chosen { display: grid; gap: 1rem 2rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+.opening-chosen .day { margin: 0; padding: 0; border: 0; }
+.opening-start { max-width: 15rem; }
+.opening-start .board { aspect-ratio: 1; }
+.opening-start .rank, .opening-start .file { display: none; }
+.opening-start p { margin-top: 0.5rem; }
+.opening-start .muted { display: block; font-size: 0.9rem; }
+@media (min-width: 43.75em) { .opening-chosen { grid-template-columns: 15rem minmax(0, 1fr); } }
+
 .link-button { padding: 0; background: none; border: 0; color: var(--accent); cursor: pointer; }
 .link-button[aria-expanded='true'] { font-weight: 600; }
 .link-button:hover { text-decoration: underline; }
