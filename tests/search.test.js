@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import pages from '../src/pages.json' with { type: 'json' };
+import { PARTS, search, searchEntries, slug } from '../src/search.js';
+
+// The real text, without the pictures.
+const source = readFileSync(new URL('../src/content.js', import.meta.url), 'utf8').replace(/^import (\w+) from .*$/gm, "const $1 = '';");
+const { default: content } = await import(`data:text/javascript,${encodeURIComponent(source)}`);
+const entries = searchEntries(content, pages);
+const first = (typed) => search(entries, typed)[0]?.to;
+
+test('the search finds pages, demos, courses, books and the resume', () => {
+	assert.equal(first('chess'), '/chess');
+	assert.equal(first('cv'), '/resume');
+	assert.equal(first('email'), '/');
+	assert.equal(first('mth341'), '/coursework#course=MTH-341');
+	assert.equal(first('MTH 341'), '/coursework#course=MTH-341');
+	assert.equal(first('halal'), '/coursework'); // not on the map, so there is no part of the page to go to
+	assert.equal(first('spanning'), '/lab#mst');
+	assert.equal(first('Fourier'), '/lab#fourier');
+	assert.equal(first('puzzle'), '/chess#puzzles');
+	assert.equal(first('geodesic'), '/curvature-cabinet/#geodesics');
+	assert.equal(first('Treil'), '/reading');
+	assert.equal(first('python'), '/resume#skills');
+	assert.equal(first('rover'), '/resume#semiconductor-and-robotics-manufacturing-program');
+	assert.deepEqual(search(entries, ' '), []);
+	assert.deepEqual(search(entries, 'chess zebra'), []);
+});
+
+test('hidden pages stay hidden', () => {
+	assert.ok(!entries.some((e) => /projects|sketches/.test(e.to)));
+	assert.deepEqual(search(entries, 'Kallikore'), []);
+});
+
+test('the parts of pages are there', () => {
+	const code = ['Chess', 'CubeSolver'].map((name) => readFileSync(new URL(`../src/${name}.jsx`, import.meta.url), 'utf8')).join();
+	PARTS.forEach(([, to]) => assert.ok(code.includes(`id="${to.split('#')[1]}"`), to));
+	const ids = content.resume.sections.flatMap((s) => s.entries.map((e) => slug(e.title)));
+	assert.equal(new Set(ids).size, ids.length);
+});

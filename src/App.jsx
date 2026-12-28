@@ -10,10 +10,12 @@ import Home from './Home';
 import Lab from './lab/Lab';
 import Page from './Page';
 import Project from './Project';
+import Search from './Search';
 import SideMenu from './SideMenu';
 import content from './content';
 import { nearestPage } from './nearest-page';
 import pages from './pages.json';
+import { slug } from './search';
 import { activeTerm, termStatus, useToday } from './terms';
 
 // What is going on at the moment, put together from the rest of content.js.
@@ -140,7 +142,7 @@ const Projects = () => (
 const short = (url) => url.replace(/^https?:\/\/(www\.)?|\/$/g, '');
 
 const Skills = () => (
-	<section>
+	<section id="skills">
 		<h2>Skills</h2>
 		<dl>
 			{content.resume.skills.map(([name, list]) => <div key={name}><dt>{name}</dt><dd>{list}</dd></div>)}
@@ -166,7 +168,7 @@ const Resume = () => (
 					<section>
 						<h2>{section.title}</h2>
 						{section.entries.map((entry) => (
-							<article key={entry.title}>
+							<article key={entry.title} id={slug(entry.title)}>
 								<div className="entry-head">
 									<h3>{entry.title}</h3>
 									{entry.dates ? <span className="entry-dates">{entry.dates}</span> : null}
@@ -371,6 +373,7 @@ const App = () => (
 	<>
 		<a className="skip" href="#main">Skip to content</a>
 		<PageChange />
+		<Search />
 		<Routes>
 			<Route path="/" element={<Home />} />
 			<Route element={<Layout />}>

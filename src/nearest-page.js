@@ -4,13 +4,13 @@ import pages from './pages.json' with { type: 'json' };
 const shown = pages.filter((page) => !page.hidden);
 
 // Words that other sites use for the same pages.
-const ALSO = {
+export const ALSO = {
 	cv: '/resume', experience: '/resume', skills: '/resume', work: '/resume',
 	courses: '/coursework', classes: '/coursework',
 	demos: '/lab', labs: '/lab',
 	books: '/reading',
 	games: '/chess', puzzles: '/chess',
-	timer: '/cube', rubiks: '/cube', cubing: '/cube',
+	timer: '/cube', rubiks: '/cube', cubing: '/cube', speedcubing: '/cube',
 	curvature: '/geometry', cabinet: '/geometry', surfaces: '/geometry',
 	bio: '/about', me: '/about', contact: '/',
 };

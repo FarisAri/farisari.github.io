@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router';
 
 import Icon from './Icon';
+import { SearchButton } from './Search';
 import ThemeButton from './ThemeButton';
 import content from './content';
 import pages from './pages.json';
@@ -42,6 +43,7 @@ export default function SideMenu() {
 			<header className="topbar">
 				<button type="button" className="icon-button" onClick={() => drawer.current.showModal()} aria-label="Open menu"><Icon name="menu" /></button>
 				<Link to="/">{content.name}</Link>
+				<SearchButton />
 				<ThemeButton />
 			</header>
 			{/* A click on the dialog itself, not its contents, is a click outside the menu. */}
@@ -55,7 +57,7 @@ export default function SideMenu() {
 			{/* Always visible on wider screens */}
 			<header className="sidebar">
 				<Menu />
-				<ThemeButton />
+				<div className="menu-tools"><ThemeButton /><SearchButton /></div>
 			</header>
 		</>
 	);

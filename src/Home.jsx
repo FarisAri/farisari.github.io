@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 
 import External from './External';
 import Icon from './Icon';
+import { SearchButton } from './Search';
 import Surface from './Surface';
 import ThemeButton from './ThemeButton';
 import content from './content';
@@ -35,7 +36,7 @@ export default function Home() {
 	const { tagline, now, nowUntil, featured } = content.home;
 	return (
 		<main id="main" className="home">
-			<div className="home-theme"><ThemeButton /></div>
+			<div className="home-theme"><SearchButton /><ThemeButton /></div>
 
 			<div className="home-who">
 				<img className="avatar" src={content.avatar} alt={content.name} width="560" height="560" fetchPriority="high" />
