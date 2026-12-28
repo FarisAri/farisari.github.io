@@ -29,6 +29,8 @@ function randomPoints(n = 18) {
 export default function SpanningTree() {
 	const narrow = useNarrow();
 	const [saved, setSaved] = useState(START); // as they are on a wide screen
+	const [own, setOwn] = useState(false); // whether the visitor has changed the points
+	const [replaced, setReplaced] = useState(null); // the points that one press took away, for Undo: { old, now }
 	const points = useMemo(() => (narrow ? saved.map(([x, y]) => [y, x * SHORTER]) : saved), [saved, narrow]);
 	const [width, height] = narrow ? [H, W * SHORTER] : [W, H];
 	const [at, setAt] = useState(0); // how many steps have been taken
@@ -43,9 +45,12 @@ export default function SpanningTree() {
 		return () => clearTimeout(t);
 	}, [playing, finished, at, steps]);
 
-	const change = (next) => { setSaved(next); setAt(0); setPlaying(false); };
+	const change = (next, isOwn = false) => { setSaved(next); setOwn(isOwn); setAt(0); setPlaying(false); };
+	// Random points are easy to get again, so only the visitor's own can come back.
+	const replace = (next) => { setReplaced(own ? { old: saved, now: next } : null); change(next); };
+	const canUndo = replaced?.now === saved; // until a point is added, moved or removed
 	// A finished tree stays finished while its points change, so it can be seen following them.
-	const adjust = (next) => { change(next); if (at && finished) setAt(Infinity); };
+	const adjust = (next) => { change(next, true); if (at && finished) setAt(Infinity); };
 	const board = useRef(null);
 	const held = useRef(null); // the point under the finger or mouse: { i, dx, dy, x, y, moved }
 	const [moving, setMoving] = useState(false);
@@ -164,11 +169,11 @@ export default function SpanningTree() {
 				<div className="buttons">
 					<button type="button" className="button filled" onClick={play} disabled={points.length < 2}>{playing ? 'Pause' : at && !finished ? 'Continue' : finished && at ? 'Again' : 'Run'}</button>
 					<button type="button" className="button" onClick={() => { setPlaying(false); setAt(at + 1); }} disabled={finished}>Step</button>
-					<button type="button" className="button" onClick={() => change(randomPoints())}>New points</button>
-					<button type="button" className="button" onClick={() => change([])}>Clear</button>
+					<button type="button" className="button" onClick={() => replace(randomPoints())}>New points</button>
+					<button type="button" className="button" onClick={() => { if (canUndo) change(replaced.old, true); else replace([]); }} disabled={!saved.length && !canUndo}>{canUndo ? 'Undo' : 'Clear'}</button>
 				</div>
 			</div>
-			{saved.length ? <Share name="mst" numbers={saved.flat().map(Math.round)} limits={LIMITS} most={2 * MOST} onOpen={(numbers) => change(inPairs(numbers))}>Share these points</Share> : null}
+			{saved.length ? <Share name="mst" numbers={saved.flat().map(Math.round)} limits={LIMITS} most={2 * MOST} onOpen={(numbers) => change(inPairs(numbers), true)}>Share these points</Share> : null}
 		</>
 	);
 }
