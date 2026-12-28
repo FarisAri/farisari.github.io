@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { COLORS, place, turn } from './cube';
+import { COLORS, inWords, place, turn } from './cube';
 
 const DISTANCE = 11; // from the eye to the middle of the cube, which is 3 wide
 const SPEED = 330; // milliseconds for one move
@@ -71,9 +71,9 @@ function draw(setup, moves, at, view) {
 
 // The cube in 3D. "at" counts the moves made so far, with a fraction in the middle of one.
 // It shows a scramble, starting at the end of it. With "solving", it starts from the cube that
-// "setup" gives and the moves are the solution.
+// "setup" gives and the moves are the solution. "onMove" hears which move it is at, or null at the start or the end.
 const NONE = [];
-export default function Cube3D({ moves, setup = NONE, solving = false }) {
+export default function Cube3D({ moves, setup = NONE, solving = false, onMove }) {
 	const [at, setAt] = useState(solving ? 0 : moves.length);
 	const [target, setTarget] = useState(at);
 	const [view, setView] = useState({ spin: -0.6, tilt: 0.5 });
@@ -120,9 +120,14 @@ export default function Cube3D({ moves, setup = NONE, solving = false }) {
 	};
 
 	const step = moving ? (forward ? Math.floor(at) : Math.ceil(at) - 1) : at;
+	// Someone following along needs the move to do next in a solution, and the one just done in a scramble.
+	const shown = moving || solving ? step : step - 1;
+	const reported = (at === 0 && !solving) || at === n ? null : shown;
+	useEffect(() => { onMove?.(reported); }, [reported]); // eslint-disable-line
 	const label = solving
 		? at === n ? 'Solved' : `${!moving ? 'Next:' : forward ? 'Turning' : 'Undoing'} ${moves[step]}, move ${step + 1} of ${n}`
-		: current ? `${forward ? 'Turning' : 'Undoing'} ${current}` : at === 0 ? 'Solved' : at === n ? 'Scrambled' : `After ${at} of ${n} moves`;
+		: current ? `${forward ? 'Turning' : 'Undoing'} ${current}, move ${step + 1} of ${n}` : at === 0 ? 'Solved' : at === n ? 'Scrambled' : `Did ${moves[shown]}, move ${at} of ${n}`;
+	const words = reported === null ? (at === 0 && n && !moving ? 'Press Next to go move by move' : '') : moving && !forward ? '' : inWords(moves[shown]);
 	const action = moving ? 'Pause' : solving ? (at === n ? 'Start over' : 'Play') : at === 0 ? 'Scramble it' : 'Solve it';
 
 	return (
@@ -132,7 +137,7 @@ export default function Cube3D({ moves, setup = NONE, solving = false }) {
 				{draw(setup, moves, at, view)}
 			</svg>
 			<div className="cube-controls">
-				<p>{label}</p>
+				<p>{label} <span className="muted small-text">{words}</span></p>
 				<button type="button" className="button small" disabled={at === 0} onClick={() => setTarget(Math.max(0, Math.ceil(at) - 1))}>Back</button>
 				<button type="button" className="button small" disabled={!n} onClick={run}>{action}</button>
 				<button type="button" className="button small" disabled={at === n} onClick={() => setTarget(Math.min(n, Math.floor(at) + 1))}>Next</button>

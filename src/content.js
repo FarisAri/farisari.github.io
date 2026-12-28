@@ -113,6 +113,7 @@ const content = {
 	cube: {
 		title: "Cube",
 		intro: "A 3×3 timer with scrambles like the ones at competitions. Scramble with white on top and green in front, then race yourself.",
+		letters: "Each letter is a side to turn: R is right, L is left, U is up, D is down, F is front, and B is back. R alone means a quarter turn, clockwise as you look straight at that side. R’ goes the other way, and R2 is a half turn. Keep white on top and green in front the whole time.",
 		solver: {
 			title: "Solve your cube",
 			text: "Stuck on one? Hold it with white on top and green in front, and paint in what you see. Your browser finds a short solution, usually about 20 moves.",

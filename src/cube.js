@@ -37,6 +37,10 @@ const CELL = {
 	L: ([, y, z]) => [z + 1, 1 - y],
 };
 
+// A move for people who don't know the letters, such as "right side, counterclockwise".
+const SIDES = { U: 'top', D: 'bottom', F: 'front', B: 'back', R: 'right', L: 'left' };
+export const inWords = (move) => `${SIDES[move[0]]} side, ${move.endsWith('2') ? 'half turn' : move.length > 1 ? 'counterclockwise' : 'clockwise'}`;
+
 // Which layer a move turns, and by how much: { axis, side, angle }. A clockwise turn is a negative
 // angle around an axis pointing out of the face.
 export function turn(move) {

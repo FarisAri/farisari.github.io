@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Cube3D from './Cube3D';
 import CubeSolver from './CubeSolver';
+import Moves from './Moves';
 import Page from './Page';
 import SolveChart from './SolveChart';
 import useArrowKeys from './arrow-keys';
@@ -34,6 +35,7 @@ export default function Cube() {
 	const solves = useSavedList(STORAGE);
 	const arrowKeys = useArrowKeys({ inOrder: true });
 	const groupKeys = useArrowKeys({ inOrder: true });
+	const [at, setAt] = useState(null); // the move of the scramble that the 3D cube is at
 	const [picked, setPicked] = useState(null); // the solve chosen from the list, by its "at"; null is the latest
 	const [group, setGroup] = useState(null); // the average being looked at: { n, end, best }, where end is the "at" of its last solve
 	const [deleted, setDeleted] = useState(null); // the last solve deleted, for Undo
@@ -131,7 +133,7 @@ export default function Cube() {
 		};
 
 		// Space works anywhere on the page, except on other buttons and links.
-		const elsewhere = (e) => e.target !== pad.current && e.target.closest?.('a, button, input, dialog');
+		const elsewhere = (e) => e.target !== pad.current && e.target.closest?.('a, button, input, summary, dialog');
 		const keyDown = (e) => {
 			if (e.repeat) { if (t.phase !== 'idle' && e.code === 'Space') e.preventDefault(); return; }
 			if (t.phase === 'running') {
@@ -257,10 +259,16 @@ export default function Cube() {
 	return (
 		<Page title={content.cube.title} intro={content.cube.intro}>
 			<div className={`cube ${phase}`} onClick={toTimer}>
-				<div className="panel scramble">
-					{/* Before there is a scramble, an unseen one keeps its place. */}
-					<p className="scramble-moves" style={moves ? undefined : { visibility: 'hidden' }}>{(moves || PLACEHOLDER).join(' ')}</p>
-					<button type="button" className="button" onClick={nextScramble}>New scramble</button>
+				<div className="panel">
+					<div className="scramble">
+						{/* Before there is a scramble, an unseen one keeps its place. */}
+						<p className="scramble-moves" style={moves ? undefined : { visibility: 'hidden' }}><Moves moves={moves || PLACEHOLDER} at={at} /></p>
+						<button type="button" className="button" onClick={nextScramble}>New scramble</button>
+					</div>
+					<details className="notes scramble-notes">
+						<summary>What the letters mean</summary>
+						<div><p>{content.cube.letters}</p></div>
+					</details>
 				</div>
 				{/* On a touch screen the timer fills the screen during a solve, and this keeps its place on the page. */}
 				<div className="timer-place">
@@ -284,9 +292,9 @@ export default function Cube() {
 					<div className="panel">
 						<div className="segmented" role="group" aria-label="Picture of the cube">
 							<button type="button" aria-pressed={!flat} onClick={() => setFlat(false)}>3D</button>
-							<button type="button" aria-pressed={flat} onClick={() => setFlat(true)}>Unfolded</button>
+							<button type="button" aria-pressed={flat} onClick={() => { setFlat(true); setAt(null); }}>Unfolded</button>
 						</div>
-						{flat ? <CubeNet moves={moves || []} /> : <Cube3D key={moves ? moves.join('') : ''} moves={moves || []} />}
+						{flat ? <CubeNet moves={moves || []} /> : <Cube3D key={moves ? moves.join('') : ''} moves={moves || []} onMove={setAt} />}
 					</div>
 					<div className="panel">
 						<table className="cube-stats" aria-label="Latest and best times">

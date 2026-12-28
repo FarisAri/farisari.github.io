@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Cube3D from './Cube3D';
+import Moves from './Moves';
 import useArrowKeys from './arrow-keys';
 import content from './content';
 import { COLORS } from './cube';
@@ -21,6 +22,7 @@ export default function CubeSolver({ scramble }) {
 	const [letters, setLetters] = useState(EMPTY);
 	const [brush, setBrush] = useState('U');
 	const [answer, setAnswer] = useState(null); // { letters, solution }
+	const [at, setAt] = useState(null); // the move of the solution to do next
 	const [failed, setFailed] = useState(false);
 	const narrow = useNarrow();
 	const place = narrow ? NARROW_PLACE : PLACE;
@@ -105,9 +107,9 @@ export default function CubeSolver({ scramble }) {
 					</p>
 					{solution?.length ? (
 						<>
-							<p className="solution">{solution.join(' ')}</p>
-							<Cube3D key={text} setup={[...solution].reverse().map(opposite)} moves={solution} solving />
-							<p className="muted small-text">Keep white on top and green in front. R means a quarter turn of the right side, clockwise as you face it. R’ goes the other way, and R2 is a half turn. The other letters are the left, up, down, front, and back sides.</p>
+							<p className="solution"><Moves moves={solution} at={at} /></p>
+							<Cube3D key={text} setup={[...solution].reverse().map(opposite)} moves={solution} solving onMove={setAt} />
+							<p className="muted small-text">{content.cube.letters}</p>
 						</>
 					) : null}
 				</div>
