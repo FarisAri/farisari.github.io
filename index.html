@@ -19,6 +19,8 @@
         if (dark) document.querySelector('meta[name=theme-color]').content = '#17141b';
       })();
     </script>
+    <!-- Without JavaScript, leaves out what would never load or never work. -->
+    <noscript><style>.loading, .icon-button, .surface, .surface-text, .filters button { display: none !important; }</style></noscript>
     <!-- scripts/prerender.js fills in the title, description and address for each page. -->
     <title>Faris Ari</title>
     <meta name="description" content="" />

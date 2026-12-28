@@ -159,7 +159,7 @@ const Geometry = () => {
 	// On phones the 3D model would trap scrolling inside the page, so they keep the picture, which opens the app.
 	const [embed, setEmbed] = useState(false);
 	useEffect(() => {
-		const wide = window.matchMedia('(min-width: 900px)');
+		const wide = window.matchMedia('(min-width: 56.25em)');
 		const update = () => setEmbed(wide.matches);
 		update();
 		wide.addEventListener('change', update);
@@ -257,12 +257,23 @@ const NextPage = () => {
 	return <nav className="next-page" aria-label="Next page"><Link to={next.path}>{next.path === '/' ? 'Back to Home' : `Next: ${next.name}`} →</Link></nav>;
 };
 
-const Layout = () => (
-	<div className="layout">
-		<SideMenu />
-		<main id="main"><Outlet /><NextPage /></main>
-	</div>
-);
+// These do nothing until JavaScript runs, so they say so to visitors who have it turned off.
+const NEEDS_SCRIPT = ['/lab', '/chess', '/cube'];
+
+const Layout = () => {
+	const { pathname } = useLocation();
+	return (
+		<div className="layout">
+			<SideMenu />
+			<main id="main">
+				<p className="print-only">{content.name} · {content.email} · farisari.github.io</p>
+				{NEEDS_SCRIPT.includes(pathname.replace(/\/+$/, '')) ? <noscript><p className="no-script">This page needs JavaScript. Turn it on in your browser to use it.</p></noscript> : null}
+				<Outlet />
+				<NextPage />
+			</main>
+		</div>
+	);
+};
 
 const elements = {
 	'/about': <About />,
