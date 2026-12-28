@@ -13,6 +13,20 @@ export const PARTS = [
 	['Solve your cube', '/cube#solver', 'Paint in your cube and get a solution', "rubik's rubiks solver"],
 ];
 
+// The models of Curvature Cabinet, by the names the app uses for them in an address (scripts/cabinet-extras.html).
+export const MODELS = {
+	curvature: {
+		torus: 'Torus', sphere: 'Sphere', ellipsoid: 'Ellipsoid', quadric: 'Dome to saddle', bend: 'Catenoid and helicoid', paper: 'Rolled paper',
+		enneper: 'Enneper surface', monkey: 'Monkey saddle', eggbox: 'Egg box', pseudosphere: 'Pseudosphere', dini: 'Dini\u2019s surface',
+		breather: 'Breather surface', kuen: 'Kuen\u2019s surface', mobius: 'M\u00f6bius strip', klein: 'Klein bottle', boy: 'Boy\u2019s surface',
+		flamm: 'Flamm\u2019s paraboloid', shell: 'Seashell',
+	},
+	curves: {
+		trefoil: 'Trefoil knot', helix: 'Helix', torusknot: 'Torus knot', eight: 'Figure-eight knot', viviani: 'Viviani\u2019s curve',
+		seam: 'Tennis-ball seam', loxodrome: 'Loxodrome', cubic: 'Twisted cubic', spiral: 'Euler spiral', waves: 'From curvature and torsion',
+	},
+};
+
 // "8-Bit ALU" -> "8-bit-alu"
 export const slug = (text) => plain(text).replace(/ /g, '-');
 
@@ -34,6 +48,8 @@ export function searchEntries(content, pages) {
 		}),
 		...PARTS.map(([title, to, about, words]) => ({ title, about, to, words })),
 		...geometry.parts.map(([name, part, text]) => ({ title: name, about: text, to: `${geometry.app}#${part}`, out: true, words: geometry.title })),
+		...Object.entries(MODELS).flatMap(([part, models]) => Object.entries(models).map(([key, name]) => (
+			{ title: name, about: `3D ${part === 'curves' ? 'curve' : 'surface'} in ${geometry.title}`, to: `${geometry.app}#${part}=${key}`, out: true, words: '' }))),
 		...[...coursework.terms].reverse().flatMap((term) => term.courses.map(([code, name]) => (
 			{ title: `${code}: ${name}`, about: `Course, ${term.title.split(' ').slice(0, 2).join(' ')}`, to: `/coursework${onMap.has(code) ? courseHash(code) : ''}`, words: code.replace(' ', '') }))),
 		...reading.sections.flatMap((section) => section.books.map((book) => (
