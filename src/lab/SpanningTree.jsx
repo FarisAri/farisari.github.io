@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { kruskal } from './math';
+import Share from './Share';
 import { useNarrow } from '../narrow';
 
 const W = 640, H = 360, EDGE = 24, MOST = 40;
@@ -9,6 +10,9 @@ const REACH = 18; // how close to a point still counts as on it, which is easier
 
 // The same starting points for everyone, so the published page matches what the browser draws first.
 const START = [[70, 80], [150, 210], [95, 300], [230, 70], [260, 170], [215, 300], [340, 110], [335, 250], [420, 50], [440, 190], [410, 315], [520, 110], [560, 230], [590, 60], [530, 320]];
+
+const LIMITS = [[0, W], [0, H]];
+const inPairs = (numbers) => numbers.flatMap((x, i) => (i % 2 ? [] : [[x, numbers[i + 1]]]));
 
 // On a phone the board stands on its end, and is a bit shorter so that it fits on the screen.
 const SHORTER = 0.75;
@@ -164,6 +168,7 @@ export default function SpanningTree() {
 					<button type="button" className="button" onClick={() => change([])}>Clear</button>
 				</div>
 			</div>
+			{saved.length ? <Share name="mst" numbers={saved.flat().map(Math.round)} limits={LIMITS} most={2 * MOST} onOpen={(numbers) => change(inPairs(numbers))}>Share these points</Share> : null}
 		</>
 	);
 }

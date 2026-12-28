@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { FIELDS, OPERATIONS, alias, alu, chain, dft, drawingToText, eigen, kruskal, resample, rlc, shortestPaths, textToDrawing } from '../src/lab/math.js';
+import { FIELDS, OPERATIONS, alias, alu, chain, dft, drawingToText, eigen, kruskal, numbersToText, resample, rlc, shortestPaths, textToDrawing, textToNumbers } from '../src/lab/math.js';
 
 const close = (a, b, within = 1e-9) => assert.ok(Math.abs(a - b) <= within, `${a} is not ${b}`);
 
@@ -19,6 +19,13 @@ test('all the circles together go through every point', () => {
 		close(pen[0], x);
 		close(pen[1], y);
 	});
+});
+
+test('numbers survive being put in a link, and nothing else gets in', () => {
+	const limits = [[0, 10], [-4, 4]];
+	assert.deepEqual(textToNumbers(numbersToText([3, -0.1 - 0.2]), limits), [3, -0.3]);
+	assert.deepEqual(textToNumbers('1,2,3,-4', limits, 6), [1, 2, 3, -4]);
+	['', '1', '1,2,3', '11,2', '1,-5', '1,2,3,4', '1,x', '1,2,', '1,1e9', 'NaN,1'].forEach((text) => assert.equal(textToNumbers(text, limits), null));
 });
 
 test('a drawing survives being put in a link', () => {
