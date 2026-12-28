@@ -1,8 +1,8 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 
 // A chess board seen from either side. With onPick it can be played on, by mouse, touch or arrow keys.
-// Pieces can also be dragged with a mouse or pen: onGrab(square) selects a piece and says if it may move.
-// Fingers only tap, because dragging would get in the way of scrolling the page.
+// Pieces can also be dragged: onGrab(square) selects a piece and says if it may move.
+// Fingers can only drag from the squares in "movable". A swipe from any other square scrolls the page.
 // "check" is the color of a king in check, or of one that was checkmated.
 // "last" is the move that led here: { from, to, ply }. When ply goes up by one, the piece slides into place.
 // Pieces: "Chessnut" by Alexis Luengas (Apache License 2.0), see static/pieces.
@@ -10,7 +10,7 @@ const PIECES = import.meta.glob('./static/pieces/*.svg', { eager: true, query: '
 const SLIDE = 180; // milliseconds
 const NAMES = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
 
-export default function Board({ board, white, label, marked = [], targets = [], last, check, onPick, onGrab }) {
+export default function Board({ board, white, label, marked = [], targets = [], movable = [], last, check, onPick, onGrab }) {
 	const rows = white ? board : board.slice().reverse().map((row) => row.slice().reverse());
 	const squareName = (r, c) => (white ? 'abcdefgh'[c] + (8 - r) : 'abcdefgh'[7 - c] + (r + 1));
 	const placeOf = (name) => {
@@ -42,14 +42,15 @@ export default function Board({ board, white, label, marked = [], targets = [], 
 		return c >= 0 && c < 8 && r >= 0 && r < 8 ? squareName(r, c) : null;
 	};
 	const onPointerDown = (e) => {
-		drag.current = e.pointerType !== 'touch' && e.button === 0 ? { name: squareAt(e), x: e.clientX, y: e.clientY } : null;
+		const name = squareAt(e), touch = e.pointerType === 'touch';
+		drag.current = e.button === 0 && e.isPrimary && (!touch || movable.includes(name)) ? { name, touch, x: e.clientX, y: e.clientY } : null;
 	};
 	const onPointerMove = (e) => {
 		const d = drag.current;
-		if (!d || d.ended) return;
+		if (!d || d.ended || !e.isPrimary) return;
 		const x = e.clientX - d.x, y = e.clientY - d.y;
 		if (!d.image) {
-			if (Math.hypot(x, y) < 5) return;
+			if (Math.hypot(x, y) < (d.touch ? 10 : 5)) return;
 			if (!onGrab(d.name)) { drag.current = null; return; }
 			const [r, c] = placeOf(d.name);
 			d.square = box.current.children[r * 8 + c];
@@ -57,10 +58,12 @@ export default function Board({ board, white, label, marked = [], targets = [], 
 			d.square.style.zIndex = 2;
 			box.current.setPointerCapture(e.pointerId);
 		}
-		d.image.style.transform = `translate(${x}px, ${y}px)`;
+		// Under a finger the piece would be hidden, so it is held above it, and larger.
+		d.image.style.transform = `translate(${x}px, ${y}px)${d.touch ? ' translateY(-75%) scale(1.5)' : ''}`;
 		setOver(squareAt(e));
 	};
 	const letGo = (e) => {
+		if (!e.isPrimary) return;
 		const d = drag.current;
 		if (!d?.image) { drag.current = null; return; }
 		d.image.style.transform = '';
@@ -96,7 +99,7 @@ export default function Board({ board, white, label, marked = [], targets = [], 
 				const pieceName = piece ? `${piece.color === 'w' ? 'white' : 'black'} ${NAMES[piece.type]}` : '';
 				const target = targets.includes(name);
 				const checked = piece?.type === 'k' && piece.color === check;
-				const className = `square${(r + c) % 2 ? ' dark' : ''}${marked.includes(name) ? ' moved' : ''}${checked ? ' check' : ''}${target ? ' target' : ''}${target && name === over ? ' over' : ''}`;
+				const className = `square${(r + c) % 2 ? ' dark' : ''}${marked.includes(name) ? ' moved' : ''}${checked ? ' check' : ''}${target ? ' target' : ''}${movable.includes(name) ? ' movable' : ''}${target && name === over ? ' over' : ''}`;
 				const contents = (
 					<>
 						{piece ? <img src={PIECES[`./static/pieces/${piece.color}${piece.type.toUpperCase()}.svg`]} alt="" draggable="false" /> : null}

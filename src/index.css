@@ -351,14 +351,20 @@ nav a[aria-current] { background: var(--selected); }
 .retry { margin-top: 0.75rem; }
 .replay-loading { min-height: 32rem; justify-content: center; }
 .replay { display: grid; gap: 1rem 2rem; }
-.board { position: relative; display: grid; grid-template-columns: repeat(8, 1fr); max-width: 30rem; overflow: hidden; border-radius: 6px; user-select: none; }
+.board { position: relative; display: grid; grid-template-columns: repeat(8, 1fr); max-width: 30rem; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+/* The corners are rounded one by one, so that a dragged piece can reach over the edge. */
+.square:nth-child(1) { border-top-left-radius: 6px; }
+.square:nth-child(8) { border-top-right-radius: 6px; }
+.square:nth-child(57) { border-bottom-left-radius: 6px; }
+.square:nth-child(64) { border-bottom-right-radius: 6px; }
+button.square.movable { touch-action: pinch-zoom; }
 .square { position: relative; aspect-ratio: 1; min-width: 0; padding: 0; border: 0; background: #efe6f3; color: #7a5394; }
 .square.dark { background: #9c7bb5; color: #fff; }
 .square.moved { background: #f0d48a; color: #6b4a00; }
 .square.dark.moved { background: #dcb75c; color: #4a3300; }
 .square img { width: 100%; height: 100%; }
 .square.check { background: radial-gradient(circle, #e0433f 20%, #e58a86 75%); color: #4a0a08; }
-button.square { cursor: pointer; }
+button.square { cursor: pointer; touch-action: manipulation; }
 .board.dragging, .board.dragging .square { cursor: grabbing; }
 .square.over { box-shadow: inset 0 0 0 4px rgb(38 6 54 / 0.55); }
 button.square:focus-visible { z-index: 1; outline: 3px solid #260636; outline-offset: -3px; }

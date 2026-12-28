@@ -53,6 +53,7 @@ export default function Play({ games }) {
 	}, [moves]);
 	const over = ending(rules, mine);
 	const myTurn = rules.turn() === mine;
+	const movable = useMemo(() => (myTurn && !over ? rules.moves({ verbose: true }).map((m) => m.from) : []), [rules, myTurn, over]);
 	const last = moves.length ? rules.history({ verbose: true }).at(-1) : null;
 	const legal = from && myTurn && !over ? rules.moves({ square: from, verbose: true }) : [];
 
@@ -127,14 +128,14 @@ export default function Play({ games }) {
 			<Board white={mine === 'w'} board={rules.board()} onPick={onPick} onGrab={onGrab} label={`Your game, you are ${mine === 'w' ? 'White' : 'Black'}`}
 				last={last ? { from: last.from, to: last.to, ply: moves.length } : null}
 				check={rules.inCheck() ? rules.turn() : null}
-				marked={from ? [from] : last ? [last.from, last.to] : []} targets={legal.map((m) => m.to)} />
+				marked={from ? [from] : last ? [last.from, last.to] : []} targets={legal.map((m) => m.to)} movable={movable} />
 			<div className="puzzle-side">
 				<p>The answers come from my own games for as long as possible. After that, a small computer opponent takes over.</p>
 				<div className="play-status" role="status">
 					{comment && (myTurn || over) ? <p>{comment}</p> : null}
 					<p>
 						{failed ? 'The computer opponent couldn\u2019t start in this browser.' : over ? <b>{over}</b>
-							: !myTurn ? 'Thinking…' : rules.inCheck() ? 'Check! Your move.' : moves.length < 2 ? 'Your move. Choose a piece and then its square, or drag it with a mouse.' : 'Your move.'}
+							: !myTurn ? 'Thinking…' : rules.inCheck() ? 'Check! Your move.' : moves.length < 2 ? 'Your move. Choose a piece and then its square, or drag it there.' : 'Your move.'}
 					</p>
 				</div>
 				{moves.length ? <p className="muted">{moves.length > SHOWN + (moves.length % 2) ? '… ' : ''}{written(moves)}</p> : null}
