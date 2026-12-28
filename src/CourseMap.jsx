@@ -75,7 +75,7 @@ export default function CourseMap({ subject, subjectOf }) {
 						<b>{course.code}, {course.name}</b><br />
 						{before.size ? `Builds on ${list(names(before))}. ` : 'Starts from here. '}
 						{after.size ? `Leads to ${list(names(after))}.` : ''}
-						{demos[code] && code === picked ? <> <Link className="demo" to={demos[code]} aria-label={`Demo for ${course.name}`}>See a demo</Link></> : null}
+						{demos[code] && code === picked ? <> <Link className="demo" to={demos[code]} aria-label={`See a demo for ${course.name}`}>See a demo</Link></> : null}
 					</>
 				) : 'Pick a course to see what led to it and what it leads to.'}
 			</p>
