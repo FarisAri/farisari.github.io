@@ -165,8 +165,15 @@ test('routes are as cheap as trying every router in between, and add up', () => 
 		links.forEach(([a, b, price]) => { best[a][b] = best[b][a] = price; });
 		for (const k of routers) for (const a of routers) for (const b of routers) best[a][b] = Math.min(best[a][b], best[a][k] + best[k][b]);
 
-		const { cost, path } = shortestPaths(routers, links, 'A');
+		const { cost, path, steps } = shortestPaths(routers, links, 'A');
 		assert.deepEqual(cost, best.A);
+		// Routers are finished from the nearest to the farthest, each once, and a finished one never changes.
+		assert.deepEqual(steps.map((s) => s.near).sort(), routers.filter((r) => cost[r] < Infinity).sort());
+		steps.forEach((s, i) => {
+			assert.equal(s.cost[s.near], cost[s.near]);
+			if (i) assert.ok(cost[s.near] >= cost[steps[i - 1].near]);
+			for (const r of s.cheaper) assert.ok(s.left.includes(r) && s.previous[r] === s.near);
+		});
 		for (const end of routers) {
 			const route = path(end);
 			if (cost[end] === Infinity) { assert.deepEqual(route, []); continue; }

@@ -41,7 +41,7 @@ export default function Home() {
 				<img className="avatar" src={content.avatar} alt={content.name} width="560" height="560" fetchPriority="high" />
 				<h1 tabIndex={-1}>{content.name}</h1>
 				<p className="tagline">{tagline}</p>
-				{now && isUntil(nowUntil, today) ? <p className="now">{now}</p> : null}
+				{now && isUntil(nowUntil, today) ? <p className="home-now">{now}</p> : null}
 				<p className="location">{content.location}</p>
 				<div className="contact">
 					{content.email ? <a className="email" href={`mailto:${content.email}`}><Icon name="email" />{content.email}</a> : null}
