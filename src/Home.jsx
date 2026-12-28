@@ -6,7 +6,7 @@ import Surface from './Surface';
 import ThemeButton from './ThemeButton';
 import content from './content';
 import pages from './pages.json';
-import { activeTerm, termStatus, useToday } from './terms';
+import { activeTerm, isUntil, termStatus, useToday } from './terms';
 
 // The line next to each page name. Coursework and Reading fill themselves in from content.js.
 function pageNote(path, today) {
@@ -32,7 +32,7 @@ const accounts = [
 
 export default function Home() {
 	const today = useToday();
-	const { tagline, now, featured } = content.home;
+	const { tagline, now, nowUntil, featured } = content.home;
 	return (
 		<main id="main" className="home">
 			<div className="home-theme"><ThemeButton /></div>
@@ -41,7 +41,7 @@ export default function Home() {
 				<img className="avatar" src={content.avatar} alt={content.name} width="560" height="560" fetchPriority="high" />
 				<h1 tabIndex={-1}>{content.name}</h1>
 				<p className="tagline">{tagline}</p>
-				{now ? <p className="now">{now}</p> : null}
+				{now && isUntil(nowUntil, today) ? <p className="now">{now}</p> : null}
 				<p className="location">{content.location}</p>
 				<div className="contact">
 					{content.email ? <a className="email" href={`mailto:${content.email}`}><Icon name="email" />{content.email}</a> : null}

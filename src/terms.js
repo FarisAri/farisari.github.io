@@ -26,6 +26,9 @@ export function activeTerm(terms, today) {
 		|| null;
 }
 
+// Whether a day such as "2027-06-30" is still ahead or is today. Always true without one.
+export const isUntil = (day, today) => !day || today < new Date(`${day}T23:59:59`);
+
 // The published HTML is written on the day the site is built. The first draw has to match it,
 // so this starts at that day and then moves to the visitor's.
 export function useToday() {

@@ -27,6 +27,8 @@ const content = {
 		tagline: "I study Electrical and Computer Engineering and Mathematics at Oregon State University.",
 		// A second, smaller line. Set it to "" to hide it.
 		now: "This year I'm also grading Discrete Mathematics and working at the Ettihad Cultural Center.",
+		// The last day to show it, as year-month-day, so that "this year" doesn't go stale. Leave it out to always show the line.
+		nowUntil: "2027-06-30",
 		// The line under the spinning surface, which leads to the Geometry page.
 		featured: {
 			to: "/geometry",
