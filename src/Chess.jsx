@@ -40,12 +40,8 @@ function GameList({ title, games, onWatch, about = describe }) {
 				{games.map((g) => (
 					<li key={g.url || g.time}>
 						<span className={`outcome ${g.outcome}`}>{capitalize(g.outcome)}</span>
-						<span>
-							vs <b>{g.opponent}</b> ({g.opponentRating})
-							<span className="muted">
-								{' '}· {about(g)}
-							</span>
-						</span>
+						<span className="against">vs <b>{g.opponent}</b> ({g.opponentRating})<span className="for-wide muted"> ·</span></span>{' '}
+						<span className="game-details muted">{about(g)}</span>
 						{g.moves ? <button type="button" className="link-button" onClick={() => onWatch(g)}>watch</button> : null}
 					</li>
 				))}
