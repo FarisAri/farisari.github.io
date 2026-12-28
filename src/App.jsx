@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Link, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router';
+import { Link, Outlet, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router';
 
 import Chess from './Chess';
 import CourseMap from './CourseMap';
@@ -259,20 +259,42 @@ const NotFound = () => {
 	);
 };
 
+// Parts of a page can change height while they load, which moves everything below them. This keeps the part that
+// a link leads to in its place until the visitor does something, or for a few seconds.
+const TOUCHES = ['wheel', 'touchstart', 'pointerdown', 'keydown'];
+const stayAt = (id) => {
+	const watch = new ResizeObserver(() => document.getElementById(id)?.scrollIntoView());
+	const stop = () => {
+		clearTimeout(timer);
+		watch.disconnect();
+		TOUCHES.forEach((name) => window.removeEventListener(name, stop));
+	};
+	const timer = setTimeout(stop, 6000);
+	TOUCHES.forEach((name) => window.addEventListener(name, stop, { passive: true }));
+	watch.observe(document.body);
+	return stop;
+};
+
 // On every page change: sets the tab title, scrolls to the top and counts a view in GoatCounter.
 // After the first page it also moves focus to the heading, so screen readers announce the new page.
 const PageChange = () => {
 	const { pathname, hash } = useLocation();
 	const lastPath = useRef(pathname);
+	const type = useNavigationType();
 	useEffect(() => {
 		const page = pages.find((p) => !p.hidden && p.path === (pathname.replace(/\/+$/, '') || '/'));
 		const title = page ? page.title : 'Page not found';
 		document.title = title ? `${title} · ${content.name}` : content.name;
+		const id = hash.slice(1).split('=')[0]; // such as a demo on the Lab page
+		// After going back or loading the page again, the browser returns to where the visitor was.
+		const arrived = lastPath.current !== pathname ? type !== 'POP' : performance.getEntriesByType('navigation')[0]?.type === 'navigate';
+		const stop = id && arrived ? stayAt(id) : null;
 		if (lastPath.current !== pathname) {
 			lastPath.current = pathname;
 			document.documentElement.dataset.moved = ''; // lets index.css fade in every page but the first
-			const target = hash && document.getElementById(hash.slice(1).split('=')[0]); // such as a demo on the Lab page
-			if (target) target.scrollIntoView();
+			const target = id && document.getElementById(id);
+			if (type === 'POP') { /* going back: the browser returns to where the visitor was */ }
+			else if (target) target.scrollIntoView();
 			else window.scrollTo(0, 0);
 			document.querySelector('h1')?.focus({ preventScroll: true });
 		}
@@ -284,7 +306,7 @@ const PageChange = () => {
 			else if (tries++ < 20) timer = setTimeout(send, 250);
 		};
 		send();
-		return () => clearTimeout(timer);
+		return () => { clearTimeout(timer); stop?.(); };
 	}, [pathname]); // eslint-disable-line
 	return null;
 };

@@ -196,6 +196,8 @@ button, select, input { font: inherit; color: inherit; }
 
 /* ---------- Every other page ---------- */
 .sidebar { display: none; }
+/* What a link or the Tab key leads to stops below the bar, not behind it. */
+html { scroll-padding-top: 4.5rem; }
 .topbar {
 	position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 0.25rem; padding: 0.25rem 0.5rem;
 	background: var(--background); border-bottom: 1px solid var(--border);
@@ -253,7 +255,7 @@ nav a[aria-current] { background: var(--selected); }
 .chip.current { background: var(--accent); color: var(--on-accent); }
 .courses li { display: grid; grid-template-columns: 6rem minmax(0, 1fr); column-gap: 0.5rem; padding: 0.2rem 0; line-height: 1.4; }
 @media (min-width: 43.75em) { .terms { grid-template-columns: 1fr 1fr; } }
-.course-map { margin-top: 1rem; scroll-margin-top: 4.5rem; }
+.course-map { margin-top: 1rem; }
 .course-map > .muted { max-width: 65ch; }
 .map-terms, .map { display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); justify-items: center; }
 .map-terms { margin: 1rem 0 0.25rem; font-size: 0.9rem; line-height: 1.25; color: var(--muted); }
@@ -391,7 +393,6 @@ nav a[aria-current] { background: var(--selected); }
 .link-button[aria-expanded='true'] { font-weight: 600; }
 .link-button:hover { text-decoration: underline; }
 .chess .panel:focus { outline: none; }
-.chess .panel { scroll-margin-top: 4rem; }
 
 /* Chess replay */
 .find { display: grid; gap: 0.5rem; }
@@ -470,9 +471,8 @@ button.square:focus-visible { z-index: 1; outline: 3px solid #260636; outline-of
 @media (min-width: 25em) { .now-panel dl > div { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); } .now-panel dt { grid-row: 1 / span 9; } .now-panel dd { grid-column: 2; } }
 
 /* Lab */
-.lab, .chess > .panel { scroll-margin-top: 4.5rem; }
 .chess > .filters { margin-bottom: 0; }
-.lab-index { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(7.5rem, 22%), 1fr)); gap: 0.75rem; margin-bottom: 1rem; scroll-margin-top: 4.5rem; }
+.lab-index { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(7.5rem, 22%), 1fr)); gap: 0.75rem; margin-bottom: 1rem; }
 .lab-index a { display: grid; align-content: start; gap: 0.1rem; min-width: 0; padding: 0.6rem 0.75rem 0.7rem; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; line-height: 1.35; }
 .lab-index a:hover { border-color: var(--accent); text-decoration: none; }
 .lab-index b { font-weight: 600; }
