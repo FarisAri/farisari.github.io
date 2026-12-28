@@ -3,13 +3,14 @@ import { useLayoutEffect, useRef, useState } from 'react';
 // A chess board seen from either side. With onPick it can be played on, by mouse, touch or arrow keys.
 // Pieces can also be dragged with a mouse or pen: onGrab(square) selects a piece and says if it may move.
 // Fingers only tap, because dragging would get in the way of scrolling the page.
+// "check" is the color of a king in check, or of one that was checkmated.
 // "last" is the move that led here: { from, to, ply }. When ply goes up by one, the piece slides into place.
 // Pieces: "Chessnut" by Alexis Luengas (Apache License 2.0), see static/pieces.
 const PIECES = import.meta.glob('./static/pieces/*.svg', { eager: true, query: '?url', import: 'default' });
 const SLIDE = 180; // milliseconds
 const NAMES = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
 
-export default function Board({ board, white, label, marked = [], targets = [], last, onPick, onGrab }) {
+export default function Board({ board, white, label, marked = [], targets = [], last, check, onPick, onGrab }) {
 	const rows = white ? board : board.slice().reverse().map((row) => row.slice().reverse());
 	const squareName = (r, c) => (white ? 'abcdefgh'[c] + (8 - r) : 'abcdefgh'[7 - c] + (r + 1));
 	const placeOf = (name) => {
@@ -94,7 +95,8 @@ export default function Board({ board, white, label, marked = [], targets = [], 
 				const name = squareName(r, c);
 				const pieceName = piece ? `${piece.color === 'w' ? 'white' : 'black'} ${NAMES[piece.type]}` : '';
 				const target = targets.includes(name);
-				const className = `square${(r + c) % 2 ? ' dark' : ''}${marked.includes(name) ? ' moved' : ''}${target ? ' target' : ''}${target && name === over ? ' over' : ''}`;
+				const checked = piece?.type === 'k' && piece.color === check;
+				const className = `square${(r + c) % 2 ? ' dark' : ''}${marked.includes(name) ? ' moved' : ''}${checked ? ' check' : ''}${target ? ' target' : ''}${target && name === over ? ' over' : ''}`;
 				const contents = (
 					<>
 						{piece ? <img src={PIECES[`./static/pieces/${piece.color}${piece.type.toUpperCase()}.svg`]} alt="" draggable="false" /> : null}
@@ -105,7 +107,7 @@ export default function Board({ board, white, label, marked = [], targets = [], 
 				return onPick ? (
 					<button key={name} type="button" className={className} onClick={() => { setFocus([r, c]); onPick(name); }}
 						tabIndex={focus[0] === r && focus[1] === c ? 0 : -1}
-						aria-label={[name, pieceName, target && 'can move here'].filter(Boolean).join(', ')}>{contents}</button>
+						aria-label={[name, pieceName, checked && 'in check', target && 'can move here'].filter(Boolean).join(', ')}>{contents}</button>
 				) : <div key={name} className={className}>{contents}</div>;
 			}))}
 		</div>
