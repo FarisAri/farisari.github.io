@@ -332,6 +332,9 @@ nav a[aria-current] { background: var(--selected); }
 .chess .panel { scroll-margin-top: 4rem; }
 
 /* Chess replay */
+.find { display: grid; gap: 0.5rem; }
+.find input { width: 100%; max-width: 24rem; min-height: 44px; padding: 0.4rem 0.8rem; background: var(--background); border: 1px solid var(--muted); border-radius: 8px; }
+.find-count:not(:empty) { margin-top: 0.75rem; }
 .replay-title { margin-bottom: 1rem; }
 .replay-title .outcome { width: auto; }
 .retry { margin-top: 0.75rem; }

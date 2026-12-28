@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { chain, dft, drawingToText, resample, textToDrawing } from './math';
+import { shareLink } from '../share';
 
 const POINTS = 256;
 const LOOP = 9000; // one lap, in milliseconds
@@ -37,18 +38,9 @@ export default function Fourier() {
 		setNote('');
 	};
 	const share = async () => {
-		toAddress(`#fourier=${drawingToText(live.current.path)}`);
-		const url = window.location.href;
-		try {
-			// Phones have a share menu. Elsewhere, copying is quicker.
-			if (navigator.share && window.matchMedia('(pointer: coarse)').matches) await navigator.share({ url });
-			else {
-				await navigator.clipboard.writeText(url);
-				setNote('Link copied.');
-			}
-		} catch (error) {
-			if (error.name !== 'AbortError') setNote('The link is in the address bar.');
-		}
+		const hash = `#fourier=${drawingToText(live.current.path)}`;
+		toAddress(hash);
+		setNote(await shareLink(hash));
 	};
 
 	useEffect(() => {

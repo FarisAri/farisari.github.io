@@ -39,6 +39,22 @@ export function openingName(eco) {
 const WORTH = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 export const lead = (board, white) => board.flat().reduce((sum, piece) => sum + (piece ? WORTH[piece.type] * ((piece.color === 'w') === white ? 1 : -1) : 0), 0);
 
+// The address of a game after "/chess", opening at one of its moves: "#watch=123456-20".
+export const gameHash = (url, ply) => `#watch=${url.split('/').pop()}${ply ? `-${ply}` : ''}`;
+export function parseGameHash(hash) {
+	const [, id, ply] = hash.match(/^#watch=(\d+)(?:-(\d+))?$/) || [];
+	return id ? { id, ply: Number(ply || 0) } : null;
+}
+
+// The games whose opponent or opening has these words in it, newest first. Accents, apostrophes and
+// capitals don't matter.
+const plain = (text) => (text || '').normalize('NFD').replace(/[\u0300-\u036f'\u2019]/g, '').replace(/[-\u2013]/g, ' ').toLowerCase().trim();
+export function findGames(games, words) {
+	const looked = plain(words);
+	if (!looked) return [];
+	return games.filter((g) => plain(g.opponent).includes(looked) || plain(g.opening).includes(looked)).reverse();
+}
+
 // The moves alone, such as "e4 e5 Nf3", without the clock times, move numbers and result.
 export function moveText(pgn) {
 	return (pgn || '').split('\n\n').slice(1).join(' ')
