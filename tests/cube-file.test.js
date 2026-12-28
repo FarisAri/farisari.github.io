@@ -50,13 +50,13 @@ test('other files have no solves', () => {
 
 test('best averages', () => {
 	const list = [20, 20, 20, 20, 20, 10, 10, 10, 30].map((s) => ({ ms: s * 1000 }));
-	assert.deepEqual(averages(list.slice(0, 5), 5), { now: 20000, best: 20000, isNew: false });
+	assert.deepEqual(averages(list.slice(0, 5), 5), { now: 20000, best: 20000, bestEnd: 4, isNew: false });
 	const eight = averages(list.slice(0, 8), 5);
 	assert.equal(eight.now, 40000 / 3);
 	assert.equal(eight.isNew, true);
 	const nine = averages(list, 5);
 	assert.deepEqual([nine.best, nine.isNew], [40000 / 3, false]);
-	assert.deepEqual(averages(list, 12), { now: null, best: null, isNew: false });
+	assert.deepEqual(averages(list, 12), { now: null, best: null, bestEnd: null, isNew: false });
 	const many = Array.from({ length: 100 }, (_, i) => ({ ms: i < 5 ? 0 : i < 95 ? 7000 : 1e9 }));
 	assert.equal(averages(many, 100).now, 7000);
 });

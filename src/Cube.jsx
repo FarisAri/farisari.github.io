@@ -6,7 +6,7 @@ import SolveChart from './SolveChart';
 import useArrowKeys from './arrow-keys';
 import content from './content';
 import { changeList, useSavedList } from './saved-list';
-import { COLORS, averages, countdown, format, inspectionPenalty, stickers, total } from './cube';
+import { COLORS, average, averages, countdown, format, inspectionPenalty, leftOut, stickers, total } from './cube';
 import { merge, readFile, writeFile } from './cube-file';
 import useScrambles from './scrambles';
 
@@ -33,7 +33,9 @@ export default function Cube() {
 	const [flat, setFlat] = useState(false); // the unfolded picture instead of the 3D cube
 	const solves = useSavedList(STORAGE);
 	const arrowKeys = useArrowKeys({ inOrder: true });
+	const groupKeys = useArrowKeys({ inOrder: true });
 	const [picked, setPicked] = useState(null); // the solve chosen from the list, by its "at"; null is the latest
+	const [group, setGroup] = useState(null); // the average being looked at: { n, end, best }, where end is the "at" of its last solve
 	const [deleted, setDeleted] = useState(null); // the last solve deleted, for Undo
 	const [fresh, setFresh] = useState(null); // the "at" of the last solve made on this visit
 	const [loaded, setLoaded] = useState(null); // what came of loading a file: { text, added }
@@ -101,6 +103,7 @@ export default function Cube() {
 				save((old) => [...old, { ms, at, penalty: t.penalty, scramble: t.moves?.join(' ') }]);
 				setFresh(at);
 				setPicked(null);
+				setGroup(null);
 				setDeleted(null);
 				setLoaded(null);
 				nextScramble();
@@ -192,21 +195,37 @@ export default function Cube() {
 		setPicked(deleted.at);
 		setDeleted(null);
 	};
+	const choose = (at) => { setPicked(at); setGroup(null); };
+	const groupEnd = group ? solves.findIndex((solve) => solve.at === group.end) + 1 : 0;
+	const grouped = groupEnd && groupEnd >= group.n ? solves.slice(groupEnd - group.n, groupEnd) : null;
+	const without = grouped ? leftOut(grouped) : null;
 	const listed = (showAll ? solves : solves.slice(-SHOWN)).slice().reverse();
 	const showLast = last && (phase === 'idle' || phase === 'stopped');
 
-	// Each line of the table: { name, now, best, isNew }.
+	// Each line of the table: { name, n, now, best, bestEnd, isNew }. n is 1 for a single time.
 	const stats = useMemo(() => {
 		const times = solves.map(total);
 		const now = times.length ? times[times.length - 1] : null;
 		const before = times.slice(0, -1).reduce((a, b) => Math.min(a, b), Infinity);
+		const best = now === null ? null : Math.min(now, before);
 		return [
-			{ name: 'Time', now, best: now === null ? null : Math.min(now, before), isNew: times.length >= 5 && now < before },
-			...[5, 12, 100].filter((n) => n < 100 || times.length >= n).map((n) => ({ name: `Average of ${n}`, ...averages(solves, n) })),
+			{ name: 'Time', n: 1, now, best, bestEnd: times.indexOf(best), isNew: times.length >= 5 && now < before },
+			...[5, 12, 100].filter((n) => n < 100 || times.length >= n).map((n) => ({ name: `Average of ${n}`, n, ...averages(solves, n) })),
 		];
 	}, [solves]);
 	const records = last && last.at === fresh ? stats.filter((s) => s.isNew).map((s) => s.name.toLowerCase()) : [];
 	const news = records.length ? `Your best ${records.length > 2 ? `${records.slice(0, -1).join(', ')}, and ${records[records.length - 1]}` : records.join(' and ')} yet!` : '';
+
+	// A number in the table, which shows the solve or solves behind it.
+	const figure = ({ name, n }, value, end, best) => {
+		if (value === null) return format(value);
+		const { at } = solves[end];
+		const shown = n === 1 ? !grouped && chosen.at === at : Boolean(grouped) && group.n === n && group.best === best;
+		return (
+			<button type="button" aria-pressed={shown} aria-label={`${best ? 'Best' : 'Latest'} ${name.toLowerCase()}, ${format(value)}`}
+				onClick={() => { setPicked(at); setGroup(n === 1 ? null : { n, end: at, best }); }}>{format(value)}</button>
+		);
+	};
 
 	const download = () => {
 		const url = URL.createObjectURL(new Blob([writeFile(solves)], { type: 'text/csv' }));
@@ -273,7 +292,7 @@ export default function Cube() {
 						<table className="cube-stats" aria-label="Latest and best times">
 							<thead><tr><td /><th scope="col">Latest</th><th scope="col">Best</th></tr></thead>
 							<tbody>
-								{stats.map(({ name, now, best }) => <tr key={name}><th scope="row">{name}</th><td>{format(now)}</td><td>{format(best)}</td></tr>)}
+								{stats.map((line) => <tr key={line.name}><th scope="row">{line.name}</th><td>{figure(line, line.now, solves.length - 1, false)}</td><td>{figure(line, line.best, line.bestEnd, true)}</td></tr>)}
 							</tbody>
 						</table>
 						{last ? (
@@ -282,12 +301,27 @@ export default function Cube() {
 									<ol className="solves" aria-label="Solves, newest first" {...arrowKeys}>
 										{listed.map((s, i) => (
 											<li key={s.at}>
-												<button type="button" aria-pressed={s === chosen} onClick={() => setPicked(s.at)}>{format(total(s))}{s.penalty === '+2' ? '+' : ''}<span className="visually-hidden">, solve {solves.length - i}</span></button>
+												<button type="button" aria-pressed={s === chosen} onClick={() => choose(s.at)}>{format(total(s))}{s.penalty === '+2' ? '+' : ''}<span className="visually-hidden">, solve {solves.length - i}</span></button>
 											</li>
 										))}
 									</ol>
 								</div>
 								{solves.length > SHOWN ? <button type="button" className="link-button" onClick={() => setShowAll(!showAll)}>{showAll ? `Show the latest ${SHOWN}` : `Show all ${solves.length}`}</button> : null}
+								{grouped ? (
+									<div className="solve">
+										<p><b>{group.best ? 'Best' : 'Latest'} average of {group.n}: {format(average(grouped, group.n))}</b> <span className="muted">Solves {groupEnd - group.n + 1} to {groupEnd}</span></p>
+										<div data-keys="Arrow keys move">
+											<ol className="solves" aria-label="Solves in this average, oldest first" {...groupKeys}>
+												{grouped.map((s, i) => (
+													<li key={s.at}>
+														<button type="button" aria-pressed={s === chosen} onClick={() => setPicked(s.at)}>{without.has(i) ? '(' : ''}{format(total(s))}{s.penalty === '+2' ? '+' : ''}{without.has(i) ? ')' : ''}<span className="visually-hidden">, solve {groupEnd - group.n + 1 + i}{without.has(i) ? ', left out' : ''}</span></button>
+													</li>
+												))}
+											</ol>
+										</div>
+										<p className="muted small-text">{without.size > 2 ? `The ${without.size / 2} fastest and ${without.size / 2} slowest` : 'The fastest and the slowest'}, in parentheses, don’t count.</p>
+									</div>
+								) : null}
 								<div className="solve">
 									<p><b>Solve {solves.indexOf(chosen) + 1}</b> <span className="muted">{new Date(chosen.at).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}</span></p>
 									{chosen.scramble ? <p className="solve-scramble">{chosen.scramble}</p> : null}
