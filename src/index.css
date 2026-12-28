@@ -446,6 +446,8 @@ button.bit:hover { border-color: var(--accent); }
 .timer-help { color: var(--muted); }
 .cube.holding .timer-time { color: var(--loss); }
 .cube.ready .timer-time { color: var(--ready); }
+.inspect { display: flex; align-items: center; gap: 0.5rem; justify-self: start; }
+.inspect input { width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--accent); }
 .cube-side { display: grid; gap: 1rem; }
 .cube-net { display: block; width: 100%; max-width: 22rem; aspect-ratio: 12.9 / 9.6; margin: 0 auto; }
 .cube-3d { display: block; width: 100%; max-width: 19rem; margin: 0 auto; cursor: grab; touch-action: none; }

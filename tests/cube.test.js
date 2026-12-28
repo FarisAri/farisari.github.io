@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { average, format, place, scramble, stickers, turn } from '../src/cube.js';
+import { average, countdown, format, inspectionPenalty, place, scramble, stickers, turn } from '../src/cube.js';
 
 const net = (moves) => stickers(moves.split(' ').filter(Boolean).map((m) => m.replace("'", '\u2019')))
 	.map((s) => `${s.face}${s.row}${s.col}${s.color}`).sort().join(' ');
@@ -55,4 +55,12 @@ test('the 3D cube turns a layer to exactly where the move leaves it', () => {
 			? { ...s, position: rotate(s.position, axis, angle), normal: rotate(s.normal, axis, angle) } : s));
 		assert.deepEqual(turned.map(key).sort(), place(['R', 'U', 'F2', face + end]).map(key).sort());
 	}
+});
+
+test('inspection follows the competition rules', () => {
+	assert.equal(inspectionPenalty(14999), undefined);
+	assert.equal(inspectionPenalty(15000), '+2');
+	assert.equal(inspectionPenalty(16999), '+2');
+	assert.equal(inspectionPenalty(17000), 'DNF');
+	assert.deepEqual([0, 1, 1000, 14500, 14999, 16000, 18000].map(countdown), ['15', '15', '14', '1', '1', '+2', 'DNF']);
 });
