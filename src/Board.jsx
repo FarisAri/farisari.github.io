@@ -1,14 +1,82 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 
 // A chess board seen from either side. With onPick it can be played on, by mouse, touch or arrow keys.
+// Pieces can also be dragged with a mouse or pen: onGrab(square) selects a piece and says if it may move.
+// Fingers only tap, because dragging would get in the way of scrolling the page.
+// "last" is the move that led here: { from, to, ply }. When ply goes up by one, the piece slides into place.
 // Pieces: "Chessnut" by Alexis Luengas (Apache License 2.0), see static/pieces.
 const PIECES = import.meta.glob('./static/pieces/*.svg', { eager: true, query: '?url', import: 'default' });
+const SLIDE = 180; // milliseconds
 const NAMES = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
 
-export default function Board({ board, white, label, marked = [], targets = [], onPick }) {
+export default function Board({ board, white, label, marked = [], targets = [], last, onPick, onGrab }) {
 	const rows = white ? board : board.slice().reverse().map((row) => row.slice().reverse());
 	const squareName = (r, c) => (white ? 'abcdefgh'[c] + (8 - r) : 'abcdefgh'[7 - c] + (r + 1));
+	const placeOf = (name) => {
+		const c = 'abcdefgh'.indexOf(name[0]), r = 8 - name[1];
+		return white ? [r, c] : [7 - r, 7 - c];
+	};
 	const [focus, setFocus] = useState([7, 4]); // the one square that Tab stops at
+	const [over, setOver] = useState(null); // the square a dragged piece would land on
+	const box = useRef(null);
+	const drag = useRef(null); // { name, x, y, image } while the button is down; image once it has moved
+	const ply = useRef(last?.ply || 0);
+	const dropped = useRef(null); // where a piece was just dropped, as it needn't slide there
+
+	useLayoutEffect(() => {
+		const forward = last && last.ply === ply.current + 1;
+		ply.current = last?.ply || 0;
+		const landed = dropped.current;
+		dropped.current = null;
+		if (!forward || landed === last.to || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		const [r, c] = placeOf(last.to), [r0, c0] = placeOf(last.from);
+		const square = box.current.children[r * 8 + c];
+		square.animate([{ zIndex: 2 }, { zIndex: 2 }], SLIDE);
+		square.querySelector('img')?.animate([{ transform: `translate(${(c0 - c) * 100}%, ${(r0 - r) * 100}%)` }, { transform: 'none' }], { duration: SLIDE, easing: 'ease-out' });
+	}, [last?.ply, last?.from, last?.to]); // eslint-disable-line
+
+	const squareAt = (e) => {
+		const b = box.current.getBoundingClientRect();
+		const c = Math.floor(((e.clientX - b.left) / b.width) * 8), r = Math.floor(((e.clientY - b.top) / b.height) * 8);
+		return c >= 0 && c < 8 && r >= 0 && r < 8 ? squareName(r, c) : null;
+	};
+	const onPointerDown = (e) => {
+		drag.current = e.pointerType !== 'touch' && e.button === 0 ? { name: squareAt(e), x: e.clientX, y: e.clientY } : null;
+	};
+	const onPointerMove = (e) => {
+		const d = drag.current;
+		if (!d || d.ended) return;
+		const x = e.clientX - d.x, y = e.clientY - d.y;
+		if (!d.image) {
+			if (Math.hypot(x, y) < 5) return;
+			if (!onGrab(d.name)) { drag.current = null; return; }
+			const [r, c] = placeOf(d.name);
+			d.square = box.current.children[r * 8 + c];
+			d.image = d.square.querySelector('img');
+			d.square.style.zIndex = 2;
+			box.current.setPointerCapture(e.pointerId);
+		}
+		d.image.style.transform = `translate(${x}px, ${y}px)`;
+		setOver(squareAt(e));
+	};
+	const letGo = (e) => {
+		const d = drag.current;
+		if (!d?.image) { drag.current = null; return; }
+		d.image.style.transform = '';
+		d.square.style.zIndex = '';
+		d.ended = true; // the click that follows is not a tap on a square
+		setOver(null);
+		const name = e.type === 'pointerup' && squareAt(e);
+		if (name && targets.includes(name)) {
+			dropped.current = name;
+			setFocus(placeOf(name));
+			onPick(name);
+		}
+	};
+	const onClickCapture = (e) => {
+		if (drag.current?.ended) e.stopPropagation();
+		drag.current = null;
+	};
 
 	const onKeyDown = (e) => {
 		const move = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }[e.key];
@@ -20,12 +88,13 @@ export default function Board({ board, white, label, marked = [], targets = [], 
 	};
 
 	return (
-		<div className="board" role={onPick ? 'group' : 'img'} aria-label={label} onKeyDown={onPick ? onKeyDown : undefined}>
+		<div ref={box} className={`board${over ? ' dragging' : ''}`} role={onPick ? 'group' : 'img'} aria-label={label}
+			{...(onPick ? { onKeyDown, onPointerDown, onPointerMove, onPointerUp: letGo, onPointerCancel: letGo, onClickCapture } : null)}>
 			{rows.map((row, r) => row.map((piece, c) => {
 				const name = squareName(r, c);
 				const pieceName = piece ? `${piece.color === 'w' ? 'white' : 'black'} ${NAMES[piece.type]}` : '';
 				const target = targets.includes(name);
-				const className = `square${(r + c) % 2 ? ' dark' : ''}${marked.includes(name) ? ' moved' : ''}${target ? ' target' : ''}`;
+				const className = `square${(r + c) % 2 ? ' dark' : ''}${marked.includes(name) ? ' moved' : ''}${target ? ' target' : ''}${target && name === over ? ' over' : ''}`;
 				const contents = (
 					<>
 						{piece ? <img src={PIECES[`./static/pieces/${piece.color}${piece.type.toUpperCase()}.svg`]} alt="" draggable="false" /> : null}

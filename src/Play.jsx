@@ -73,6 +73,11 @@ export default function Play({ games }) {
 		setMoves([...moves, move.san]);
 		setFrom(null);
 	};
+	const onGrab = (square) => {
+		if (!myTurn || over || rules.get(square)?.color !== mine) return false;
+		setFrom(square);
+		return true;
+	};
 	const restart = (side) => { setMine(side); setMoves([]); setFrom(null); setAnswer(null); };
 	const takeBack = () => {
 		// Back to the visitor's own last turn.
@@ -87,7 +92,8 @@ export default function Play({ games }) {
 
 	return (
 		<div className="replay">
-			<Board white={mine === 'w'} board={rules.board()} onPick={onPick} label={`Your game, you are ${mine === 'w' ? 'White' : 'Black'}`}
+			<Board white={mine === 'w'} board={rules.board()} onPick={onPick} onGrab={onGrab} label={`Your game, you are ${mine === 'w' ? 'White' : 'Black'}`}
+				last={last ? { from: last.from, to: last.to, ply: moves.length } : null}
 				marked={from ? [from] : last ? [last.from, last.to] : []} targets={legal.map((m) => m.to)} />
 			<div className="puzzle-side">
 				<p>The answers come from my own games for as long as possible. After that, a small computer opponent takes over.</p>
@@ -95,7 +101,7 @@ export default function Play({ games }) {
 					{comment && (myTurn || over) ? <p>{comment}</p> : null}
 					<p>
 						{failed ? 'The computer opponent couldn\u2019t start in this browser.' : over ? <b>{over}</b>
-							: !myTurn ? 'Thinking…' : rules.inCheck() ? 'Check! Your move.' : moves.length < 2 ? 'Your move. Choose a piece, then where it should go.' : 'Your move.'}
+							: !myTurn ? 'Thinking…' : rules.inCheck() ? 'Check! Your move.' : moves.length < 2 ? 'Your move. Choose a piece and then its square, or drag it with a mouse.' : 'Your move.'}
 					</p>
 				</div>
 				<div className="buttons">

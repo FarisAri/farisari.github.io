@@ -59,7 +59,7 @@ export default function Replay({ game }) {
 	return (
 		<div className="replay" onKeyDown={onKeyDown}>
 			<div>
-				<Board board={board} white={game.white} marked={[from, to]} label={at ? `Position after ${moveName(at)}` : 'Starting position'} />
+				<Board board={board} white={game.white} marked={[from, to]} last={at ? { from, to, ply: at } : null} label={at ? `Position after ${moveName(at)}` : 'Starting position'} />
 				<div className="replay-controls" role="group" aria-label="Replay">
 					<button type="button" onClick={() => go(0)} disabled={at === 0} aria-label="First move">⏮&#xFE0E;</button>
 					<button type="button" onClick={() => go(at - 1)} disabled={at === 0} aria-label="Previous move">◀&#xFE0E;</button>
