@@ -12,6 +12,7 @@ Built with React and Vite. `npm run build` writes every page as complete HTML (`
 - Resume: replace `public/resume.pdf`, and make the same change under `resume` in `src/content.js`, which is the text shown on the page
 - Home page "This year" line, and the text under the spinning surface: `home` in `src/content.js`. The surface itself is `src/Surface.jsx`, with its math in `src/torus.js`
 - Lab page: text under `lab` in `src/content.js`, demos in `src/lab`
+- Chess page: `src/Chess.jsx`. The computer opponent is in `src/chess-engine`
 - Cube page: `src/Cube.jsx`, with the scrambles, moves and averages in `src/cube.js`, the 3D cube in `src/Cube3D.jsx`, and the chart of times in `src/SolveChart.jsx`
 - Colors, light and dark: the top of `src/index.css`
 
