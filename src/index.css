@@ -335,6 +335,25 @@ button.square:focus-visible { z-index: 1; outline: 3px solid #260636; outline-of
 .lab h2 { margin-bottom: 0.35rem; font-size: 1.35rem; }
 .lab > .muted { max-width: 65ch; margin-bottom: 1rem; }
 .lab-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; margin-top: 0.9rem; }
+.matrix-plane { display: block; width: 100%; height: auto; margin-top: 0.75rem; background: var(--background); border: 1px solid var(--border); border-radius: 8px; user-select: none; -webkit-user-select: none; }
+.matrix-plane .grid-before { stroke: var(--border); }
+.matrix-plane .grid-after { stroke: var(--heat-2); stroke-opacity: 0.55; }
+.matrix-plane .square { fill: var(--heat-2); fill-opacity: 0.35; }
+.matrix-plane .square.flipped { fill: var(--loss); }
+.matrix-plane .eigen { stroke: var(--text); stroke-width: 2; stroke-dasharray: 7 6; }
+.arrow { cursor: grab; touch-action: none; }
+.arrow:active { cursor: grabbing; }
+.arrow line { stroke-width: 4; }
+.arrow.first { stroke: var(--accent); fill: var(--accent); }
+.arrow.second { stroke: var(--loss); fill: var(--loss); }
+.arrow .grab { fill: transparent; stroke: none; }
+.matrix-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem; margin-top: 1rem; }
+.matrix { display: grid; grid-template-columns: repeat(2, 4.5rem); gap: 0.35rem; padding: 0.35rem 0.6rem; border: solid var(--text); border-width: 0 2px; border-radius: 10px; }
+.matrix input { width: 100%; padding: 0.35rem; text-align: center; background: var(--background); border: 1px solid var(--border); border-radius: 6px; }
+.matrix input:nth-child(odd) { color: var(--accent); }
+.matrix input:nth-child(even) { color: var(--loss); }
+.matrix-facts dl { flex: 1 1 17rem; display: grid; gap: 0.35rem; }
+.matrix-facts dt { font-weight: 600; }
 .button:disabled { opacity: 0.45; cursor: default; }
 .fourier { display: block; width: 100%; height: clamp(280px, 55vw, 420px); border: 1px solid var(--border); border-radius: 8px; background: var(--background); cursor: crosshair; touch-action: none; }
 .slider { display: flex; flex: 1 1 16rem; align-items: center; gap: 1rem; max-width: 26rem; }

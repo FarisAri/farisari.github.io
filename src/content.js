@@ -69,10 +69,14 @@ const content = {
 	// The Lab page. The demos are in src/lab.
 	lab: {
 		title: "Lab",
-		intro: "Three things I study, turned into something you can play with: signals, circuits, and graphs.",
+		intro: "Four things I study, turned into something you can play with: signals, matrices, circuits, and graphs.",
 		fourier: {
 			title: "Draw with circles",
 			text: "Draw any shape in one stroke. The discrete Fourier transform splits it into circles, each turning at its own steady speed, and together they draw it again. Use fewer circles to see what gets lost.",
+		},
+		matrix: {
+			title: "What a matrix does",
+			text: "A 2×2 matrix moves the whole plane at once. Its columns say where the two arrows land, and everything else follows. Drag the arrows, or type your own numbers.",
 		},
 		alu: {
 			title: "8-bit ALU",

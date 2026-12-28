@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { average, format, scramble, stickers } from '../src/cube.js';
+
+const net = (moves) => stickers(moves.split(' ').filter(Boolean).map((m) => m.replace("'", '\u2019')))
+	.map((s) => `${s.face}${s.row}${s.col}${s.color}`).sort().join(' ');
+const repeat = (moves, n) => Array(n).fill(moves).join(' ');
+const solved = net('');
+
+test('known move sequences bring the cube back to solved', () => {
+	for (const face of 'UDRLFB') {
+		assert.equal(net(`${face} ${face}'`), solved);
+		assert.equal(net(`${face}2 ${face}2`), solved);
+		assert.notEqual(net(`${face} ${face}`), solved);
+	}
+	assert.equal(net(repeat("R U R' U'", 6)), solved);
+	assert.notEqual(net(repeat("R U R' U'", 3)), solved);
+	assert.equal(net(repeat("R U R' U R U2 R'", 6)), solved);
+	assert.equal(net(repeat("R U R' U' R' F R2 U' R' U' R U R' F'", 2)), solved);
+	assert.equal(net(repeat('R U', 105)), solved);
+});
+
+test('scrambles are 20 moves with none wasted', () => {
+	for (let i = 0; i < 200; i++) {
+		const moves = scramble();
+		assert.equal(moves.length, 20);
+		moves.slice(1).forEach((m, k) => assert.notEqual(m[0], moves[k][0]));
+	}
+});
+
+test('averages drop the best and worst, and count penalties', () => {
+	const solves = [10, 11, 12, 13, 14].map((s) => ({ ms: s * 1000 }));
+	assert.equal(average(solves, 5), 12000);
+	assert.equal(average(solves, 12), null);
+	assert.equal(average([...solves.slice(0, 4), { ms: 9000, penalty: 'DNF' }], 5), 12000);
+	assert.equal(average([...solves.slice(0, 3), { ms: 1, penalty: 'DNF' }, { ms: 1, penalty: 'DNF' }], 5), Infinity);
+	assert.equal(average([...solves.slice(0, 4), { ms: 10500, penalty: '+2' }], 5), (11000 + 12000 + 12500) / 3);
+	assert.equal(format(61230), '1:01.23');
+	assert.equal(format(9999), '9.99');
+	assert.equal(format(Infinity), 'DNF');
+});

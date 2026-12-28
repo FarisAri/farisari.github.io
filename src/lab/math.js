@@ -127,3 +127,25 @@ export function kruskal(points) {
 	}
 	return steps;
 }
+
+// ---------- Linear algebra ----------
+
+// The eigenvalues of the 2x2 matrix [a b; c d], and a unit vector along each direction that stays
+// on its own line. kind is 'two', 'one' (a repeated value with a single direction), 'all' (every
+// direction works), or 'complex', where values holds the real and the imaginary part.
+export function eigen([a, b, c, d]) {
+	const middle = (a + d) / 2;
+	const disc = ((a - d) / 2) ** 2 + b * c;
+	if (disc < -1e-12) return { kind: 'complex', values: [middle, Math.sqrt(-disc)], vectors: [] };
+	const direction = (value) => {
+		const v = [[b, value - a], [value - d, c]].sort((p, q) => Math.hypot(...q) - Math.hypot(...p))[0];
+		const size = Math.hypot(...v);
+		return v.map((x) => x / size);
+	};
+	if (disc > 1e-12) {
+		const values = [middle + Math.sqrt(disc), middle - Math.sqrt(disc)];
+		return { kind: 'two', values, vectors: values.map(direction) };
+	}
+	if (Math.hypot(a - d, b, c) < 1e-6) return { kind: 'all', values: [middle], vectors: [] };
+	return { kind: 'one', values: [middle], vectors: [direction(middle)] };
+}

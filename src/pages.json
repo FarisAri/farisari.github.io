@@ -3,11 +3,11 @@
   { "name": "About", "path": "/about", "title": "About", "description": "About Faris Ari: studies, interests, and hobbies." },
   { "name": "Coursework", "path": "/coursework", "title": "Coursework", "description": "Courses Faris Ari has taken at Oregon State University, term by term." },
   { "name": "Projects", "path": "/projects", "title": "Projects", "description": "Projects by Faris Ari.", "hidden": true },
-  { "name": "Lab", "path": "/lab", "title": "Lab", "description": "Interactive demos by Faris Ari: Fourier drawing with circles, an 8-bit ALU, and minimum spanning trees." },
+  { "name": "Lab", "path": "/lab", "title": "Lab", "description": "Interactive demos by Faris Ari: Fourier drawing with circles, 2x2 matrices, an 8-bit ALU, and minimum spanning trees.", "image": "/social/lab.png" },
   { "name": "Reading", "path": "/reading", "title": "Reading", "description": "Books, articles, and papers Faris Ari is reading, has read, and plans to read." },
-  { "name": "Chess", "path": "/chess", "title": "Chess", "description": "Faris Ari's chess.com games to replay, rating, and openings, updated live." },
-  { "name": "Cube", "path": "/cube", "title": "Cube", "description": "A speedcubing timer with 3x3 scrambles and averages of 5 and 12, by Faris Ari." },
-  { "name": "Geometry", "path": "/geometry", "title": "Curvature Cabinet", "description": "An interactive 3D lab for differential geometry: curvature, geodesics, parallel transport, and the Gauss map, live in the browser." },
+  { "name": "Chess", "path": "/chess", "title": "Chess", "description": "Faris Ari's chess.com games to replay, rating, and openings, updated live.", "image": "/social/chess.png" },
+  { "name": "Cube", "path": "/cube", "title": "Cube", "description": "A speedcubing timer with 3x3 scrambles and averages of 5 and 12, by Faris Ari.", "image": "/social/cube.png" },
+  { "name": "Geometry", "path": "/geometry", "title": "Curvature Cabinet", "description": "An interactive 3D lab for differential geometry: curvature, geodesics, parallel transport, and the Gauss map, live in the browser.", "image": "/social/geometry.png" },
   { "name": "Resume", "path": "/resume", "title": "Resume", "description": "Resume of Faris Ari: education, experience, projects, and skills." },
   { "name": "Sketches", "path": "/sketches", "title": "Sketches", "description": "Sketches by Faris Ari.", "hidden": true }
 ]

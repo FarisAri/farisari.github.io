@@ -6,6 +6,7 @@ Built with React and Vite. `npm run build` writes every page as complete HTML (`
 
 - Text and links: `src/content.js`
 - Pages in the menu, their titles and descriptions: `src/pages.json` (set `"hidden": true` to hide a page)
+- Pictures shown when a page is shared: `public/social/`, set by `"image"` in `src/pages.json`. Pages without one use `public/social-card.png`
 - Images: `src/static/` (then point to them in `src/content.js`)
 - Geometry app: `public/curvature-cabinet/index.html` is a copy of `index.html` from [Curvature-Cabinet](https://github.com/FarisAri/Curvature-Cabinet). Make changes there, then copy the file over.
 - Resume: replace `public/resume.pdf`, and make the same change under `resume` in `src/content.js`, which is the text shown on the page
@@ -13,6 +14,11 @@ Built with React and Vite. `npm run build` writes every page as complete HTML (`
 - Lab page: text under `lab` in `src/content.js`, demos in `src/lab`
 - Cube page: `src/Cube.jsx`, with the scrambles and averages in `src/cube.js`
 - Colors, light and dark: the top of `src/index.css`
+
+## Tests
+
+`npm test` checks the math and the chess and cube logic (`tests/`). It also runs on every pull
+request, and before anything is published.
 
 ## Publishing
 

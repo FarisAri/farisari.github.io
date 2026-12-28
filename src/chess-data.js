@@ -34,7 +34,7 @@ export function openingName(eco) {
 }
 
 // The moves alone, such as "e4 e5 Nf3", without the clock times, move numbers and result.
-function moveText(pgn) {
+export function moveText(pgn) {
 	return (pgn || '').split('\n\n').slice(1).join(' ')
 		.replace(/\{[^}]*\}/g, '')
 		.replace(/\d+\.+/g, '')
