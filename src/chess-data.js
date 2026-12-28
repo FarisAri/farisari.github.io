@@ -10,17 +10,26 @@ const REASONS = {
 	'50move': '50-move rule', timevsinsufficient: 'time vs. insufficient material',
 };
 
+// Links leave out apostrophes, accents and hyphens inside names.
+const SPELLING = [
+	[/\b(King|Queen|Bishop|Bird|Owen|Petrov|Philidor|Alekhine)s\b/g, '$1\u2019s'],
+	['Van t Kruijs', 'Van \u2019t Kruijs'],
+	['Caro Kann', 'Caro\u2013Kann'],
+	['Nimzowitsch Larsen', 'Nimzowitsch\u2013Larsen'],
+	['Nimzo Indian', 'Nimzo-Indian'],
+	['Semi Slav', 'Semi-Slav'],
+	['Reti', 'R\u00e9ti'],
+	['Grunfeld', 'Gr\u00fcnfeld'],
+];
+
 // "https://www.chess.com/openings/Queens-Gambit-Declined-3.Nc3-Nf6" -> "Queen's Gambit".
 // Variations are left out, so that games in the same opening are counted together.
 export function openingName(eco) {
 	const slug = (eco || '').split('/openings/')[1];
 	if (!slug || slug === 'Undefined') return null;
-	const name = decodeURIComponent(slug).replace(/-?\d+\..*$/, '');
+	const name = decodeURIComponent(slug).replace(/(\.{3}|-\d+\.).*$/, '');
 	const family = name.match(/^.*?-(Defense|Opening|Game|Gambit|Attack|System)(?=-|$)/);
-	return (family ? family[0] : name)
-		.replace('Caro-Kann', 'Caro\u2013Kann').replace('Nimzowitsch-Larsen', 'Nimzowitsch\u2013Larsen')
-		.replace(/-/g, ' ')
-		.replace(/\b(King|Queen|Bishop|Bird|Petrov|Philidor|Alekhine)s\b/g, '$1\u2019s')
+	return SPELLING.reduce((text, [from, to]) => text.replace(from, to), (family ? family[0] : name).replace(/-/g, ' '))
 		.trim() || null;
 }
 
@@ -80,16 +89,21 @@ export async function loadGames(username) {
 	const cache = readCache(me);
 	const done = {};
 	const games = [];
-	// One at a time: chess.com allows any number of requests in a row, but may refuse parallel ones.
-	for (const url of archives) {
-		let month = cache[url];
-		if (!month) {
-			const data = await fetchJSON(url);
-			month = (data.games || []).filter((g) => g.rules === 'chess' && g.end_time).map((g) => summarize(g, me));
+	// Three at a time, to be quick without running into chess.com's limit on parallel requests.
+	let next = 0;
+	const worker = async () => {
+		while (next < archives.length) {
+			const url = archives[next++];
+			let month = cache[url];
+			if (!month) {
+				const data = await fetchJSON(url);
+				month = (data.games || []).filter((g) => g.rules === 'chess' && g.end_time).map((g) => summarize(g, me));
+			}
+			if (isOver(url)) done[url] = month;
+			games.push(...month);
 		}
-		if (isOver(url)) done[url] = month;
-		games.push(...month);
-	}
+	};
+	await Promise.all([worker(), worker(), worker()]);
 	writeCache(me, done);
 	return games.sort((a, b) => a.time - b.time);
 }
