@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { average, countdown, format, inspectionPenalty, leftOut, place, scramble, stickers, turn } from '../src/cube.js';
+import { average, countdown, format, inspectionPenalty, inWords, leftOut, place, scramble, stickers, turn } from '../src/cube.js';
 
 const net = (moves) => stickers(moves.split(' ').filter(Boolean).map((m) => m.replace("'", '\u2019')))
 	.map((s) => `${s.face}${s.row}${s.col}${s.color}`).sort().join(' ');
@@ -74,4 +74,11 @@ test('inspection follows the competition rules', () => {
 	assert.equal(inspectionPenalty(16999), '+2');
 	assert.equal(inspectionPenalty(17000), 'DNF');
 	assert.deepEqual([0, 1, 1000, 14500, 14999, 16000, 18000].map(countdown), ['15', '15', '14', '1', '1', '+2', 'DNF']);
+});
+
+test('moves in words', () => {
+	assert.equal(inWords('R'), 'right side, clockwise');
+	assert.equal(inWords('U\u2019'), 'top side, counterclockwise');
+	assert.equal(inWords('B2'), 'back side, half turn');
+	for (const move of scramble()) assert.match(inWords(move), /^(top|bottom|front|back|right|left) side, (clockwise|counterclockwise|half turn)$/);
 });

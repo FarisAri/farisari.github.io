@@ -575,6 +575,8 @@ button.bit:hover { border-color: var(--accent); }
 /* Cube */
 .cube { display: grid; gap: 1rem; }
 .scramble { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; }
+.scramble-notes { margin-top: 0.75rem; }
+.scramble-moves mark, .solution mark { border-radius: 4px; box-shadow: 0 0 0 0.15em var(--selected); background: var(--selected); color: inherit; }
 .scramble-moves { font-size: 1.35rem; font-weight: 600; line-height: 1.5; word-spacing: 0.25em; }
 .timer {
 	display: grid; place-content: center; gap: 0.25rem; min-height: 15rem; border: 1px solid var(--border); border-radius: 8px;
@@ -634,6 +636,7 @@ button.bit:hover { border-color: var(--accent); }
 .cube-3d:active { cursor: grabbing; }
 .cube-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem; }
 .cube-controls p { flex-basis: 100%; text-align: center; color: var(--muted); font-variant-numeric: tabular-nums; }
+.cube-controls p span { display: block; min-height: 1.5em; }
 .cube-side .segmented { width: max-content; margin-bottom: 0.75rem; }
 .key { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin: 0.25rem 0 0.5rem; color: var(--muted); font-size: 0.9rem; }
 .key span::before { content: ''; display: inline-block; margin-right: 0.45rem; vertical-align: middle; }
