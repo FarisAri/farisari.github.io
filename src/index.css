@@ -515,6 +515,8 @@ button.bit:hover { border-color: var(--accent); }
 
 .mst { display: block; width: 100%; border: 1px solid var(--border); border-radius: 8px; background: var(--background); cursor: crosshair; }
 .mst circle { fill: var(--accent); stroke: var(--background); stroke-width: 2; }
+.mst .reach { fill: transparent; stroke: none; cursor: grab; touch-action: none; }
+.mst.moving, .mst.moving .reach { cursor: grabbing; }
 .mst .taken { stroke: var(--accent); stroke-width: 4; stroke-linecap: round; }
 .mst .skipped { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 5; opacity: 0.35; }
 .mst .skipped.now { stroke: var(--loss); stroke-width: 3; opacity: 1; }
