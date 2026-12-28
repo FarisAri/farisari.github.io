@@ -25,7 +25,7 @@ function Display({ text }) {
 	);
 }
 
-const LIMITS = [[0, OPERATIONS.length - 1], [0, 255], [0, 255]]; // for a link: the operation, A and B
+export const LIMITS = [[0, OPERATIONS.length - 1], [0, 255], [0, 255]]; // for a link: the operation, A and B
 
 const signedText = (n) => (n < 0 ? `−${-n}` : `${n}`);
 

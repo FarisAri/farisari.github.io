@@ -68,7 +68,7 @@ function Plot({ tone, rate, heard }) {
 }
 
 const SLIDERS = [['tone', 'Tone', 200, 2000, 20, 'Hz'], ['rate', 'Samples', 1000, 5000, 100, 'a second']];
-const LIMITS = SLIDERS.map(([, , min, max]) => [min, max]);
+export const LIMITS = SLIDERS.map(([, , min, max]) => [min, max]);
 
 export default function Sampling() {
 	const [set, setSet] = useState({ tone: 1400, rate: 2000 });

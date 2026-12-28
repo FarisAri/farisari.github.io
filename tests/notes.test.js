@@ -7,8 +7,8 @@ const notes = readNotes(readFileSync(new URL('../src/lab/notes.md', import.meta.
 
 test('every demo on the Lab page has its math', () => {
 	const lab = readFileSync(new URL('../src/lab/Lab.jsx', import.meta.url), 'utf8');
-	const demos = [...lab.matchAll(/\['(\w+)', \w+\]/g)].map((m) => m[1]);
-	assert.ok(demos.length >= 6);
+	const demos = [...lab.matchAll(/\['(\w+)', [A-Z]\w+, /g)].map((m) => m[1]);
+	assert.ok(demos.length >= 8);
 	assert.deepEqual(Object.keys(notes).sort(), demos.sort());
 });
 

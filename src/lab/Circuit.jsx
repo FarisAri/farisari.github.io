@@ -109,7 +109,7 @@ const PARTS = [
 	['C', 'µF', 5, 100, 0.5],
 ];
 
-const LIMITS = PARTS.map(([, , min, max]) => [min, max]);
+export const LIMITS = PARTS.map(([, , min, max]) => [min, max]);
 
 export default function Circuit() {
 	const [parts, setParts] = useState({ R: 10, L: 10, C: 10 });

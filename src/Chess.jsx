@@ -1,8 +1,9 @@
 import { lazy, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import DamagedLink from './DamagedLink';
 import External from './External';
 import Page from './Page';
 import Part from './Part';
-import { findGames, loadGames, numbered, parseGameHash, usualStart } from './chess-data';
+import { findGames, loadGames, numbered, parseGameHash, parsePuzzleHash, usualStart } from './chess-data';
 import content from './content';
 
 const Replay = lazy(() => import('./Replay'));
@@ -334,7 +335,7 @@ function highlights(games) {
 	return { streak, best };
 }
 
-function GameReplay({ games, picked, start, onPick, panel }) {
+function GameReplay({ games, picked, start, onPick, panel, lost }) {
 	const latest = games.filter((g) => g.moves).at(-1);
 	const { best } = highlights(games);
 	const game = picked || latest;
@@ -350,6 +351,8 @@ function GameReplay({ games, picked, start, onPick, panel }) {
 					{choices.map(([label, g]) => <button key={label} type="button" aria-pressed={g.url === game.url} onClick={() => onPick(g)}>{label}</button>)}
 				</div>
 			</div>
+			<DamagedLink name="watch" what="the game" good={(text) => parseGameHash(`#watch=${text}`)} />
+			<div role="status">{lost ? <p className="damaged">The game in this link isn’t here. It may be too new, or the link may be cut short. {picked ? null : 'This is my latest game instead.'}</p> : null}</div>
 			<p className="replay-title">
 				<b className={`outcome ${game.outcome}`}>{capitalize(game.outcome)}</b> vs <b>{game.opponent}</b> ({game.opponentRating}), {fmtDate(new Date(game.time))}
 				<span className="muted"> · {describe(game)}</span>
@@ -362,12 +365,13 @@ function GameReplay({ games, picked, start, onPick, panel }) {
 	);
 }
 
-function Puzzles({ games }) {
+function Puzzles({ games, checking }) {
 	const mates = games.filter((g) => g.outcome === 'win' && g.reason === 'checkmate' && g.moves);
 	if (mates.length === 0) return null;
 	return (
 		<section className="panel" id="puzzles">
 			<h2>Find the checkmate</h2>
+			<DamagedLink name="puzzles" what="the puzzle" good={(text) => { const wanted = parsePuzzleHash(`#puzzles=${text}`); return wanted && (checking || mates.some((g) => g.url?.endsWith(`/${wanted.id}`))); }} />
 			<Part loading="Setting up the board…">
 				<Puzzle games={mates} />
 			</Part>
@@ -540,13 +544,12 @@ export default function Chess() {
 					<nav className="filters" aria-label="Sections">
 						{SECTIONS.map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}
 					</nav>
-					{wanted && !checking ? <p role="status">The game in this link couldn’t be found. It may be too new, or the link may be cut off.</p> : null}
 					<section className="panel" id="games">
 						<Heatmap games={games} onWatch={watch} />
 					</section>
 					<FindGame games={games} onWatch={watch} />
-					<GameReplay games={games} picked={picked} start={start} onPick={pick} panel={replay} />
-					<Puzzles games={games} />
+					<GameReplay games={games} picked={picked} start={start} onPick={pick} panel={replay} lost={Boolean(wanted) && !checking} />
+					<Puzzles games={games} checking={checking} />
 					<PlayMe games={games} />
 					<section className="panel" id="rating"><Rating games={games} onWatch={watch} /></section>
 					<Openings games={games} onWatch={watch} />
