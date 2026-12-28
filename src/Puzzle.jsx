@@ -2,8 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { Chess as Rules } from 'chess.js';
 import Board from './Board';
 import External from './External';
+import { parsePuzzleHash, puzzleHash } from './chess-data';
 import { beforeEnd, endsInTwo, escape, mateInOne } from './mates';
 import { changeList, useSavedList } from './saved-list';
+import { shareLink } from './share';
 
 // Puzzles from real games: the position one or two moves before a checkmate. Any way to checkmate counts as
 // solved, not only the one that was played.
@@ -35,6 +37,8 @@ export default function Puzzle({ games }) {
 	const [result, setResult] = useState(null); // { san, mate, shown, reply, from, to, board }
 	const [showing, setShowing] = useState(false); // whether the answer is being played out
 	const [hint, setHint] = useState('');
+	const [wanted, setWanted] = useState(() => parsePuzzleHash(window.location.hash)); // the puzzle a shared link asks for, until it is found
+	const [note, setNote] = useState('');
 	const count = games.filter((g) => solved.includes(g.time)).length;
 
 	const rules = useMemo(() => {
@@ -99,8 +103,22 @@ export default function Puzzle({ games }) {
 		setFrom(square);
 		return true;
 	};
-	const reset = () => { setLine([]); setFrom(null); setResult(null); setShowing(false); setHint(''); };
-	const next = (size = length) => { setPuzzle({ length: size, game: pick(games, size, solvedLists[size], size === length ? game : null) }); reset(); };
+	const reset = () => { setLine([]); setFrom(null); setResult(null); setShowing(false); setHint(''); setNote(''); };
+	const next = (size = length) => { setWanted(null); setPuzzle({ length: size, game: pick(games, size, solvedLists[size], size === length ? game : null) }); reset(); };
+	useEffect(() => {
+		const read = () => setWanted(parsePuzzleHash(window.location.hash));
+		window.addEventListener('hashchange', read);
+		return () => window.removeEventListener('hashchange', read);
+	}, []);
+	// Looks again when newer games arrive, since the link may be to one of those.
+	useEffect(() => {
+		const linked = wanted && games.find((g) => g.url?.endsWith(`/${wanted.id}`));
+		if (!linked) return;
+		setPuzzle({ length: wanted.length === 2 && endsInTwo(linked) ? 2 : 1, game: linked });
+		reset();
+		setWanted(null);
+	}, [wanted, games]);
+
 	// Picks up the piece to move, which also shows where it can go.
 	const giveHint = () => {
 		const { from: square } = attempt(best());
@@ -150,6 +168,7 @@ export default function Puzzle({ games }) {
 						: length === 2 ? (count ? `You solved ${count} of these, all from my games. ` : 'All from my games. ')
 							: count ? `You solved ${count} of ${games.length} puzzles, all from my games. ` : `${games.length} puzzles, all from my games. `}<External href={game.url}>See this game on chess.com</External>
 				</p>
+				{game.url ? <p className="small-text"><button type="button" className="link-button" onClick={async () => setNote(await shareLink(puzzleHash(game.url, length)))}>Share this puzzle</button> <span className="muted" role="status">{note}</span></p> : null}
 			</div>
 		</div>
 	);
