@@ -120,8 +120,16 @@ const Projects = () => (
 	</Page>
 );
 
+// "https://www.linkedin.com/in/farisari/" -> "linkedin.com/in/farisari"
+const short = (url) => url.replace(/^https?:\/\/(www\.)?|\/$/g, '');
+
 const Resume = () => (
-	<Page title="Resume">
+	<Page title="Resume" intro={
+		<span className="resume-contact">
+			{content.email ? <a href={`mailto:${content.email}`}>{content.email}</a> : null}
+			{Object.values(content.links).filter(Boolean).reverse().map((url) => <External key={url} href={url}>{short(url)}</External>)}
+		</span>
+	}>
 		<div className="buttons">
 			<External className="button filled" href="/resume.pdf">Open PDF</External>
 			<a className="button" href="/resume.pdf" download="Faris-Ari-Resume.pdf">Download</a>

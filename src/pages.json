@@ -6,7 +6,7 @@
   { "name": "Lab", "path": "/lab", "title": "Lab", "description": "Interactive demos by Faris Ari: Fourier drawing with circles, 2x2 matrices, an RLC circuit, an 8-bit ALU, minimum spanning trees, and network routing.", "image": "/social/lab.png" },
   { "name": "Reading", "path": "/reading", "title": "Reading", "description": "Books, articles, and papers Faris Ari is reading, has read, and plans to read." },
   { "name": "Chess", "path": "/chess", "title": "Chess", "description": "Faris Ari's chess.com games to replay, checkmate puzzles, and a board to play against those moves, updated live.", "image": "/social/chess.png" },
-  { "name": "Cube", "path": "/cube", "title": "Cube", "description": "A speedcubing timer with 3x3 scrambles and averages of 5 and 12, by Faris Ari.", "image": "/social/cube.png" },
+  { "name": "Cube", "path": "/cube", "title": "Cube", "description": "A speedcubing timer with 3x3 scrambles, 15-second inspection, and averages of 5 and 12, by Faris Ari.", "image": "/social/cube.png" },
   { "name": "Geometry", "path": "/geometry", "title": "Curvature Cabinet", "description": "An interactive 3D lab for differential geometry: curvature, geodesics, parallel transport, and the Gauss map, live in the browser.", "image": "/social/geometry.png" },
   { "name": "Resume", "path": "/resume", "title": "Resume", "description": "Resume of Faris Ari: education, experience, projects, and skills." },
   { "name": "Sketches", "path": "/sketches", "title": "Sketches", "description": "Sketches by Faris Ari.", "hidden": true }
