@@ -64,7 +64,7 @@ h3 { font-size: 1.05rem; font-weight: 600; line-height: 1.35; }
 h1:focus { outline: none; } /* focused by script on page changes, not by the visitor */
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
-.intro a, .about-text a, .surface-text a, .replay-title a, .small-text a, .demo, .entry-demo a, .now-panel a { text-decoration: underline; text-underline-offset: 0.15em; }
+.intro a, .about-text a, .surface-text a, .replay-title a, .small-text a, .demo, .entry-demo a, .now-panel a, .meant a { text-decoration: underline; text-underline-offset: 0.15em; }
 b { font-weight: 600; }
 img { display: block; max-width: 100%; height: auto; }
 button, select, input { font: inherit; color: inherit; }
@@ -566,6 +566,9 @@ button.bit:hover { border-color: var(--accent); }
 }
 .cube.holding .timer-time { color: var(--loss); }
 .cube.ready .timer-time { color: var(--ready); }
+/* While someone looks at the cube, a way out takes the place of the setting. */
+.inspect-row { display: grid; align-items: center; justify-items: start; }
+.inspect-row > * { grid-area: 1 / 1; }
 .inspect { display: flex; align-items: center; gap: 0.5rem; justify-self: start; }
 .inspect input { width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--accent); }
 .cube-side { display: grid; gap: 1rem; }
@@ -611,6 +614,7 @@ button.bit:hover { border-color: var(--accent); }
 .solves button[aria-pressed='true'] { background: var(--selected); color: var(--accent); font-weight: 600; }
 .solve { display: grid; gap: 0.5rem; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border); }
 .solve-scramble { font-weight: 600; word-spacing: 0.2em; }
+.meant { margin-bottom: 1rem; font-size: 1.15rem; }
 .small-text { margin-top: 0.75rem; font-size: 0.9rem; }
 @media (min-width: 43.75em) { .cube-side { grid-template-columns: 1fr 1fr; } }
 
