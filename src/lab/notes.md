@@ -13,6 +13,18 @@ $$z(t) = \sum_k c_k\, e^{2\pi i\, kt}$$
 
 Each $k$ is a number of turns, and a negative $k$ turns the other way. The circle for $k = 0$ never turns, so it only sets the center. The slider keeps the biggest circles of the rest.
 
+# sampling
+
+Sampling a tone of frequency $f$ at a rate of $f_s$ keeps its height only at the times $t = n / f_s$, for whole numbers $n$:
+
+$$x_n = \cos\left( 2\pi \frac{f}{f_s}\, n \right)$$
+
+Adding any whole number of turns between samples changes nothing, so every frequency $f - k f_s$ gives the very same samples. The one that comes back is the lowest of them:
+
+$$f_{\text{heard}} = \min_k\, \lvert f - k f_s \rvert$$
+
+That is the tone itself only when $f$ is at most half the rate. This limit, $f_s / 2$, is called the Nyquist frequency.
+
 # matrix
 
 The columns are where the two arrows land, and any other point is a mix of them:

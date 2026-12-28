@@ -49,6 +49,12 @@ export function chain(circles, count, t) {
 	return joints;
 }
 
+// The frequency you get back after sampling a tone "rate" times a second: the lowest one that
+// goes through all the same samples.
+export function alias(frequency, rate) {
+	return Math.abs(frequency - rate * Math.round(frequency / rate));
+}
+
 // ---------- Circuits ----------
 
 // Adds the way the hardware does: one full adder per bit, each passing its carry to the next.

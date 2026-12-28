@@ -6,9 +6,10 @@ import Fourier from './Fourier';
 import Matrix from './Matrix';
 import notes from './notes.md';
 import Routing from './Routing';
+import Sampling from './Sampling';
 import SpanningTree from './SpanningTree';
 
-const demos = [['fourier', Fourier], ['matrix', Matrix], ['circuit', Circuit], ['alu', Alu], ['mst', SpanningTree], ['routing', Routing]];
+const demos = [['fourier', Fourier], ['sampling', Sampling], ['matrix', Matrix], ['circuit', Circuit], ['alu', Alu], ['mst', SpanningTree], ['routing', Routing]];
 
 export default function Lab() {
 	return (

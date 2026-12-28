@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { OPERATIONS, alu, chain, dft, eigen, kruskal, resample, rlc, shortestPaths } from '../src/lab/math.js';
+import { OPERATIONS, alias, alu, chain, dft, eigen, kruskal, resample, rlc, shortestPaths } from '../src/lab/math.js';
 
 const close = (a, b, within = 1e-9) => assert.ok(Math.abs(a - b) <= within, `${a} is not ${b}`);
 
@@ -19,6 +19,20 @@ test('all the circles together go through every point', () => {
 		close(pen[0], x);
 		close(pen[1], y);
 	});
+});
+
+test('a sampled tone comes back as the lowest one with the same samples', () => {
+	for (let tone = 200; tone <= 2000; tone += 20) {
+		for (let rate = 1000; rate <= 5000; rate += 100) {
+			const heard = alias(tone, rate);
+			assert.ok(heard >= 0 && heard <= rate / 2);
+			if (2 * tone <= rate) assert.equal(heard, tone);
+			for (let n = 0; n < 20; n++) {
+				const [a, b] = [tone, heard].map((f) => Math.cos((2 * Math.PI * f * n) / rate));
+				assert.ok(Math.abs(a - b) < 1e-9, `${tone} Hz at ${rate}`);
+			}
+		}
+	}
 });
 
 test('the ALU matches ordinary arithmetic for every input', () => {
