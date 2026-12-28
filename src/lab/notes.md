@@ -1,0 +1,82 @@
+The math under each demo on the Lab page. "# name" starts the notes for one demo.
+Write LaTeX between $ signs, or between $$ signs to give it a line of its own.
+
+# fourier
+
+The drawing is turned into $N = 256$ points, spread evenly along the line. Each one is a complex number, $z_j = x_j + i\,y_j$. The transform gives one circle for every frequency $k$:
+
+$$c_k = \frac{1}{N} \sum_{j=0}^{N-1} z_j\, e^{-2\pi i\, jk/N}$$
+
+The size $|c_k|$ is the circle's radius, and its angle is where the circle starts. Adding them back up gives the pen's position, as $t$ goes from 0 to 1:
+
+$$z(t) = \sum_k c_k\, e^{2\pi i\, kt}$$
+
+Each $k$ is a number of turns, and a negative $k$ turns the other way. The circle for $k = 0$ never turns, so it only sets the center. The slider keeps the biggest circles of the rest.
+
+# matrix
+
+The columns are where the two arrows land, and any other point is a mix of them:
+
+$$\begin{pmatrix} a & b \\ c & d \end{pmatrix} \begin{pmatrix} x \\ y \end{pmatrix} = x \begin{pmatrix} a \\ c \end{pmatrix} + y \begin{pmatrix} b \\ d \end{pmatrix}$$
+
+The determinant is what happens to areas. A negative one means the plane was flipped over:
+
+$$\det\, A = ad - bc$$
+
+An eigenvector $v$ stays on its own line, so $Av = \lambda v$. For a 2×2 matrix, the eigenvalues are
+
+$$\lambda = \frac{a + d}{2} \pm \sqrt{\left(\frac{a - d}{2}\right)^2 + bc}$$
+
+When the part under the root is negative, no direction stays put.
+
+# circuit
+
+The voltages around the loop have to add up to the source, $V_s = 5$ volts. With $v$ for the capacitor's voltage, that is
+
+$$LC\, v'' + RC\, v' + v = V_s$$
+
+Two numbers settle how it behaves: how fast it would swing with no resistor, and how fast the resistor calms it down.
+
+$$\omega_0 = \frac{1}{\sqrt{LC}} \qquad \alpha = \frac{R}{2L}$$
+
+The damping ratio is $\zeta = \alpha / \omega_0$. Below 1 it overshoots, and it only just stops at $\zeta = 1$, which is where
+
+$$R = 2\sqrt{\frac{L}{C}}$$
+
+When it does overshoot, it rings at its own frequency $\omega_d$, inside a shrinking envelope:
+
+$$\omega_d = \sqrt{\omega_0^2 - \alpha^2}$$
+
+$$\frac{v(t)}{V_s} = 1 - e^{-\alpha t} \left( \cos\, \omega_d t + \frac{\alpha}{\omega_d} \sin\, \omega_d t \right)$$
+
+# alu
+
+Adding goes one bit at a time, from the right. Each bit takes in a carry $c_i$ and passes one on:
+
+$$s_i = a_i \oplus b_i \oplus c_i$$
+
+$$c_{i+1} = (a_i \land b_i) \lor \bigl(c_i \land (a_i \oplus b_i)\bigr)$$
+
+Subtracting uses the same adder. Flip every bit of $b$ and add 1:
+
+$$a - b \equiv a + \overline{b} + 1 \pmod{2^8}$$
+
+Signed numbers overflow when the last two carries, $c_7$ and $c_8$, are different.
+
+# mst
+
+A tree on $n$ points always has $n - 1$ lines. The minimum spanning tree $T$ is the one with the least total length:
+
+$$\min_T \sum_{(u,\,v)\, \in\, T} \left\lVert u - v \right\rVert$$
+
+Trying them all is hopeless, because there are $n^{n-2}$ different trees. With only 10 points, that is already 100 million.
+
+Kruskal's algorithm looks at $n(n-1)/2$ lines at most. Taking the shortest is safe: of all the lines between two separate groups of points, the shortest one always belongs to some minimum spanning tree.
+
+# routing
+
+Every router starts with a distance of $\infty$, except the first, which has 0. The algorithm goes to the nearest router $u$ it hasn't finished, and checks each neighbor $v$ to see if going through $u$ is cheaper:
+
+$$d(v) \leftarrow \min\bigl( d(v),\; d(u) + w(u, v) \bigr)$$
+
+Here $w(u, v)$ is the cost of the link. No cost is negative, so a detour can't get cheaper later on. That is why the nearest router is always finished for good.

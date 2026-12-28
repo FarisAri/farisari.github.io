@@ -4,6 +4,7 @@ import Alu from './Alu';
 import Circuit from './Circuit';
 import Fourier from './Fourier';
 import Matrix from './Matrix';
+import notes from './notes.md';
 import Routing from './Routing';
 import SpanningTree from './SpanningTree';
 
@@ -21,6 +22,10 @@ export default function Lab() {
 						<h2>{content.lab[key].title}</h2>
 						<p className="muted">{content.lab[key].text}</p>
 						<Demo />
+						<details className="notes">
+							<summary>The math<span className="visually-hidden"> behind {content.lab[key].title}</span></summary>
+							<div dangerouslySetInnerHTML={{ __html: notes[key] }} />
+						</details>
 					</section>
 				))}
 			</div>

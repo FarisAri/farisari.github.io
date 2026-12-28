@@ -20,3 +20,13 @@
   font-weight: 700;
   src: url('./source-sans-3-latin-700-normal.woff2') format('woff2');
 }
+
+/* STIX Two Math, cut down to the symbols a formula is likely to need (SIL Open Font License, see
+   LICENSE-stix-two-math.txt). Browsers only fetch it once a formula is on screen. */
+@font-face {
+  font-family: 'STIX Two Math Subset';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('./stix-two-math-subset.woff2') format('woff2');
+}
