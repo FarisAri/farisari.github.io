@@ -119,7 +119,7 @@ export default function Cube() {
 				cancelAnimationFrame(t.frame);
 				setElapsed(ms);
 				const at = Date.now();
-				save((old) => [...old, { ms, at, penalty: t.penalty, scramble: t.moves?.join(' ') }]);
+				save((old) => [...old, { ms, at, penalty: t.penalty, scramble: t.scramble?.join(' ') }]);
 				setFresh(at);
 				setPicked(null);
 				setGroup(null);
@@ -142,6 +142,7 @@ export default function Cube() {
 				look();
 			} else if (t.phase === 'ready') {
 				t.start = performance.now();
+				t.scramble = t.moves; // the button for a new one still works during a solve
 				t.penalty = t.lookStart ? inspectionPenalty(t.start - t.lookStart) : undefined;
 				stopLooking();
 				go('running');

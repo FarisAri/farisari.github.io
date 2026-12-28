@@ -191,6 +191,7 @@ export default function Surface() {
 			if (!frame) paint();
 		};
 		const up = (e) => {
+			if (!drag) return; // pressed somewhere else
 			drag = null;
 			if (e.type !== 'pointerup' || Math.hypot(e.clientX - pressed[0], e.clientY - pressed[1]) > 6) return;
 			const box = el.getBoundingClientRect();

@@ -65,6 +65,8 @@ export default function Replay({ game, start = 0, yours = false }) {
 	const [turning, setTurning] = useState(null); // what the engine has said so far
 	const stopLooking = useRef(null);
 	const turnNote = useRef(null);
+	const place = useRef(null); // where the replay is now, for an answer that comes later
+	place.current = playing ? 'playing' : at;
 	useEffect(() => () => stopLooking.current?.(), []);
 
 	useEffect(() => {
@@ -108,6 +110,7 @@ export default function Replay({ game, start = 0, yours = false }) {
 		// A game that a visitor played here only says who lost when it ended with checkmate.
 		const lost = game.outcome ? { win: false, loss: true }[game.outcome] : undefined;
 		const loser = sans[end - 1].endsWith('#') ? 'wb'[end % 2] : lost === undefined ? undefined : lost === game.white ? 'w' : 'b';
+		const asked = place.current;
 		setTurning({ done: 0 });
 		turnNote.current.focus({ preventScroll: true }); // the button that was pressed is gone
 		stopLooking.current = lookForTurn(sans, loser, (answer) => {
@@ -119,7 +122,7 @@ export default function Replay({ game, start = 0, yours = false }) {
 			rules.undo();
 			rules.move(sans[ply - 1]);
 			setTurning({ ply, better: numbered(ply, best), reply: reply && numbered(ply + 1, rules.move(reply).san) });
-			go(ply);
+			if (place.current === asked) go(ply); // not when the visitor has gone on with the game
 		});
 	};
 
