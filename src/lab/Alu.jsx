@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import useArrowKeys from '../arrow-keys';
 import { OPERATIONS, alu, signed8, toBits } from './math';
+import Share from './Share';
 
 const BITS = [7, 6, 5, 4, 3, 2, 1, 0];
 const hex = (n) => `0x${n.toString(16).toUpperCase().padStart(2, '0')}`;
@@ -23,6 +24,8 @@ function Display({ text }) {
 		</svg>
 	);
 }
+
+const LIMITS = [[0, OPERATIONS.length - 1], [0, 255], [0, 255]]; // for a link: the operation, A and B
 
 const signedText = (n) => (n < 0 ? `−${-n}` : `${n}`);
 
@@ -66,33 +69,41 @@ export default function Alu() {
 		['Overflow', flags.overflow, 'The signed answer doesn\u2019t fit between −128 and 127'],
 	];
 	return (
-		<div className="alu" data-keys="Arrow keys move, and Space presses" {...arrowKeys}>
-			<div className="alu-ops" role="group" aria-label="Operation">
-				{OPERATIONS.map(([name]) => <button key={name} type="button" aria-pressed={name === op} onClick={() => setOp(name)}>{name}</button>)}
-			</div>
-			<div className="alu-body">
-				<div className="alu-bits">
-					<div className="bits carries" aria-hidden="true">
-						<span>carry</span>
-						{BITS.map((i) => <span key={i} className={carries?.[i] ? 'on' : ''}>{carries ? carries[i] : '·'}</span>)}
-						<span />
+		<>
+			<div className="alu" data-keys="Arrow keys move, and Space presses" {...arrowKeys}>
+				<div className="alu-ops" role="group" aria-label="Operation">
+					{OPERATIONS.map(([name]) => <button key={name} type="button" aria-pressed={name === op} onClick={() => setOp(name)}>{name}</button>)}
+				</div>
+				<div className="alu-body">
+					<div className="alu-bits">
+						<div className="bits carries" aria-hidden="true">
+							<span>carry</span>
+							{BITS.map((i) => <span key={i} className={carries?.[i] ? 'on' : ''}>{carries ? carries[i] : '·'}</span>)}
+							<span />
+						</div>
+						<Input name="A" value={a} onChange={setA} />
+						<Input name="B" value={b} onChange={setB} />
+						<div className="bits output" aria-hidden="true">
+							<b>=</b>
+							{BITS.map((i) => <span key={i} className={`bit ${(result >> i) & 1 ? 'on' : ''}`}>{(result >> i) & 1}</span>)}
+							<span className="bits-value">{flags.error ? '–' : hex(result)}</span>
+						</div>
 					</div>
-					<Input name="A" value={a} onChange={setA} />
-					<Input name="B" value={b} onChange={setB} />
-					<div className="bits output" aria-hidden="true">
-						<b>=</b>
-						{BITS.map((i) => <span key={i} className={`bit ${(result >> i) & 1 ? 'on' : ''}`}>{(result >> i) & 1}</span>)}
-						<span className="bits-value">{flags.error ? '–' : hex(result)}</span>
+					<div className="alu-display">
+						<Display text={flags.error ? 'Err' : String(result).padStart(3)} />
+						<p role="status">{flags.error ? 'Can\u2019t divide by 0' : `${a} ${symbol} ${b} = ${result}`}{signed ? <span className="muted">{signed}</span> : null}</p>
 					</div>
 				</div>
-				<div className="alu-display">
-					<Display text={flags.error ? 'Err' : String(result).padStart(3)} />
-					<p role="status">{flags.error ? 'Can\u2019t divide by 0' : `${a} ${symbol} ${b} = ${result}`}{signed ? <span className="muted">{signed}</span> : null}</p>
-				</div>
+				<ul className="lights">
+					{lights.map(([name, on, meaning]) => <li key={name} className={on ? 'on' : ''}><i />{name}{on ? <span className="muted">: {meaning}</span> : <span className="visually-hidden">: off</span>}</li>)}
+				</ul>
 			</div>
-			<ul className="lights">
-				{lights.map(([name, on, meaning]) => <li key={name} className={on ? 'on' : ''}><i />{name}{on ? <span className="muted">: {meaning}</span> : <span className="visually-hidden">: off</span>}</li>)}
-			</ul>
-		</div>
+			<Share name="alu" numbers={[OPERATIONS.findIndex(([name]) => name === op), a, b]} limits={LIMITS} onOpen={(numbers) => {
+				const [newOp, newA, newB] = numbers.map(Math.round);
+				setOp(OPERATIONS[newOp][0]);
+				setA(newA);
+				setB(newB);
+			}}>Share this calculation</Share>
+		</>
 	);
 }

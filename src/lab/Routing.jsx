@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import useArrowKeys from '../arrow-keys';
 import { shortestPaths } from './math';
+import Share from './Share';
 import { useNarrow } from '../narrow';
 
 const ROUTERS = { A: [50, 170], B: [170, 65], C: [185, 270], D: [310, 165], E: [330, 40], F: [345, 300], G: [480, 85], H: [470, 235], I: [595, 160] };
@@ -11,6 +12,9 @@ const LINKS = [
 	['A', 'B', 4], ['A', 'C', 3], ['B', 'D', 5], ['C', 'D', 2], ['B', 'E', 6], ['C', 'F', 7], ['D', 'E', 4], ['D', 'G', 8], ['D', 'H', 5],
 	['E', 'G', 3], ['F', 'H', 2], ['G', 'H', 4], ['G', 'I', 3], ['H', 'I', 6],
 ];
+const NAMES = Object.keys(ROUTERS);
+// For a link: the two ends, and the cut links as one number with a bit for each.
+const LIMITS = [[0, NAMES.length - 1], [0, NAMES.length - 1], [0, 2 ** LINKS.length - 1]];
 const HOP = 550; // milliseconds for a packet to cross one link
 
 const list = (words) => (words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`);
@@ -26,7 +30,7 @@ export default function Routing() {
 	const arrowKeys = useArrowKeys();
 	const [from, to] = ends;
 	const working = LINKS.filter((_, i) => !down.includes(i));
-	const { cost, path, steps } = shortestPaths(Object.keys(ROUTERS), working, from);
+	const { cost, path, steps } = shortestPaths(NAMES, working, from);
 	const route = path(to);
 	const onRoute = (a, b) => route.some((r, i) => i && ((route[i - 1] === a && r === b) || (route[i - 1] === b && r === a)));
 	const travelling = trip !== null;
@@ -38,7 +42,7 @@ export default function Routing() {
 	const ended = stepping && step >= last;
 	const known = !stepping ? null
 		: step ? steps[step - 1]
-			: { near: null, cheaper: [], cost: { [from]: 0 }, previous: {}, left: Object.keys(ROUTERS) };
+			: { near: null, cheaper: [], cost: { [from]: 0 }, previous: {}, left: NAMES };
 	const inTree = (a, b) => stepping && (known.previous[a] === b || known.previous[b] === a);
 	const linkClass = (a, b) => (onRoute(a, b) && (!stepping || ended) ? ' used' : inTree(a, b) ? ' tree' : '');
 	const distance = (r) => (Number.isFinite(known.cost[r]) ? known.cost[r] : '∞');
@@ -88,7 +92,7 @@ export default function Routing() {
 		packet = [0, 1].map((d) => p[d] + (trip - hop) * (q[d] - p[d]));
 	}
 	const picker = (which, label) => (
-		<label>{label} <select value={ends[which]} onChange={choose(which)}>{Object.keys(ROUTERS).map((r) => <option key={r}>{r}</option>)}</select></label>
+		<label>{label} <select value={ends[which]} onChange={choose(which)}>{NAMES.map((r) => <option key={r}>{r}</option>)}</select></label>
 	);
 
 	return (
@@ -135,6 +139,14 @@ export default function Routing() {
 					{stepping ? null : <button type="button" className="button" disabled={!down.length} onClick={() => { setTrip(null); setDown([]); }}>Repair all</button>}
 				</div>
 			</div>
+			<Share name="routing" numbers={[...ends.map((r) => NAMES.indexOf(r)), down.reduce((sum, i) => sum + 2 ** i, 0)]} limits={LIMITS} onOpen={(numbers) => {
+				const [a, b, cuts] = numbers.map(Math.round);
+				if (a === b) return;
+				setTrip(null);
+				setStep(null);
+				setEnds([NAMES[a], NAMES[b]]);
+				setDown(LINKS.map((_, i) => i).filter((i) => (cuts >> i) & 1));
+			}}>Share this route</Share>
 		</>
 	);
 }
