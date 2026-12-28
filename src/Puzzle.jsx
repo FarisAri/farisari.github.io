@@ -38,6 +38,7 @@ export default function Puzzle({ games }) {
 
 	const rules = useMemo(() => new Rules(fen), [fen]);
 	const done = result?.mate;
+	const movable = useMemo(() => rules.moves({ verbose: true }).map((m) => m.from), [rules]);
 	const legal = from && !done ? rules.moves({ square: from, verbose: true }) : [];
 
 	// Plays a move on a copy of the position.
@@ -83,11 +84,11 @@ export default function Puzzle({ games }) {
 				last={done ? { from: result.from, to: result.to, ply: 1 } : null}
 				check={done ? (game.white ? 'b' : 'w') : rules.inCheck() ? rules.turn() : null}
 				label={`Puzzle board, ${game.white ? 'White' : 'Black'} to move`}
-				marked={done ? [result.from, result.to] : [from]} targets={legal.map((m) => m.to)} />
+				marked={done ? [result.from, result.to] : [from]} targets={legal.map((m) => m.to)} movable={done ? [] : movable} />
 			<div className="puzzle-side">
 				<p>I had checkmate in one move here, playing {game.white ? 'White' : 'Black'} against <b>{game.opponent}</b> ({game.opponentRating}). Can you find it?</p>
 				<p className="puzzle-result" role="status">
-					{!result ? hint || 'Choose a piece and then its square, or drag it with a mouse.' : null}
+					{!result ? hint || 'Choose a piece and then its square, or drag it there.' : null}
 					{result && !done ? <><b className="outcome loss">{result.san}</b> isn't checkmate. Try again.</> : null}
 					{done && result.shown ? <>I played <b className="outcome win">{answer}</b>.</> : null}
 					{done && !result.shown ? <><b className="outcome win">{result.san}</b> Checkmate! {same ? 'That\u2019s the move I played.' : `I played ${answer}, but yours works too.`}</> : null}
