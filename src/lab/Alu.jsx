@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import useArrowKeys from '../arrow-keys';
 import { OPERATIONS, alu } from './math';
 
 const BITS = [7, 6, 5, 4, 3, 2, 1, 0];
@@ -40,6 +41,7 @@ export default function Alu() {
 	const [a, setA] = useState(90);
 	const [b, setB] = useState(60);
 	const [op, setOp] = useState('ADD');
+	const arrowKeys = useArrowKeys();
 	const { result, carries, flags } = alu(op, a, b);
 	const symbol = OPERATIONS.find(([name]) => name === op)[1];
 	const lights = [
@@ -50,7 +52,7 @@ export default function Alu() {
 		['Overflow', flags.overflow, 'Wrong if you read the bits as signed numbers, from −128 to 127'],
 	];
 	return (
-		<div className="alu">
+		<div className="alu" data-keys="Arrow keys move, and Space presses" {...arrowKeys}>
 			<div className="alu-ops" role="group" aria-label="Operation">
 				{OPERATIONS.map(([name]) => <button key={name} type="button" aria-pressed={name === op} onClick={() => setOp(name)}>{name}</button>)}
 			</div>
@@ -75,7 +77,7 @@ export default function Alu() {
 				</div>
 			</div>
 			<ul className="lights">
-				{lights.map(([name, on, meaning]) => <li key={name} className={on ? 'on' : ''}><i />{name}{on ? <span className="muted">: {meaning}</span> : null}</li>)}
+				{lights.map(([name, on, meaning]) => <li key={name} className={on ? 'on' : ''}><i />{name}{on ? <span className="muted">: {meaning}</span> : <span className="visually-hidden">: off</span>}</li>)}
 			</ul>
 		</div>
 	);

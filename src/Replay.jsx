@@ -63,6 +63,8 @@ export default function Replay({ game, start = 0 }) {
 		const current = box?.querySelector('[aria-current]');
 		if (current) box.scrollTop = current.offsetTop - box.clientHeight / 2;
 		else if (box) box.scrollTop = 0;
+		// The keyboard focus stays on the current move.
+		if (box?.contains(document.activeElement)) box.querySelector('[tabindex="0"]').focus({ preventScroll: true });
 	}, [at]);
 
 	if (!list) return <p className="muted">This game can't be replayed here. <External href={game.url}>View it on chess.com</External></p>;
@@ -74,7 +76,9 @@ export default function Replay({ game, start = 0 }) {
 		setPlaying(!playing);
 	};
 	const onKeyDown = (e) => {
-		const next = { ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: end }[e.key];
+		if (e.ctrlKey || e.metaKey || e.altKey) return; // Alt and an arrow is Back in the browser
+		const inList = moveList.current.contains(e.target);
+		const next = { ...(inList && { ArrowUp: at - 2, ArrowDown: at + 2 }), ArrowLeft: at - 1, ArrowRight: at + 1, Home: 0, End: end }[e.key];
 		if (next === undefined) return;
 		e.preventDefault();
 		go(next);
@@ -106,7 +110,7 @@ export default function Replay({ game, start = 0 }) {
 					<li key={i}>
 						<span className="muted">{i + 1}.</span>
 						{[2 * i + 1, 2 * i + 2].filter((n) => n <= end).map((n) => (
-							<button key={n} type="button" aria-current={n === at ? 'step' : undefined} onClick={() => go(n)}>{list[n].san}</button>
+							<button key={n} type="button" tabIndex={n === (at || 1) ? 0 : -1} aria-current={n === at ? 'step' : undefined} onClick={() => go(n)}>{list[n].san}</button>
 						))}
 					</li>
 				))}

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import useArrowKeys from '../arrow-keys';
 import { shortestPaths } from './math';
 
 const ROUTERS = { A: [50, 170], B: [170, 65], C: [185, 270], D: [310, 165], E: [330, 40], F: [345, 300], G: [480, 85], H: [470, 235], I: [595, 160] };
@@ -13,6 +14,7 @@ export default function Routing() {
 	const [ends, setEnds] = useState(['A', 'I']);
 	const [down, setDown] = useState([]); // the links that are cut
 	const [trip, setTrip] = useState(null); // how many links the packet has crossed, with a fraction
+	const arrowKeys = useArrowKeys();
 	const [from, to] = ends;
 	const working = LINKS.filter((_, i) => !down.includes(i));
 	const { cost, path } = shortestPaths(Object.keys(ROUTERS), working, from);
@@ -55,29 +57,31 @@ export default function Routing() {
 
 	return (
 		<>
-			<svg className="network" viewBox="0 0 645 340" role="group" aria-label="Nine routers and the links between them">
-				{LINKS.map(([a, b, price], i) => {
-					const [[x1, y1], [x2, y2]] = [ROUTERS[a], ROUTERS[b]];
-					const isDown = down.includes(i);
-					const key = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cut(i); } };
-					return (
-						<g key={a + b} className={`link${isDown ? ' down' : onRoute(a, b) ? ' used' : ''}`} role="button" tabIndex={0} aria-pressed={isDown}
-							aria-label={`Cut the link from ${a} to ${b}, cost ${price}`} onClick={() => cut(i)} onKeyDown={key}>
-							<line className="reach" x1={x1} y1={y1} x2={x2} y2={y2} />
-							<line className="wire" x1={x1} y1={y1} x2={x2} y2={y2} />
-							<circle cx={(x1 + x2) / 2} cy={(y1 + y2) / 2} r="13" />
-							<text x={(x1 + x2) / 2} y={(y1 + y2) / 2}>{isDown ? '×' : price}</text>
+			<div className="network-box" data-keys="Arrow keys move, and Space cuts a link" {...arrowKeys}>
+				<svg className="network" viewBox="0 0 645 340" role="group" aria-label="Nine routers and the links between them">
+					{LINKS.map(([a, b, price], i) => {
+						const [[x1, y1], [x2, y2]] = [ROUTERS[a], ROUTERS[b]];
+						const isDown = down.includes(i);
+						const key = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cut(i); } };
+						return (
+							<g key={a + b} className={`link${isDown ? ' down' : onRoute(a, b) ? ' used' : ''}`} role="button" tabIndex={0} aria-pressed={isDown}
+								aria-label={`Cut the link from ${a} to ${b}, cost ${price}`} onClick={() => cut(i)} onKeyDown={key}>
+								<line className="reach" x1={x1} y1={y1} x2={x2} y2={y2} />
+								<line className="wire" x1={x1} y1={y1} x2={x2} y2={y2} />
+								<circle cx={(x1 + x2) / 2} cy={(y1 + y2) / 2} r="13" />
+								<text x={(x1 + x2) / 2} y={(y1 + y2) / 2}>{isDown ? '×' : price}</text>
+							</g>
+						);
+					})}
+					{Object.entries(ROUTERS).map(([name, [x, y]]) => (
+						<g key={name} className={`router${ends.includes(name) ? ' end' : ''}`}>
+							<circle cx={x} cy={y} r="19" />
+							<text x={x} y={y}>{name}</text>
 						</g>
-					);
-				})}
-				{Object.entries(ROUTERS).map(([name, [x, y]]) => (
-					<g key={name} className={`router${ends.includes(name) ? ' end' : ''}`}>
-						<circle cx={x} cy={y} r="19" />
-						<text x={x} y={y}>{name}</text>
-					</g>
-				))}
-				{packet ? <rect className="packet" x={packet[0] - 10} y={packet[1] - 7} width="20" height="14" rx="3" /> : null}
-			</svg>
+					))}
+					{packet ? <rect className="packet" x={packet[0] - 10} y={packet[1] - 7} width="20" height="14" rx="3" /> : null}
+				</svg>
+			</div>
 			<div className="lab-controls">
 				<p role="status">
 					{route.length ? <><b>{route.join(' → ')}</b>, total cost {cost[to]}.</> : <><b>No route.</b> {to} can't be reached from {from}. Tap a cut link to repair it.</>}

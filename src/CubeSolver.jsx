@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Cube3D from './Cube3D';
+import useArrowKeys from './arrow-keys';
 import content from './content';
 import { COLORS } from './cube';
 import { ORDER, lettersAfter, problem } from './cube-solver';
@@ -18,7 +19,7 @@ export default function CubeSolver({ scramble }) {
 	const [answer, setAnswer] = useState(null); // { letters, solution }
 	const [failed, setFailed] = useState(false);
 	const worker = useRef(null);
-	const net = useRef(null);
+	const arrowKeys = useArrowKeys();
 	const painting = useRef(null); // what a drag puts on the stickers it crosses
 
 	const text = letters.join('');
@@ -52,7 +53,7 @@ export default function CubeSolver({ scramble }) {
 		e.preventDefault();
 		paint(i, color || null);
 		if (color) setBrush(color);
-		const all = [...net.current.querySelectorAll('button')];
+		const all = [...arrowKeys.ref.current.querySelectorAll('button')];
 		all[all.indexOf(e.currentTarget) + (color ? 1 : -1)]?.focus();
 	};
 
@@ -70,7 +71,7 @@ export default function CubeSolver({ scramble }) {
 							</button>
 						))}
 					</div>
-					<div className="paint-net" ref={net}>
+					<div className="paint-net" role="group" aria-label="The cube, unfolded" data-keys="Arrow keys move, and a color’s first letter paints" {...arrowKeys}>
 						{[...ORDER].map((face, f) => (
 							<div key={face} role="group" aria-label={SIDES[face]} style={{ gridColumn: `${PLACE[face][0] + 1} / span 3`, gridRow: `${PLACE[face][1] + 1} / span 3` }}>
 								{letters.slice(f * 9, f * 9 + 9).map((c, k) => {

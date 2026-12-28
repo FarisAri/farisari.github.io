@@ -3,6 +3,7 @@ import Cube3D from './Cube3D';
 import CubeSolver from './CubeSolver';
 import Page from './Page';
 import SolveChart from './SolveChart';
+import useArrowKeys from './arrow-keys';
 import content from './content';
 import { changeList, useSavedList } from './saved-list';
 import { COLORS, averages, countdown, format, inspectionPenalty, scramble, stickers, total } from './cube';
@@ -29,6 +30,7 @@ export default function Cube() {
 	const [moves, setMoves] = useState(null); // made in the browser, so everyone gets a different one
 	const [flat, setFlat] = useState(false); // the unfolded picture instead of the 3D cube
 	const solves = useSavedList(STORAGE);
+	const arrowKeys = useArrowKeys({ inOrder: true });
 	const [picked, setPicked] = useState(null); // the solve chosen from the list, by its "at"; null is the latest
 	const [deleted, setDeleted] = useState(null); // the last solve deleted, for Undo
 	const [fresh, setFresh] = useState(null); // the "at" of the last solve made on this visit
@@ -252,7 +254,7 @@ export default function Cube() {
 						{flat ? <CubeNet moves={moves || []} /> : <Cube3D key={moves ? moves.join('') : ''} moves={moves || []} />}
 					</div>
 					<div className="panel">
-						<table className="cube-stats">
+						<table className="cube-stats" aria-label="Latest and best times">
 							<thead><tr><td /><th scope="col">Latest</th><th scope="col">Best</th></tr></thead>
 							<tbody>
 								{stats.map(({ name, now, best }) => <tr key={name}><th scope="row">{name}</th><td>{format(now)}</td><td>{format(best)}</td></tr>)}
@@ -260,13 +262,15 @@ export default function Cube() {
 						</table>
 						{last ? (
 							<>
-								<ol className="solves" aria-label="Solves, newest first">
-									{listed.map((s) => (
-										<li key={s.at}>
-											<button type="button" aria-pressed={s === chosen} onClick={() => setPicked(s.at)}>{format(total(s))}{s.penalty === '+2' ? '+' : ''}</button>
-										</li>
-									))}
-								</ol>
+								<div data-keys="Arrow keys move">
+									<ol className="solves" aria-label="Solves, newest first" {...arrowKeys}>
+										{listed.map((s, i) => (
+											<li key={s.at}>
+												<button type="button" aria-pressed={s === chosen} onClick={() => setPicked(s.at)}>{format(total(s))}{s.penalty === '+2' ? '+' : ''}<span className="visually-hidden">, solve {solves.length - i}</span></button>
+											</li>
+										))}
+									</ol>
+								</div>
 								{solves.length > SHOWN ? <button type="button" className="link-button" onClick={() => setShowAll(!showAll)}>{showAll ? `Show the latest ${SHOWN}` : `Show all ${solves.length}`}</button> : null}
 								<div className="solve">
 									<p><b>Solve {solves.indexOf(chosen) + 1}</b> <span className="muted">{new Date(chosen.at).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}</span></p>
