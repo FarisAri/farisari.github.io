@@ -361,6 +361,7 @@ export default function Chess() {
 	const username = content.chess.username;
 	const [games, setGames] = useState(null);
 	const [error, setError] = useState(null);
+	const [asOf, setAsOf] = useState(null); // set when these are saved games, because chess.com didn't answer
 	const [progress, setProgress] = useState(null); // [months loaded, months in all]
 	const [picked, setPicked] = useState(null);
 	const replay = useRef(null);
@@ -373,7 +374,7 @@ export default function Chess() {
 	const load = () => {
 		setError(null);
 		setProgress(null);
-		loadGames(username, (done, all) => setProgress([done, all])).then(setGames).catch(setError);
+		loadGames(username, (done, all) => setProgress([done, all])).then((loaded) => { setGames(loaded.games); setAsOf(loaded.asOf); }).catch(setError);
 	};
 	useEffect(load, [username]); // eslint-disable-line
 
@@ -397,6 +398,7 @@ export default function Chess() {
 					<div className="buttons retry"><button type="button" className="button" onClick={load}>Try again</button></div>
 				</div>
 			) : null}
+			{asOf ? <p className="muted chess-note" role="status">chess.com didn't answer, so these are my games up to {fmtDate(new Date(asOf))}.</p> : null}
 			{!games && !error ? <div role="status" className="loading"><span className="spinner" />Loading games from chess.com…{progress ? <span aria-hidden="true">{progress[0]} of {progress[1]} months</span> : null}</div> : null}
 			{games ? (
 				<div className="chess stack">
