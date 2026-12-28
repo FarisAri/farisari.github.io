@@ -484,6 +484,24 @@ button.bit:hover { border-color: var(--accent); }
 .inspect input { width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--accent); }
 .cube-side { display: grid; gap: 1rem; }
 .cube-net { display: block; width: 100%; max-width: 22rem; aspect-ratio: 12.9 / 9.6; margin: 0 auto; }
+.cube-solver { margin-top: 1rem; }
+.cube-solver h2 { margin-bottom: 0.35rem; }
+.cube-solver > .muted { max-width: 65ch; margin-bottom: 1rem; }
+.cube-solver .cube-side { gap: 1.25rem 2rem; }
+.cube-solver .cube-side > div { min-width: 0; }
+.brushes { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.6rem, 1fr)); gap: 0.4rem; max-width: 24rem; }
+.brushes button { background: none; display: flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.5rem; border: 1px solid var(--border); border-radius: 6px; cursor: pointer; }
+.brushes button[aria-pressed='true'] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); font-weight: 600; }
+.brushes i { flex: none; width: 1rem; height: 1rem; border: 1px solid #1b1720; border-radius: 3px; }
+.brushes .muted { margin-left: auto; font-weight: 400; font-variant-numeric: tabular-nums; }
+.paint-net { display: grid; grid-template-columns: repeat(12, 1fr); aspect-ratio: 4 / 3; max-width: 24rem; margin: 0.9rem 0; user-select: none; -webkit-user-select: none; }
+.paint-net > div { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 2px; margin: 2px; }
+.paint-net button, .paint-net span { border: 1.5px solid #1b1720; border-radius: 4px; background: var(--background); }
+.paint-net button { padding: 0; min-width: 0; border-color: var(--muted); cursor: pointer; touch-action: manipulation; }
+.paint-net button[style] { border-color: #1b1720; }
+.paint-net button.wrong { position: relative; z-index: 1; outline: 3px solid var(--loss); outline-offset: 0; }
+@media (max-width: 24em) { .paint-net { margin-inline: -0.9rem; } }
+.solution { overflow-wrap: break-word; margin: 0.35rem 0 0.75rem; font-size: 1.1rem; font-weight: 600; word-spacing: 0.35em; }
 .cube-3d { display: block; width: 100%; max-width: 19rem; margin: 0 auto; cursor: grab; touch-action: none; }
 .cube-3d:active { cursor: grabbing; }
 .cube-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem; }
@@ -536,7 +554,7 @@ button.bit:hover { border-color: var(--accent); }
 		forced-color-adjust: none; background: Highlight !important; color: HighlightText !important;
 	}
 	[aria-pressed='true'] span, nav a[aria-current] .icon { color: inherit !important; }
-	.board, .bar, .key i, .key span::before, .legend i, .lights i, .fourier { forced-color-adjust: none; }
+	.paint-net button, .paint-net span, .brushes i, .board, .bar, .key i, .key span::before, .legend i, .lights i, .fourier { forced-color-adjust: none; }
 	:where(main svg:not(.icon)) { forced-color-adjust: none; background: var(--panel); }
 }
 

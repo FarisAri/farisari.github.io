@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Cube3D from './Cube3D';
+import CubeSolver from './CubeSolver';
 import Page from './Page';
 import SolveChart from './SolveChart';
 import content from './content';
@@ -236,6 +237,7 @@ export default function Cube() {
 				</div>
 				{solves.length >= 5 ? <div className="panel"><h2>Your times</h2><SolveChart solves={solves.slice(-100)} first={Math.max(1, solves.length - 99)} /></div> : null}
 			</div>
+			<CubeSolver scramble={moves} />
 		</Page>
 	);
 }

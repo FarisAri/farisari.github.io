@@ -15,7 +15,7 @@ Built with React and Vite. `npm run build` writes every page as complete HTML (`
 - Links from a course, book or resume entry to a demo: `demos` and `demo` in `src/content.js`
 - Lab page: text under `lab` in `src/content.js`, demos in `src/lab`
 - Chess page: `src/Chess.jsx`. The computer opponent is in `src/chess-engine`
-- Cube page: `src/Cube.jsx`, with the scrambles, moves and averages in `src/cube.js`, the 3D cube in `src/Cube3D.jsx`, and the chart of times in `src/SolveChart.jsx`
+- Cube page: `src/Cube.jsx`, with the scrambles, moves and averages in `src/cube.js`, the 3D cube in `src/Cube3D.jsx`, the chart of times in `src/SolveChart.jsx`, and the solver in `src/CubeSolver.jsx` and `src/cube-solver.js`
 - Colors, light and dark: the top of `src/index.css`
 
 ## Tests
