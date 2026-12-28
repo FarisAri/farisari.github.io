@@ -104,6 +104,30 @@ export function alu(op, a, b) {
 	return { result, carries, flags };
 }
 
+// A resistor, an inductor and a capacitor in series (ohms, henries, farads), switched onto a source.
+// "at" gives the capacitor's voltage after t seconds, as a share of the source's.
+export function rlc(R, L, C) {
+	const natural = 1 / Math.sqrt(L * C); // how fast it would swing with no resistor, in radians per second
+	const decay = R / (2 * L);
+	const damping = decay / natural;
+	const critical = 2 * Math.sqrt(L / C); // the resistance that only just stops the overshoot
+	const about = { natural, damping, critical };
+	if (Math.abs(damping - 1) < 0.01) {
+		return { ...about, kind: 'critical', peak: 1, slowest: 1 / natural, at: (t) => 1 - (1 + natural * t) * Math.exp(-natural * t) };
+	}
+	if (damping < 1) {
+		const w = Math.sqrt(natural ** 2 - decay ** 2);
+		return {
+			...about, kind: 'under', slowest: 1 / decay,
+			peak: 1 + Math.exp((-decay * Math.PI) / w),
+			at: (t) => 1 - Math.exp(-decay * t) * (Math.cos(w * t) + (decay / w) * Math.sin(w * t)),
+		};
+	}
+	const fast = -decay - Math.sqrt(decay ** 2 - natural ** 2);
+	const slow = natural ** 2 / fast; // the same as -decay + the root, without losing digits
+	return { ...about, kind: 'over', peak: 1, slowest: -1 / slow, at: (t) => 1 + (slow * Math.exp(fast * t) - fast * Math.exp(slow * t)) / (fast - slow) };
+}
+
 // ---------- Graphs ----------
 
 // Kruskal's algorithm. Returns every line it looks at, in order: { a, b, length, taken }.

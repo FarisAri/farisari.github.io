@@ -1,11 +1,12 @@
 import Page from '../Page';
 import content from '../content';
 import Alu from './Alu';
+import Circuit from './Circuit';
 import Fourier from './Fourier';
 import Matrix from './Matrix';
 import SpanningTree from './SpanningTree';
 
-const demos = [['fourier', Fourier], ['matrix', Matrix], ['alu', Alu], ['mst', SpanningTree]];
+const demos = [['fourier', Fourier], ['matrix', Matrix], ['circuit', Circuit], ['alu', Alu], ['mst', SpanningTree]];
 
 export default function Lab() {
 	return (

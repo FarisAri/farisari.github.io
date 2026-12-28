@@ -72,7 +72,7 @@ const content = {
 	// The Lab page. The demos are in src/lab.
 	lab: {
 		title: "Lab",
-		intro: "Four things I study, turned into something you can play with: signals, matrices, circuits, and graphs.",
+		intro: "Some of what I study, turned into things you can play with: signals, matrices, circuits, and graphs.",
 		fourier: {
 			title: "Draw with circles",
 			text: "Draw any shape in one stroke. The discrete Fourier transform splits it into circles, each turning at its own steady speed, and together they draw it again. Use fewer circles to see what gets lost.",
@@ -80,6 +80,10 @@ const content = {
 		matrix: {
 			title: "What a matrix does",
 			text: "A 2×2 matrix moves the whole plane at once. Its columns say where the two arrows land, and everything else follows. Drag the arrows, or type your own numbers.",
+		},
+		circuit: {
+			title: "RLC circuit",
+			text: "When the switch closes, the capacitor charges. The inductor makes it overshoot and swing, and the resistor calms it down. Move the sliders to change how the voltage settles.",
 		},
 		alu: {
 			title: "8-bit ALU",
@@ -113,6 +117,7 @@ const content = {
 		// Courses with something to play with on this site.
 		demos: {
 			"ECE 200": "/lab#fourier",
+			"ECE 201": "/lab#circuit",
 			"ECE 204": "/lab#alu",
 			"MTH 341": "/lab#matrix",
 			"CS 325": "/lab#mst",
