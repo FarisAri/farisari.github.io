@@ -196,10 +196,11 @@ class OutOfTime extends Error {}
 const promising = (m) => (m.taken ? 10 * VALUE[Math.abs(m.taken)] - VALUE[Math.abs(m.piece)] / 10 : 0) + m.promotion * 900;
 const sorted = (moves) => moves.sort((a, b) => promising(b) - promising(a));
 
-// The best move found in the given time: deeper and deeper until it runs out.
+// The best move found in the given time: deeper and deeper until it runs out. Gives { move, score }, where the
+// score is for the side to move and a pawn is worth 100.
 // "seen" holds the keys of earlier positions, so a winning side doesn't go in circles.
 // "slip" makes it misjudge every move by up to that much, where a pawn is worth 100.
-export function think(p, { time = 700, depth = 12, seen = new Set(), slip = 0, random = Math.random } = {}) {
+export function study(p, { time = 700, depth = 12, seen = new Set(), slip = 0, random = Math.random } = {}) {
 	const deadline = performance.now() + time;
 	let count = 0;
 
@@ -244,9 +245,10 @@ export function think(p, { time = 700, depth = 12, seen = new Set(), slip = 0, r
 	};
 
 	let order = sorted(legalMoves(p));
-	let choice = order[0] || null;
+	if (!order.length) return { move: null, score: inCheck(p) ? -MATE : 0 };
+	let choice = order[0], value = judge(p);
 	try {
-		for (let d = 1; d <= depth && order.length > 1; d++) {
+		for (let d = 1; d <= depth; d++) {
 			let best = -Infinity;
 			const scores = new Map();
 			for (const m of order) {
@@ -255,7 +257,7 @@ export function think(p, { time = 700, depth = 12, seen = new Set(), slip = 0, r
 				try { score = seen.has(key(p)) ? 0 : -search(d - 1, 1, -Infinity, slip ? Infinity : -best); } finally { unmake(p, m, before); }
 				if (slip) score += random() * slip;
 				scores.set(m, score);
-				if (score > best) { best = score; choice = m; }
+				if (score > best) { best = score; choice = m; value = score; }
 			}
 			// Stable sort: the best so far goes first, which makes the next, deeper look much faster.
 			order = [choice, ...order.filter((m) => m !== choice).sort((a, b) => scores.get(b) - scores.get(a))];
@@ -264,7 +266,44 @@ export function think(p, { time = 700, depth = 12, seen = new Set(), slip = 0, r
 	} catch (e) {
 		if (!(e instanceof OutOfTime)) throw e;
 	}
-	return choice;
+	return { move: choice, score: value };
+}
+
+export const think = (p, options) => study(p, options).move;
+
+// ---------- Looking back ----------
+
+// How likely a side is to win from here, from 0 to 1, with the formula behind chess ratings.
+const chance = (score) => 1 / (1 + 10 ** (-score / 400));
+const BIG = 0.2; // a smaller loss than this doesn't count
+const LOOKS = 8; // how many moves get a second, deeper look
+
+// The move that hurt its side's chances the most, as { ply, better, reply }: which move of the game it was, counted
+// for both sides, the move that was better, and the best answer to the mistake. Null when no move cost much,
+// so losing a queen in a game that is already lost isn't one. When White or Black lost the game ("loser" is
+// 'w' or 'b'), it is one of theirs.
+// "tell" is called with how much is done, from 0 to 1.
+export function turningPoint(moves, loser, tell = () => {}) {
+	const p = position();
+	const spots = [{ ...p, board: p.board.slice(), kings: { ...p.kings } }];
+	for (const san of moves) {
+		make(p, readMove(p, san));
+		spots.push({ ...p, board: p.board.slice(), kings: { ...p.kings } });
+	}
+	// A move is judged by the best that could be had before it, and by what was left after it.
+	const cost = (before, after) => chance(before.score) - chance(-after.score);
+	const steps = spots.length + 2 * LOOKS;
+	const quick = spots.map((spot, i) => { tell(i / steps); return study(spot, { depth: 3, time: 100 }); });
+	const found = moves.map((_, i) => ({ i, cost: cost(quick[i], quick[i + 1]) }))
+		.filter(({ i }) => !loser || 'wb'[i % 2] === loser)
+		.sort((a, b) => b.cost - a.cost).slice(0, LOOKS).filter((x) => x.cost > BIG / 2)
+		.map(({ i }, n) => {
+			tell((spots.length + 2 * n) / steps);
+			const before = study(spots[i], { depth: 6, time: 1000 }), after = study(spots[i + 1], { depth: 5, time: 1000 });
+			return { ply: i + 1, cost: cost(before, after), better: before.move, reply: after.move };
+		})
+		.sort((a, b) => b.cost - a.cost)[0];
+	return found && found.cost >= BIG ? found : null;
 }
 
 // ---------- Known moves ----------

@@ -39,6 +39,19 @@ function Leads({ list, at, onPick }) {
 	);
 }
 
+// Asks the small engine which move changed the game most. "tell" gets { done } while it looks, and then { found } or { failed }.
+function lookForTurn(sans, loser, tell) {
+	const worker = new Worker(new URL('./chess-engine/worker.js', import.meta.url), { type: 'module' });
+	const end = (answer) => { worker.terminate(); tell(answer); };
+	worker.onerror = () => end({ failed: true });
+	worker.onmessage = ({ data }) => { if (data.done !== undefined) tell(data); else end(data); };
+	worker.postMessage({ review: sans, loser });
+	return () => worker.terminate();
+}
+
+// "14… Bh7", for the move that comes after the first n - 1.
+const numbered = (n, san) => `${Math.ceil(n / 2)}${n % 2 ? '.' : '…'}\u00a0${san}`;
+
 // "start" is the move to open at, counted for both sides. "yours" is for a game that the visitor played.
 export default function Replay({ game, start = 0, yours = false }) {
 	const list = useMemo(() => {
@@ -49,6 +62,10 @@ export default function Replay({ game, start = 0, yours = false }) {
 	const [note, setNote] = useState('');
 	const [playing, setPlaying] = useState(false);
 	const moveList = useRef(null);
+	const [turning, setTurning] = useState(null); // what the engine has said so far
+	const stopLooking = useRef(null);
+	const turnNote = useRef(null);
+	useEffect(() => () => stopLooking.current?.(), []);
 
 	useEffect(() => {
 		if (!playing) return undefined;
@@ -85,7 +102,26 @@ export default function Replay({ game, start = 0, yours = false }) {
 	};
 
 	const { board, from, to, san, words, lead: ahead } = list[at];
-	const moveName = (n) => `${Math.ceil(n / 2)}${n % 2 ? '.' : '…'} ${list[n].san}`;
+	const moveName = (n) => numbered(n, list[n].san);
+	const findTurn = () => {
+		const sans = game.moves.split(' ');
+		// A game that a visitor played here only says who lost when it ended with checkmate.
+		const lost = game.outcome ? { win: false, loss: true }[game.outcome] : undefined;
+		const loser = sans[end - 1].endsWith('#') ? 'wb'[end % 2] : lost === undefined ? undefined : lost === game.white ? 'w' : 'b';
+		setTurning({ done: 0 });
+		turnNote.current.focus({ preventScroll: true }); // the button that was pressed is gone
+		stopLooking.current = lookForTurn(sans, loser, (answer) => {
+			if (!answer.found) { setTurning(answer); return; }
+			const { ply, better, reply } = answer.found;
+			const rules = new Rules();
+			sans.slice(0, ply - 1).forEach((move) => rules.move(move));
+			const best = rules.move(better).san;
+			rules.undo();
+			rules.move(sans[ply - 1]);
+			setTurning({ ply, better: numbered(ply, best), reply: reply && numbered(ply + 1, rules.move(reply).san) });
+			go(ply);
+		});
+	};
 
 	return (
 		<div className="replay" onKeyDown={onKeyDown}>
@@ -101,6 +137,13 @@ export default function Replay({ game, start = 0, yours = false }) {
 				<p className="replay-words">{words || 'Press Play, or choose a move.'}</p>
 				<Leads list={list} at={at} onPick={go} />
 				<p className="muted small-text">{ahead === 0 ? 'Even in pieces.' : `${yours ? 'You’re' : 'I’m'} ${ahead > 0 ? 'ahead' : 'behind'} by ${Math.abs(ahead)} in pieces.`} A pawn counts as 1, a knight or bishop 3, a rook 5, and a queen 9.</p>
+				<div className="turning small-text" role="status" tabIndex={-1} ref={turnNote}>
+					{!turning ? (end > 1 ? <button type="button" className="link-button" onClick={findTurn}>Find the turning point</button> : null)
+						: turning.failed ? 'The computer couldn’t start in this browser.'
+							: turning.done !== undefined ? <>Looking through the game… <span aria-hidden="true">{Math.round(turning.done * 100)}%</span></>
+								: turning.ply ? <>The turning point was <button type="button" className="link-button" onClick={() => go(turning.ply)}>{moveName(turning.ply)}</button>{turning.reply ? `, which allows ${turning.reply}` : ''}. {turning.better} was better. <span className="muted">That’s from the small engine on this page, which can be wrong.</span></>
+									: 'No single move turned this game, as far as the small engine on this page can see.'}
+				</div>
 				{game.url ? (
 					<p className="small-text"><button type="button" className="link-button" onClick={async () => setNote(await shareLink(gameHash(game.url, at)))}>{at ? 'Share this moment' : 'Share this game'}</button> <span className="muted" role="status">{note}</span></p>
 				) : null}
