@@ -398,7 +398,7 @@ export default function Cube() {
 						<input ref={file} type="file" accept=".csv,.txt,text/csv,text/plain" hidden onChange={load} />
 					</div>
 				</div>
-				{solves.length >= 5 ? <div className="panel"><h2>Your times</h2><SolveChart solves={solves.slice(-100)} first={Math.max(1, solves.length - 99)} /></div> : null}
+				{solves.length >= 5 ? <div className="panel"><SolveChart solves={solves} /></div> : null}
 			</div>
 			<CubeSolver scramble={moves} />
 		</Page>

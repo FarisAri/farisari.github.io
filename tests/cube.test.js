@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { average, countdown, format, inspectionPenalty, inWords, leftOut, place, scramble, stickers, turn } from '../src/cube.js';
+import { average, countdown, format, groups, inspectionPenalty, inWords, leftOut, place, scramble, stickers, turn } from '../src/cube.js';
 
 const net = (moves) => stickers(moves.split(' ').filter(Boolean).map((m) => m.replace("'", '\u2019')))
 	.map((s) => `${s.face}${s.row}${s.col}${s.color}`).sort().join(' ');
@@ -81,4 +81,16 @@ test('moves in words', () => {
 	assert.equal(inWords('U\u2019'), 'top side, counterclockwise');
 	assert.equal(inWords('B2'), 'back side, half turn');
 	for (const move of scramble()) assert.match(inWords(move), /^(top|bottom|front|back|right|left) side, (clockwise|counterclockwise|half turn)$/);
+});
+
+test('groups of solves show how times change', () => {
+	const solves = Array.from({ length: 103 }, (_, i) => ({ ms: 20000 - 100 * i, at: i }));
+	const list = groups(solves, 50);
+	assert.equal(list.length, 34); // the one left over joins the first group
+	assert.deepEqual([list[0].start, list[0].end, list[1].start], [0, 3, 4]);
+	assert.deepEqual(groups(solves, 50, 10).map(({ start }) => start), [0, 13, 23, 33, 43, 53, 63, 73, 83, 93]);
+	assert.equal(list.at(-1).end, 102);
+	assert.deepEqual(groups(solves.slice(0, 5), 1), [{ start: 0, end: 4, low: 19700, middle: 19800, high: 19900 }]);
+	assert.equal(groups([{ ms: 9000, penalty: 'DNF' }], 1)[0].middle, null);
+	assert.equal(groups([{ ms: 9000, penalty: 'DNF' }, { ms: 9000, penalty: '+2' }], 1)[0].middle, 11000);
 });

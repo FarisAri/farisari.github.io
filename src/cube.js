@@ -121,6 +121,26 @@ export function averages(solves, n) {
 	return { now, best, bestEnd: all.indexOf(best) + n - 1, isNew: all.length > 1 && now < before };
 }
 
+// The solves in groups of the same size, oldest first, to see how the times change over years: at most "most" groups,
+// of at least "least" solves. Each has the places of its first and last solve, the middle time, and where the middle
+// half of the times starts and ends. DNFs aren't counted, and a group with nothing else has null times. The size of
+// the first group can differ, because it takes what is left over.
+export function groups(solves, most, least = 1) {
+	const size = Math.max(least, Math.ceil(solves.length / most));
+	const list = [];
+	for (let start, end = solves.length; end > 0; end = start) {
+		start = end - size < size / 2 ? 0 : end - size;
+		const times = solves.slice(start, end).map(total).filter(Number.isFinite).sort((a, b) => a - b);
+		const part = (share) => {
+			if (!times.length) return null;
+			const at = share * (times.length - 1), below = Math.floor(at);
+			return times[below] + (at - below) * (times[Math.ceil(at)] - times[below]);
+		};
+		list.unshift({ start, end: end - 1, low: part(0.25), middle: part(0.5), high: part(0.75) });
+	}
+	return list;
+}
+
 export function format(ms) {
 	if (ms == null) return '–';
 	if (ms === Infinity) return 'DNF';
