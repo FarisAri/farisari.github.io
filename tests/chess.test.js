@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Chess } from 'chess.js';
-import { findGames, gameHash, parseGameHash, lead, loadGames, moveText, openingName } from '../src/chess-data.js';
+import { findGames, gameHash, parseGameHash, parsePuzzleHash, puzzleHash, lead, loadGames, moveText, openingName } from '../src/chess-data.js';
 
 const link = (slug) => openingName(`https://www.chess.com/openings/${slug}`);
 
@@ -112,6 +112,13 @@ test('a shared link names a game and a move', () => {
 	assert.deepEqual(parseGameHash(gameHash('https://www.chess.com/game/live/123', 20)), { id: '123', ply: 20 });
 	assert.deepEqual(parseGameHash('#watch=123'), { id: '123', ply: 0 });
 	for (const hash of ['', '#watch', '#watch=', '#watch=abc', '#watch=1-x', '#play']) assert.equal(parseGameHash(hash), null);
+});
+
+test('a link to a puzzle names its game and length', () => {
+	const url = 'https://www.chess.com/game/live/123';
+	assert.deepEqual(parsePuzzleHash(puzzleHash(url, 1)), { id: '123', length: 1 });
+	assert.deepEqual(parsePuzzleHash(puzzleHash(url, 2)), { id: '123', length: 2 });
+	for (const hash of ['', '#puzzles', '#puzzles=', '#puzzles=abc', '#puzzles=1-3', '#watch=1']) assert.equal(parsePuzzleHash(hash), null);
 });
 
 test('games are found by opponent or opening, newest first', () => {

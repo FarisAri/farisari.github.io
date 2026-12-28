@@ -46,6 +46,13 @@ export function parseGameHash(hash) {
 	return id ? { id, ply: Number(ply || 0) } : null;
 }
 
+// The same for a puzzle from the end of a game: "#puzzles=123456", or "#puzzles=123456-2" for one of two moves.
+export const puzzleHash = (url, length) => `#puzzles=${url.split('/').pop()}${length === 2 ? '-2' : ''}`;
+export function parsePuzzleHash(hash) {
+	const [, id, two] = hash.match(/^#puzzles=(\d+)(-2)?$/) || [];
+	return id ? { id, length: two ? 2 : 1 } : null;
+}
+
 // The games whose opponent or opening has these words in it, newest first. Accents, apostrophes and
 // capitals don't matter.
 const plain = (text) => (text || '').normalize('NFD').replace(/[\u0300-\u036f'\u2019]/g, '').replace(/[-\u2013]/g, ' ').toLowerCase().trim();
