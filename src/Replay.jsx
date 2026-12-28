@@ -1,12 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Chess as Rules } from 'chess.js';
+import Board from './Board';
 import External from './External';
 
 // Plays a finished game back on a board. Loaded only when the Chess page needs it.
-// Pieces: "Chessnut" by Alexis Luengas (Apache License 2.0), see static/pieces.
-const PIECES = import.meta.glob('./static/pieces/*.svg', { eager: true, query: '?url', import: 'default' });
-const NAMES = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
-
 // Every position of the game, starting with the first: { board, from, to, san }.
 function positions(moves) {
 	const game = new Rules();
@@ -57,26 +54,12 @@ export default function Replay({ game }) {
 	};
 
 	const { board, from, to, san } = list[at];
-	// Shown from Faris's side of the board.
-	const rows = game.white ? board : board.slice().reverse().map((row) => row.slice().reverse());
-	const squareName = (r, c) => (game.white ? 'abcdefgh'[c] + (8 - r) : 'abcdefgh'[7 - c] + (r + 1));
 	const moveName = (n) => `${Math.ceil(n / 2)}${n % 2 ? '.' : '…'} ${list[n].san}`;
 
 	return (
 		<div className="replay" onKeyDown={onKeyDown}>
 			<div>
-				<div className="board" role="img" aria-label={at ? `Position after ${moveName(at)}` : 'Starting position'}>
-					{rows.map((row, r) => row.map((piece, c) => {
-						const name = squareName(r, c);
-						return (
-							<div key={name} className={`square ${(r + c) % 2 ? 'dark' : ''} ${name === from || name === to ? 'moved' : ''}`}>
-								{piece ? <img src={PIECES[`./static/pieces/${piece.color}${piece.type.toUpperCase()}.svg`]} alt={`${piece.color === 'w' ? 'White' : 'Black'} ${NAMES[piece.type]}`} /> : null}
-								{c === 0 ? <span className="rank">{name[1]}</span> : null}
-								{r === 7 ? <span className="file">{name[0]}</span> : null}
-							</div>
-						);
-					}))}
-				</div>
+				<Board board={board} white={game.white} marked={[from, to]} label={at ? `Position after ${moveName(at)}` : 'Starting position'} />
 				<div className="replay-controls" role="group" aria-label="Replay">
 					<button type="button" onClick={() => go(0)} disabled={at === 0} aria-label="First move">⏮&#xFE0E;</button>
 					<button type="button" onClick={() => go(at - 1)} disabled={at === 0} aria-label="Previous move">◀&#xFE0E;</button>

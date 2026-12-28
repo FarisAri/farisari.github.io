@@ -5,6 +5,7 @@ import { loadGames } from './chess-data';
 import content from './content';
 
 const Replay = lazy(() => import('./Replay'));
+const Puzzle = lazy(() => import('./Puzzle'));
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const HEAT = [0, 1, 2, 3, 4].map((n) => `var(--heat-${n})`);
@@ -285,6 +286,19 @@ function GameReplay({ games, picked, onPick, panel }) {
 	);
 }
 
+function Puzzles({ games }) {
+	const mates = games.filter((g) => g.outcome === 'win' && g.reason === 'checkmate' && g.moves);
+	if (mates.length === 0) return null;
+	return (
+		<section className="panel">
+			<h2>Find the checkmate</h2>
+			<Suspense fallback={<div className="loading replay-loading"><span className="spinner" />Setting up the board…</div>}>
+				<Puzzle games={mates} />
+			</Suspense>
+		</section>
+	);
+}
+
 function OpeningList({ title, games }) {
 	const byName = {};
 	games.forEach((g) => { (byName[g.opening] = byName[g.opening] || []).push(g); });
@@ -356,6 +370,7 @@ export default function Chess() {
 						<Heatmap games={games} onWatch={watch} />
 					</section>
 					<GameReplay games={games} picked={picked} onPick={setPicked} panel={replay} />
+					<Puzzles games={games} />
 					<section className="panel"><Rating games={games} /></section>
 					<Openings games={games} />
 				</div>

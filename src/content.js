@@ -40,7 +40,8 @@ const content = {
 			"/coursework": "Courses I've taken, term by term",
 			"/projects": "Things I've built",
 			"/reading": "Books, articles, and papers",
-			"/chess": "Watch my games, move by move",
+			"/lab": "Signals, circuits, and graphs",
+			"/chess": "Watch my games, solve my mates",
 			"/cube": "Speedcubing timer and scrambles",
 			"/geometry": "Curved surfaces in 3D, live",
 			"/resume": "Experience, projects, and skills",
@@ -63,6 +64,24 @@ const content = {
 	// The Chess page (linked from About) loads games for this chess.com account.
 	chess: {
 		username: "eudoxusOne",
+	},
+
+	// The Lab page. The demos are in src/lab.
+	lab: {
+		title: "Lab",
+		intro: "Three things I study, turned into something you can play with: signals, circuits, and graphs.",
+		fourier: {
+			title: "Draw with circles",
+			text: "Draw any shape in one stroke. The discrete Fourier transform splits it into circles, each turning at its own steady speed, and together they draw it again. Use fewer circles to see what gets lost.",
+		},
+		alu: {
+			title: "8-bit ALU",
+			text: "The part of a processor that does the arithmetic. I helped build one in SystemVerilog and ran it on an FPGA; this is a small version for the browser. Flip the bits and pick an operation.",
+		},
+		mst: {
+			title: "Minimum spanning tree",
+			text: "The shortest way to connect every point. Kruskal's algorithm takes the shortest line left, and skips it if it would close a loop. Click the board to add your own points.",
+		},
 	},
 
 	cube: {
