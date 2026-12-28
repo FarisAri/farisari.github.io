@@ -210,3 +210,36 @@ export function solve(letters, patience = 400) {
 	for (let depth = 0; !done && (!best || depth < best.length); depth++) first(twist, flip, middle, depth, -1);
 	return best.map((m) => MOVES[m]);
 }
+
+// ---------- Scrambles ----------
+
+const shuffled = (size, random) => {
+	const list = Array.from({ length: size }, (_, i) => i);
+	for (let i = size - 1; i > 0; i--) {
+		const j = Math.floor(random() * (i + 1));
+		[list[i], list[j]] = [list[j], list[i]];
+	}
+	return list;
+};
+
+// The 54 letters of a random cube, with each of the 43 quintillion that can be solved equally likely.
+export function randomCube(random = Math.random) {
+	const corners = shuffled(8, random), edges = shuffled(12, random);
+	if (odd(corners) !== odd(edges)) [edges[0], edges[1]] = [edges[1], edges[0]];
+	const twists = digits(Math.floor(random() * 2187), 3, 7), flips = digits(Math.floor(random() * 2048), 2, 11);
+	const letters = [...ORDER].flatMap((face) => Array(9).fill(face));
+	const paint = (places, colors, which, turned) => places.forEach((place, i) => place.forEach((_, k) => {
+		letters[place[(k + turned[i]) % place.length]] = colors[which[i]][k];
+	}));
+	paint(CORNERS, CORNER_COLORS, corners, twists);
+	paint(EDGES, EDGE_COLORS, edges, flips);
+	return letters.join('');
+}
+
+export const opposite = (move) => (move[1] === '2' ? move : move.length > 1 ? move[0] : `${move}\u2019`);
+
+// Moves that lead to a random cube, as in competitions: the way to solve it, backwards.
+// https://www.worldcubeassociation.org/regulations/#4b3
+export function randomScramble(random = Math.random, patience = 250) {
+	return solve(randomCube(random), patience).reverse().map(opposite);
+}
