@@ -10,6 +10,9 @@ const demos = [['fourier', Fourier], ['matrix', Matrix], ['alu', Alu], ['mst', S
 export default function Lab() {
 	return (
 		<Page title={content.lab.title} intro={content.lab.intro}>
+			<nav className="filters" aria-label="Demos">
+				{demos.map(([key]) => <a key={key} href={`#${key}`}>{content.lab[key].title}</a>)}
+			</nav>
 			<div className="stack">
 				{demos.map(([key, Demo]) => (
 					<section className="panel lab" key={key} id={key}>
