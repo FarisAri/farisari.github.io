@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { rlc } from './math';
+import Share from './Share';
 
 const SOURCE = 5; // volts
 const TOP = 10; // the highest the capacitor can ever reach is twice the source
@@ -108,6 +109,8 @@ const PARTS = [
 	['C', 'µF', 5, 100, 0.5],
 ];
 
+const LIMITS = PARTS.map(([, , min, max]) => [min, max]);
+
 export default function Circuit() {
 	const [parts, setParts] = useState({ R: 10, L: 10, C: 10 });
 	const circuit = rlc(parts.R, parts.L / 1000, parts.C / 1e6);
@@ -137,6 +140,7 @@ export default function Circuit() {
 				<p className="circuit-summary">{summary} <span className="muted">Damping ratio {number(damping, 2)}.</span></p>
 				<button type="button" className="button" disabled={kind === 'critical'} onClick={() => setParts({ ...parts, R: Math.round(critical * 10) / 10 })}>Damp it just right</button>
 			</div>
+			<Share name="circuit" numbers={[parts.R, parts.L, parts.C]} limits={LIMITS} onOpen={([R, L, C]) => setParts({ R, L, C })}>Share this circuit</Share>
 		</>
 	);
 }

@@ -46,6 +46,18 @@ export function textToDrawing(text) {
 	return points.some((p) => p[0] !== points[0][0] || p[1] !== points[0][1]) ? points : null;
 }
 
+// Numbers as text for a link, and back. "limits" has the lowest and highest value of each number, and starts
+// over when there are more numbers than that. Gives null for anything that isn't such a list.
+export const numbersToText = (numbers) => numbers.map((x) => Math.round(x * 100) / 100 || 0).join();
+
+export function textToNumbers(text, limits, most = limits.length) {
+	if (!/^-?\d+(\.\d+)?(,-?\d+(\.\d+)?)*$/.test(text)) return null;
+	const numbers = text.split(',').map(Number);
+	const fits = numbers.length <= most && numbers.length % limits.length === 0
+		&& numbers.every((x, i) => x >= limits[i % limits.length][0] && x <= limits[i % limits.length][1]);
+	return fits ? numbers : null;
+}
+
 // The discrete Fourier transform of points seen as complex numbers x + iy.
 // Returns one circle per frequency, { freq, re, im, size }, biggest first, with the still one (0) at the front.
 export function dft(points) {

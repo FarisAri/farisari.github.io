@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { eigen } from './math';
+import Share from './Share';
 import { useNarrow } from '../narrow';
 
 const W = 640, H = 400, UNIT = 45, MOST = 4;
+const LIMITS = Array.from({ length: 4 }, () => [-MOST, MOST]);
 const LINES = Array.from({ length: 41 }, (_, i) => i - 20);
 const START = [2, 1, 1, 2];
 const PRESETS = [
@@ -133,6 +135,7 @@ export default function Matrix() {
 					<div><dt>Eigenvalues</dt><dd>{directions(e)}</dd></div>
 				</dl>
 			</div>
+			<Share name="matrix" numbers={m} limits={LIMITS} onOpen={set}>Share this matrix</Share>
 		</>
 	);
 }
