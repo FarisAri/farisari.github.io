@@ -12,6 +12,11 @@ const LIGHT = [-0.4, 0.65, 0.65];
 
 const mix = (a, b, t) => a.map((x, i) => x + (b[i] - x) * t);
 
+// Neighboring patches share corners, so each corner is worked out once and patches only refer to them.
+const corners = [];
+for (let i = 0; i < RING; i++) for (let j = 0; j < TUBE; j++) corners.push(point((i / RING) * 2 * Math.PI, (j / TUBE) * 2 * Math.PI));
+const corner = (i, j) => (i % RING) * TUBE + (j % TUBE);
+
 const patches = [];
 for (let i = 0; i < RING; i++) {
 	for (let j = 0; j < TUBE; j++) {
@@ -20,7 +25,7 @@ for (let i = 0; i < RING; i++) {
 		const v = (v0 + v1) / 2;
 		const K = gaussianCurvature(v);
 		const color = K > 0 ? mix(ZERO, POSITIVE, K / gaussianCurvature(0)) : mix(ZERO, NEGATIVE, Math.sqrt(K / gaussianCurvature(Math.PI)));
-		patches.push({ corners: [point(u0, v0), point(u1, v0), point(u1, v1), point(u0, v1)], normal: normal((u0 + u1) / 2, v), color, at: [(u0 + u1) / 2, v] });
+		patches.push({ corners: [corner(i, j), corner(i + 1, j), corner(i + 1, j + 1), corner(i, j + 1)], normal: normal((u0 + u1) / 2, v), color, at: [(u0 + u1) / 2, v] });
 	}
 }
 
@@ -45,11 +50,11 @@ function camera(width, height, view) {
 
 // The u and v of the patch seen at a place on the canvas, or null beside the torus.
 function touched(width, height, view, place) {
-	const project = camera(width, height, view);
+	const placed = corners.map(camera(width, height, view));
 	let best = null;
 	for (const patch of patches) {
-		const corners = patch.corners.map(project);
-		if (inside(place, corners) && (!best || corners[0][2] > best.depth)) best = { depth: corners[0][2], at: patch.at };
+		const around = patch.corners.map((c) => placed[c]);
+		if (inside(place, around) && (!best || around[0][2] > best.depth)) best = { depth: around[0][2], at: patch.at };
 	}
 	return best && best.at;
 }
@@ -57,20 +62,19 @@ function touched(width, height, view, place) {
 function draw(ctx, width, height, view, trail) {
 	const scale = scaleFor(width, height);
 	const project = camera(width, height, view);
+	const placed = corners.map(project);
 	const items = [];
 	for (const patch of patches) {
-		const n = rotate(patch.normal, view);
-		const corners = patch.corners.map(project);
+		const [a, b, c, d] = [placed[patch.corners[0]], placed[patch.corners[1]], placed[patch.corners[2]], placed[patch.corners[3]]];
 		// Skip patches that face away.
-		const [a, b, c] = corners;
 		if ((b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]) > 0) continue;
+		const n = rotate(patch.normal, view);
 		const light = 0.62 + 0.42 * Math.max(0, n[0] * LIGHT[0] + n[1] * LIGHT[1] + n[2] * LIGHT[2]);
-		items.push({ depth: (corners[0][2] + corners[2][2]) / 2, corners, fill: `rgb(${patch.color.map((x) => Math.min(255, Math.round(x * light))).join()})` });
+		items.push({ depth: (a[2] + c[2]) / 2, corners: [a, b, c, d], fill: `rgb(${patch.color.map((x) => Math.min(255, Math.round(x * light))).join()})` });
 	}
 	for (let i = 1; i < trail.length; i++) {
 		const [u, v] = trail[i];
-		const n = rotate(normal(u, v), view);
-		if (n[2] < -0.1) continue;
+		if (rotate(normal(u, v), view)[2] < -0.1) continue;
 		const from = project(point(trail[i - 1][0], trail[i - 1][1], 0.012)), to = project(point(u, v, 0.012));
 		items.push({ depth: to[2] + 0.07, from, to, age: i / trail.length });
 	}
@@ -81,18 +85,27 @@ function draw(ctx, width, height, view, trail) {
 	for (const item of items) {
 		ctx.beginPath();
 		if (item.corners) {
-			item.corners.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
-			ctx.closePath();
-			ctx.fillStyle = ctx.strokeStyle = item.fill; // the outline hides hairline gaps between patches
-			ctx.lineWidth = 0.7;
+			// Each patch is stretched half a pixel past its corners, both ways, which hides hairline gaps.
+			// Drawing outlines would hide them too, but takes much longer.
+			const q = item.corners;
+			for (let i = 0; i < 4; i++) {
+				let [x, y] = q[i];
+				for (const other of [q[(i + 1) % 4], q[(i + 3) % 4]]) {
+					const dx = q[i][0] - other[0], dy = q[i][1] - other[1], length = Math.sqrt(dx * dx + dy * dy) + 0.01;
+					x += (0.5 * dx) / length;
+					y += (0.5 * dy) / length;
+				}
+				ctx.lineTo(x, y);
+			}
+			ctx.fillStyle = item.fill;
 			ctx.fill();
 		} else {
 			ctx.moveTo(item.from[0], item.from[1]);
 			ctx.lineTo(item.to[0], item.to[1]);
 			ctx.strokeStyle = '#260636';
 			ctx.lineWidth = scale * 0.024 * Math.min(1, 0.15 + item.age * 2); // thins out toward its old end
+			ctx.stroke();
 		}
-		ctx.stroke();
 	}
 	// The moving point, if it is on the side we can see.
 	const [u, v] = trail[trail.length - 1];
