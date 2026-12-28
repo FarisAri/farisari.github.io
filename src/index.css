@@ -471,7 +471,13 @@ button.bit:hover { border-color: var(--accent); }
 .cube .stats { gap: 0.75rem 2rem; }
 .button.small { padding: 0.15rem 0.75rem; }
 .button[aria-pressed='true'] { background: var(--accent); color: var(--on-accent); }
-.solves { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin: 0.9rem 0 0; padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
+.solves { display: flex; flex-wrap: wrap; gap: 0.25rem; max-height: 14rem; margin: 0 -0.5rem 0.25rem; padding: 0; overflow-y: auto; list-style: none; font-variant-numeric: tabular-nums; }
+.solves button { padding: 0.15rem 0.5rem; border: 0; border-radius: 6px; background: none; cursor: pointer; }
+.solves button:hover { background: var(--selected); }
+.solves button:focus-visible { outline-offset: -2px; }
+.solves button[aria-pressed='true'] { background: var(--selected); color: var(--accent); font-weight: 600; }
+.solve { display: grid; gap: 0.5rem; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--border); }
+.solve-scramble { font-weight: 600; word-spacing: 0.2em; }
 .small-text { margin-top: 0.75rem; font-size: 0.9rem; }
 @media (min-width: 43.75em) { .cube-side { grid-template-columns: 1fr 1fr; } }
 
