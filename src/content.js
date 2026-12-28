@@ -122,6 +122,14 @@ const content = {
 		title: "Curvature Cabinet",
 		intro: "An interactive 3D lab for differential geometry. Slide the brass pin over a surface and watch its curvature, geodesics, and parallel transport update live.",
 		app: "/curvature-cabinet/",
+		// The parts of the app, listed under the picture on phones: [name, address after the #, text].
+		parts: [
+			["Curvature", "curvature", "How much a surface bends at one point, in every direction."],
+			["Geodesics", "geodesics", "Paths that never steer left or right."],
+			["Transport", "transport", "Carry an arrow around a loop, and it comes home turned."],
+			["Gauss map", "gauss", "Send every point to the tip of its normal, and the surface lands on a sphere."],
+			["Curves", "curves", "How sharply a curve bends, and how fast it leaves its plane."],
+		],
 		github: "https://github.com/FarisAri/Curvature-Cabinet",
 		image: geometryImage,
 		imageAlt: "A torus colored by its curvature, with a brass pin and arrows showing how it bends",
@@ -143,6 +151,46 @@ const content = {
 			"CS 325": "/lab#mst",
 			"ECE 372": "/lab#routing",
 			"MTH 434": "/geometry",
+		},
+		// The picture under the terms, of which courses build on which.
+		map: {
+			title: "How they build on each other",
+			text: "A line runs from a course to the ones that build on it, going by the prerequisites in the Oregon State catalog.",
+			// Each course and the ones it needs first, from catalog.oregonstate.edu. Where the catalog accepts
+			// one of several, this has the one taken. (For PH 213 it only recommends PH 212.)
+			builds: {
+				"ENGR 103": ["ENGR 102"],
+				"CS 162": ["ENGR 103"],
+				"CS 261": ["CS 162", "MTH 231"],
+				"CS 274": ["CS 162"],
+				"CS 325": ["CS 261", "MTH 231"],
+				"ECE 202": ["ECE 201"],
+				"ECE 204": ["MTH 231"],
+				"ECE 372": ["CS 261"],
+				"MTH 255": ["MTH 254"],
+				"MTH 256": ["MTH 254"],
+				"MTH 311": ["MTH 254", "MTH 310"],
+				"MTH 341": ["MTH 254"],
+				"MTH 342": ["MTH 341"],
+				"MTH 434": ["MTH 255", "MTH 342"],
+				"PH 212": ["PH 211"],
+				"PH 213": ["PH 212"],
+			},
+			// Which courses share a row, from top to bottom, chosen so that few lines cross
+			// and none runs behind another course. A course that
+			// isn't here goes in the free row nearest to the ones it builds on.
+			rows: [
+				["PH 211", "PH 212", "PH 213", "ECE 201", "ECE 202"],
+				["ENGR 102", "ENGR 103", "CS 162", "CS 274"],
+				["CS 261", "ECE 372"],
+				["MTH 231", "CS 325"],
+				["ECE 204"],
+				["MTH 341", "MTH 342"],
+				["MTH 256"],
+				["MTH 254", "MTH 434"],
+				["MTH 255"],
+				["MTH 310", "MTH 311"],
+			],
 		},
 		// Each term: a title and a list of courses, oldest term first. The page marks the
 		// current and upcoming terms by itself from titles like "Winter 2027".

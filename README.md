@@ -13,6 +13,7 @@ Built with React and Vite. `npm run build` writes every page as complete HTML (`
 - Home page "This year" line, and the text under the spinning surface: `home` in `src/content.js`. The surface itself is `src/Surface.jsx`, with its math in `src/torus.js`
 - About page: the "Right now" list fills itself in from the resume, coursework and reading list in `src/content.js`
 - Links from a course, book or resume entry to a demo: `demos` and `demo` in `src/content.js`
+- The picture on the Coursework page of which courses build on which: `map` under `coursework` in `src/content.js`. When you add a term, add what its new courses need first to `builds`
 - Lab page: text under `lab` in `src/content.js`, demos in `src/lab`, their small pictures in `src/lab/Thumbnail.jsx`
 - "The math" under each demo: `src/lab/notes.md`, with formulas in LaTeX between dollar signs
 - Chess page: `src/Chess.jsx`. The computer opponent is in `src/chess-engine`. `public/chess-games.json` is a saved copy of the games, shown while chess.com loads; `npm run games` brings it up to date
