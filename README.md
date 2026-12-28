@@ -8,7 +8,7 @@ Built with React and Vite. `npm run build` writes every page as complete HTML (`
 - Pages in the menu, their titles and descriptions: `src/pages.json` (set `"hidden": true` to hide a page)
 - Pictures shown when a page is shared: `public/social/`, set by `"image"` in `src/pages.json`. Pages without one use `public/social-card.png`
 - Images: `src/static/` (then point to them in `src/content.js`)
-- Geometry app: `public/curvature-cabinet/index.html` is a copy of `index.html` from [Curvature-Cabinet](https://github.com/FarisAri/Curvature-Cabinet). Make changes there, then copy the file over.
+- Geometry app: `public/curvature-cabinet/index.html` is a copy of `index.html` from [Curvature-Cabinet](https://github.com/FarisAri/Curvature-Cabinet). Make changes there, then copy the file over. The build serves its libraries and fonts from this site (`scripts/cabinet.js`); if the app moves to a new version of three.js or KaTeX, change it in `package.json` too
 - Resume: replace `public/resume.pdf`, and make the same change under `resume` in `src/content.js`, which is the text shown on the page
 - Home page "This year" line, and the text under the spinning surface: `home` in `src/content.js`. The surface itself is `src/Surface.jsx`, with its math in `src/torus.js`
 - About page: the "Right now" list fills itself in from the resume, coursework and reading list in `src/content.js`
