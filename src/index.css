@@ -378,6 +378,18 @@ button.square:focus-visible { z-index: 1; outline: 3px solid #260636; outline-of
 .arrow.first { stroke: var(--accent); fill: var(--accent); }
 .arrow.second { stroke: var(--loss); fill: var(--loss); }
 .arrow .grab { fill: transparent; stroke: none; }
+.sampling { display: block; }
+.sampling path { fill: none; stroke-linejoin: round; }
+.sampling .wave-tone { stroke: var(--loss); stroke-width: 1.5; }
+.sampling .wave-heard { stroke: var(--accent); stroke-width: 3; }
+.sampling circle { fill: var(--accent); stroke: var(--panel); stroke-width: 2; }
+.sampling-legend { gap: 1rem; margin-bottom: 0.5rem; }
+.sampling-legend i { display: inline-block; margin-right: 0.4rem; }
+.sampling-legend i.tone { background: var(--loss); }
+.sampling-legend i.heard { background: var(--accent); }
+.sampling-sliders { margin-top: 0.75rem; }
+.circuit-sliders.sampling-sliders .slider span { min-width: 11.5rem; }
+.circuit-sliders.sampling-sliders .slider { max-width: 34rem; }
 .circuit { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 2rem; margin-bottom: 0.75rem; }
 .schematic { flex: 0 1 18rem; width: 18rem; min-width: 0; }
 .circuit-sliders { flex: 1 1 17rem; display: grid; gap: 0.35rem; }

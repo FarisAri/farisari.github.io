@@ -77,6 +77,10 @@ const content = {
 			title: "Draw with circles",
 			text: "Draw any shape in one stroke. The discrete Fourier transform splits it into circles, each turning at its own steady speed, and together they draw it again. Use fewer circles to see what gets lost.",
 		},
+		sampling: {
+			title: "Hear a sampled tone",
+			text: "Computers store sound as samples, thousands of them a second. Take too few, and a high tone comes back as a lower one. Move the sliders to see it, and press a button to hear it.",
+		},
 		matrix: {
 			title: "What a matrix does",
 			text: "A 2×2 matrix moves the whole plane at once. Its columns say where the two arrows land, and everything else follows. Drag the arrows, or type your own numbers.",
@@ -120,7 +124,7 @@ const content = {
 		school: "Courses at Oregon State University, newest first.",
 		// Courses with something to play with on this site.
 		demos: {
-			"ECE 200": "/lab#fourier",
+			"ECE 200": "/lab#sampling",
 			"ECE 201": "/lab#circuit",
 			"ECE 204": "/lab#alu",
 			"MTH 341": "/lab#matrix",
