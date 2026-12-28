@@ -56,7 +56,7 @@ const About = () => (
 					</p>
 				))}
 			</div>
-			<img className="photo" src={content.about.image} alt={content.about.imageAlt} width="754" height="1000" />
+			<img className="photo" src={content.about.image} alt={content.about.imageAlt} width="754" height="1000" fetchPriority="high" />
 			<Now />
 		</div>
 	</Page>

@@ -9,6 +9,7 @@ import { changeList, useSavedList } from './saved-list';
 import { COLORS, averages, countdown, format, inspectionPenalty, scramble, stickers, total } from './cube';
 import { merge, readFile, writeFile } from './cube-file';
 
+const PLACEHOLDER = 'D2 R’ U2 F’ L2 B’ D2 R’ U2 F’ L2 B’ D2 R’ U2 F’ L2 B’ D2 R’'.split(' ');
 const STORAGE = 'cube-solves';
 const INSPECT = 'cube-inspection';
 const HOLD = 300; // how long to hold before the timer is ready, in milliseconds
@@ -231,7 +232,8 @@ export default function Cube() {
 		<Page title={content.cube.title} intro={content.cube.intro}>
 			<div className={`cube ${phase}`} onClick={toTimer}>
 				<div className="panel scramble">
-					<p className="scramble-moves">{moves ? moves.join(' ') : '\u00a0'}</p>
+					{/* Before there is a scramble, an unseen one keeps its place. */}
+					<p className="scramble-moves" style={moves ? undefined : { visibility: 'hidden' }}>{(moves || PLACEHOLDER).join(' ')}</p>
 					<button type="button" className="button" onClick={() => setMoves(scramble())}>New scramble</button>
 				</div>
 				<button type="button" ref={pad} className="timer">
