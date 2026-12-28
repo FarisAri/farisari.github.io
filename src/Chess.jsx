@@ -1,6 +1,7 @@
-import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { lazy, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import External from './External';
 import Page from './Page';
+import Part from './Part';
 import { findGames, loadGames, parseGameHash } from './chess-data';
 import content from './content';
 
@@ -306,9 +307,9 @@ function GameReplay({ games, picked, start, onPick, panel }) {
 				<span className="muted"> · {describe(game)}</span>
 				{game.url ? <> · <External href={game.url}>chess.com</External></> : null}
 			</p>
-			<Suspense fallback={<div className="loading replay-loading"><span className="spinner" />Setting up the board…</div>}>
+			<Part loading="Setting up the board…">
 				<Replay key={`${game.url || game.time} ${start.link}`} game={game} start={start.ply} />
-			</Suspense>
+			</Part>
 		</section>
 	);
 }
@@ -319,9 +320,9 @@ function Puzzles({ games }) {
 	return (
 		<section className="panel" id="puzzles">
 			<h2>Find the checkmate</h2>
-			<Suspense fallback={<div className="loading replay-loading"><span className="spinner" />Setting up the board…</div>}>
+			<Part loading="Setting up the board…">
 				<Puzzle games={mates} />
-			</Suspense>
+			</Part>
 		</section>
 	);
 }
@@ -332,9 +333,9 @@ function PlayMe({ games }) {
 	return (
 		<section className="panel" id="play">
 			<h2>Play against my moves</h2>
-			<Suspense fallback={<div className="loading replay-loading"><span className="spinner" />Setting up the board…</div>}>
+			<Part loading="Setting up the board…">
 				<Play games={played} />
-			</Suspense>
+			</Part>
 		</section>
 	);
 }
