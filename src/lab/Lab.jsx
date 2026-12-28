@@ -9,19 +9,32 @@ import notes from './notes.md';
 import Routing from './Routing';
 import Sampling from './Sampling';
 import SpanningTree from './SpanningTree';
+import Thumbnail from './Thumbnail';
 
 const demos = [['fourier', Fourier], ['sampling', Sampling], ['matrix', Matrix], ['field', Field], ['circuit', Circuit], ['alu', Alu], ['mst', SpanningTree], ['routing', Routing]];
+
+// The courses a demo goes with, from the links on the Coursework page.
+const coursesFor = (key) => Object.entries(content.coursework.demos).filter(([, to]) => to === `/lab#${key}`).map(([code]) => code).join(', ') || content.lab[key].course;
 
 export default function Lab() {
 	return (
 		<Page title={content.lab.title} intro={content.lab.intro}>
-			<nav className="filters" aria-label="Demos">
-				{demos.map(([key]) => <a key={key} href={`#${key}`}>{content.lab[key].title}</a>)}
+			<nav className="lab-index" id="demos" aria-label="Demos">
+				{demos.map(([key]) => (
+					<a key={key} href={`#${key}`}>
+						<Thumbnail name={key} />
+						<b>{content.lab[key].title}</b>
+						<span className="muted">{coursesFor(key)}</span>
+					</a>
+				))}
 			</nav>
 			<div className="stack">
 				{demos.map(([key, Demo]) => (
 					<section className="panel lab" key={key} id={key}>
-						<h2>{content.lab[key].title}</h2>
+						<div className="lab-head">
+							<h2>{content.lab[key].title}</h2>
+							<a href="#demos">All demos ↑</a>
+						</div>
 						<p className="muted">{content.lab[key].text}</p>
 						<Demo />
 						<details className="notes">
