@@ -1,0 +1,102 @@
+// "npm run check", after "npm run build". Opens every page in Chrome at the size of a phone and of a laptop,
+// presses its buttons, and looks for errors, missing pictures, links that lead nowhere, and pages wider than
+// the screen. Nothing outside the site is loaded, so the result doesn't depend on other sites.
+// Uses the Chrome on this computer, or the one that CHROME_PATH points to.
+import fs from 'node:fs';
+import http from 'node:http';
+import path from 'node:path';
+import { chromium } from 'playwright-core';
+
+const root = path.join(import.meta.dirname, '..');
+const build = path.join(root, 'build');
+const pages = JSON.parse(fs.readFileSync(path.join(root, 'src/pages.json'), 'utf8')).filter((page) => !page.hidden).map((page) => page.path);
+const SIZES = [['phone', 390, 844], ['laptop', 1280, 800]];
+const TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml', webp: 'image/webp', png: 'image/png', gif: 'image/gif', jpg: 'image/jpeg', woff2: 'font/woff2', pdf: 'application/pdf' };
+
+// The file for an address, found the way GitHub Pages does it, or null.
+function fileFor(address) {
+	const name = path.join(build, decodeURIComponent(address));
+	return [name, `${name}.html`, path.join(name, 'index.html')].find((file) => fs.statSync(file, { throwIfNoEntry: false })?.isFile()) || null;
+}
+
+const server = http.createServer((request, response) => {
+	const found = fileFor(new URL(request.url, 'http://localhost').pathname);
+	const file = found || path.join(build, '404.html');
+	response.writeHead(found ? 200 : 404, { 'content-type': TYPES[path.extname(file).slice(1)] || 'application/octet-stream' });
+	fs.createReadStream(file).pipe(response);
+});
+await new Promise((ready) => { server.listen(0, 'localhost', ready); });
+const site = `http://localhost:${server.address().port}`;
+
+const problems = new Set();
+const links = new Map(); // address -> the page it was seen on
+const ids = {}; // page -> the ids on it
+
+const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' });
+try {
+	for (const [size, width, height] of SIZES) {
+		const context = await browser.newContext({ viewport: { width, height }, isMobile: size === 'phone', hasTouch: size === 'phone', serviceWorkers: 'block' });
+		await context.route((url) => url.origin !== site, (route) => route.abort());
+		for (const address of [...pages, '/no-such-page']) {
+			const page = await context.newPage();
+			let doing = 'opening it';
+			const report = (text) => problems.add(`${address} (${size}), ${doing}: ${text.split('\n')[0].slice(0, 300)}`);
+			page.on('pageerror', (error) => report(error.message));
+			// A part of a page that breaks is replaced with a note, and only the console says why.
+			page.on('console', (message) => { if (message.type() === 'error' && !/Failed to load resource|net::ERR|CORS policy/.test(message.text())) report(message.text()); });
+			page.on('dialog', (dialog) => dialog.dismiss());
+
+			const look = async () => {
+				const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+				if (wide > 0) report(`the page is ${wide}px wider than the screen`);
+				if (!await page.locator('h1').count()) report('the page is empty');
+			};
+			await page.goto(site + address);
+			if (address === '/chess') await page.locator('#openings').waitFor({ timeout: 20000 }).catch(() => report('the games didn’t load'));
+			await page.waitForTimeout(500);
+			await look();
+			const found = await page.evaluate(() => ({
+				links: [...document.querySelectorAll('a[href]')].filter((a) => a.origin === window.location.origin).map((a) => a.pathname + a.hash),
+				ids: [...document.querySelectorAll('[id]')].map((element) => element.id),
+				missing: [...document.images].filter((image) => image.complete && !image.naturalWidth).map((image) => image.getAttribute('src')),
+			}));
+			found.links.forEach((link) => links.set(link, address));
+			found.missing.forEach((src) => report(`the picture ${src} is missing`));
+			ids[address] = found.ids;
+
+			// Every button once, apart from the squares of the chess boards. Some appear or go away on the way.
+			const buttons = page.locator('main button:not(.square):visible:enabled');
+			const pressed = new Set();
+			for (let i = 0; i < await buttons.count(); i++) {
+				const button = buttons.nth(i);
+				const name = await button.evaluate((element) => `${element.closest('section, .panel')?.id || ''} "${(element.getAttribute('aria-label') || element.textContent).trim()}"`, null, { timeout: 1000 }).catch(() => null);
+				if (!name || pressed.has(name)) continue;
+				pressed.add(name);
+				doing = `after pressing ${name.trim()}`;
+				await button.evaluate((element) => element.click(), null, { timeout: 1000 }).catch(() => {});
+				if (new URL(page.url()).pathname !== address) await page.goBack();
+			}
+			await page.waitForTimeout(300);
+			await look();
+			console.log(`${size}: ${address}, ${pressed.size} buttons`);
+			await page.close();
+		}
+		await context.close();
+	}
+} finally {
+	await browser.close();
+	server.close();
+}
+
+for (const [link, from] of links) {
+	const [address, hash] = link.split('#');
+	if (address === '/no-such-page') continue;
+	if (!fileFor(address)) problems.add(`${from}: the link to ${address} leads nowhere`);
+	// An address such as /coursework#ece or /lab#matrix=1,0,0,1 is for the page itself to read.
+	else if (hash && ids[address] && !hash.includes('=') && !ids[address].includes(hash)) problems.add(`${from}: there is no "${hash}" on ${address}`);
+}
+
+if (problems.size) {
+	console.error(`\n${[...problems].join('\n')}`);
+	process.exitCode = 1;
+} else console.log('Every page works.');

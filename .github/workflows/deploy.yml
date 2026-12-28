@@ -37,6 +37,9 @@ jobs:
         continue-on-error: true
         timeout-minutes: 3
       - run: npm run build
+      # Opens every page in a browser. If one is broken, the site stays as it was.
+      - run: npm run check
+        timeout-minutes: 5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: build
