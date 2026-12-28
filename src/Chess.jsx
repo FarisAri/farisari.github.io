@@ -157,7 +157,8 @@ function FindGame({ games, onWatch }) {
 	);
 }
 
-function RatingChart({ games, label }) {
+// "selected" is the game picked by a press or with the arrow keys, if it is among these.
+function RatingChart({ games, label, selected, onSelect }) {
 	const [hover, setHover] = useState(null);
 	// Drawn at its real width so the labels stay readable on phones.
 	const box = useRef(null);
@@ -193,21 +194,28 @@ function RatingChart({ games, label }) {
 
 	const path = games.map((g, i) => `${i ? 'L' : 'M'}${x(g.time).toFixed(1)},${y(g.rating).toFixed(1)}`).join('');
 
-	const onPointer = (e) => {
+	// The game closest to the pointer. When several are as close from side to side, the height decides.
+	const closest = (e) => {
 		const b = e.currentTarget.getBoundingClientRect();
-		const px = ((e.clientX - b.left) / b.width) * W;
-		let best = 0;
-		games.forEach((g, i) => { if (Math.abs(x(g.time) - px) < Math.abs(x(games[best].time) - px)) best = i; });
-		setHover(best);
+		const px = ((e.clientX - b.left) / b.width) * W, py = ((e.clientY - b.top) / b.height) * H;
+		const far = (g) => Math.hypot(x(g.time) - px, (y(g.rating) - py) / 20);
+		return games.reduce((best, g) => (far(g) < far(best) ? g : best));
 	};
-	const point = hover != null ? games[hover] : null;
+	const onKeyDown = (e) => {
+		const at = games.indexOf(selected), last = games.length - 1;
+		const next = { ArrowLeft: at < 0 ? last : at - 1, ArrowRight: at < 0 ? last : at + 1, Home: 0, End: last }[e.key];
+		if (next === undefined || e.ctrlKey || e.metaKey || e.altKey) return;
+		e.preventDefault();
+		onSelect(games[Math.max(0, Math.min(last, next))]);
+	};
+	const point = games.includes(hover) ? hover : games.includes(selected) ? selected : null;
+	const peak = games.reduce((top, g) => (g.rating > top.rating ? g : top));
 
 	return (
 		<div ref={box} style={{ position: 'relative' }}>
-			<svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img"
-				aria-label={`${label} rating over time, from ${ratings[0]} to ${ratings[ratings.length - 1]}`}
-				style={{ display: 'block', touchAction: 'pan-y' }}
-				onPointerDown={onPointer} onPointerMove={onPointer} onPointerLeave={() => setHover(null)}>
+			<svg className="rating-chart" viewBox={`0 0 ${W} ${H}`} width="100%" role="img" tabIndex={0}
+				aria-label={`${label} rating from ${ratings[0]} to ${ratings[ratings.length - 1]}, with a high of ${peak.rating}. Use the arrow keys to pick a game.`}
+				onPointerMove={(e) => setHover(closest(e))} onPointerLeave={() => setHover(null)} onClick={(e) => onSelect(closest(e))} onKeyDown={onKeyDown}>
 				<g fontSize={12} fill="var(--muted)">
 					{yTicks.map((v) => (
 						<g key={v}>
@@ -222,6 +230,8 @@ function RatingChart({ games, label }) {
 					))}
 				</g>
 				<path d={path} fill="none" stroke="var(--accent)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+				<circle cx={x(peak.time)} cy={y(peak.rating)} r={3.5} fill="var(--accent)" />
+				<text x={Math.min(W - R - 12, Math.max(L + 12, x(peak.time)))} y={y(peak.rating) - 9} textAnchor="middle" fontSize={13} fontWeight={600} fill="var(--text)">{peak.rating}</text>
 				{point ? (
 					<g>
 						<line x1={x(point.time)} x2={x(point.time)} y1={T} y2={H - B} stroke="var(--muted)" strokeWidth={1} strokeDasharray="3 3" />
@@ -239,15 +249,23 @@ function RatingChart({ games, label }) {
 	);
 }
 
-function Rating({ games }) {
+const RECENT = 90; // days
+
+function Rating({ games, onWatch }) {
 	// Time controls with enough games to draw a line, most played first.
 	const byType = {};
 	games.forEach((g) => { (byType[g.type] = byType[g.type] || []).push(g); });
 	const types = Object.keys(byType).filter((t) => byType[t].length > 1).sort((a, b) => byType[b].length - byType[a].length);
 	const [picked, setPicked] = useState(types.includes('rapid') ? 'rapid' : types[0]);
+	const [zoomed, setZoomed] = useState(false); // only the last few months
+	const [chosen, setChosen] = useState(null);
 
 	if (!picked) return <><h2>Rating</h2><p className="muted">Not enough games yet.</p></>;
 	const list = byType[picked];
+	const recent = list.filter((g) => g.time > Date.now() - RECENT * 24 * 3600 * 1000);
+	const canZoom = recent.length > 1 && recent.length < list.length;
+	const drawn = zoomed && canZoom ? recent : list;
+	const selected = chosen && drawn.find((g) => g.url === chosen.url); // by address, because newer games may replace these
 	const { win, draw, loss } = record(list);
 	const stats = [
 		['Current', list[list.length - 1].rating],
@@ -269,7 +287,15 @@ function Rating({ games }) {
 			<dl className="stats">
 				{stats.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
 			</dl>
-			<RatingChart key={picked} games={list} label={capitalize(picked)} />
+			{canZoom ? (
+				<div className="segmented rating-range" role="group" aria-label="Time shown">
+					{[[false, 'All'], [true, `Last ${RECENT} days`]].map(([value, label]) => <button key={label} type="button" aria-pressed={zoomed === value} onClick={() => setZoomed(value)}>{label}</button>)}
+				</div>
+			) : null}
+			<RatingChart key={picked} games={drawn} label={capitalize(picked)} selected={selected} onSelect={setChosen} />
+			<div className="rating-game" aria-live="polite">{selected
+				? <GameList games={[selected]} onWatch={onWatch} about={(g) => [`${g.rating} after this game`, fmtDate(new Date(g.time)), g.white ? 'White' : 'Black', g.reason && `by ${g.reason}`].filter(Boolean).join(' · ')} />
+				: <p className="muted">Choose a point to see its game.</p>}</div>
 		</>
 	);
 }
@@ -355,7 +381,7 @@ function OpeningList({ title, games, chosen, onChoose }) {
 						<li key={name}>
 							<div className="opening-line">
 								<button type="button" className="link-button" aria-expanded={chosen === list[0]} onClick={() => onChoose(chosen === list[0] ? null : list[0])}>{name}</button>
-								<span className="muted">{plural(list.length, 'game')}</span>
+								<span className="muted">won {win} of {list.length}</span>
 							</div>
 							<div className="bar" role="img" aria-label={`${win} won, ${draw} drawn, ${loss} lost`} title={`${win} won, ${draw} drawn, ${loss} lost`}>
 								{[['win', win], ['draw', draw], ['loss', loss]].map(([key, n]) => (n ? <span key={key} className={key} style={{ flexGrow: n }} /> : null))}
@@ -486,7 +512,7 @@ export default function Chess() {
 					<GameReplay games={games} picked={picked} start={start} onPick={pick} panel={replay} />
 					<Puzzles games={games} />
 					<PlayMe games={games} />
-					<section className="panel" id="rating"><Rating games={games} /></section>
+					<section className="panel" id="rating"><Rating games={games} onWatch={watch} /></section>
 					<Openings games={games} onWatch={watch} />
 				</div>
 			) : null}
