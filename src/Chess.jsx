@@ -1,12 +1,13 @@
-import { lazy, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { lazy, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import External from './External';
 import Page from './Page';
 import Part from './Part';
-import { findGames, loadGames, parseGameHash } from './chess-data';
+import { findGames, loadGames, numbered, parseGameHash, usualStart } from './chess-data';
 import content from './content';
 
 const Replay = lazy(() => import('./Replay'));
 const Play = lazy(() => import('./Play'));
+const OpeningBoard = lazy(() => import('./OpeningBoard'));
 const Puzzle = lazy(() => import('./Puzzle'));
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -399,10 +400,11 @@ const LATEST = 6; // games to list for an opening
 function Openings({ games, onWatch }) {
 	const [first, setFirst] = useState(null); // the first game with the chosen opening, which stands for all of them
 	const named = games.filter((g) => g.opening);
-	if (named.length === 0) return null;
 	// Matched by address, because the games are read again when newer ones arrive.
 	const chosen = first && named.find((g) => g.url === first.url);
-	const same = chosen ? named.filter((g) => g.opening === chosen.opening && g.white === chosen.white && g.moves) : [];
+	const same = useMemo(() => (chosen ? games.filter((g) => g.opening === chosen.opening && g.white === chosen.white && g.moves) : []), [games, chosen]);
+	const start = useMemo(() => usualStart(same), [same]);
+	if (named.length === 0) return null;
 	return (
 		<section className="panel" id="openings">
 			<h2>Most played openings</h2>
@@ -414,9 +416,19 @@ function Openings({ games, onWatch }) {
 				<OpeningList title="As Black" games={named.filter((g) => !g.white)} chosen={chosen} onChoose={setFirst} />
 			</div>
 			<div aria-live="polite">{chosen
-				? <GameList title={`${chosen.opening} as ${chosen.white ? 'White' : 'Black'}, latest games`} games={same.slice(-LATEST).reverse()} onWatch={onWatch}
-					about={(g) => [fmtDate(new Date(g.time)), g.type, g.reason && `by ${g.reason}`].filter(Boolean).join(' · ')} />
-				: <p className="muted">Choose an opening to see games with it.</p>}</div>
+				? (
+					<div className={start.moves.length ? 'opening-chosen' : undefined}>
+						{start.moves.length ? (
+							<div className="opening-start">
+								<Part place={<div className="board" />}><OpeningBoard moves={start.moves} white={chosen.white} /></Part>
+								<p><b>{numbered(start.moves)}</b> <span className="muted">{start.count === same.length ? (same.length === 1 ? 'How my one game started.' : `How all ${same.length} games started.`) : `How ${start.count} of ${same.length} games started.`}</span></p>
+							</div>
+						) : null}
+						<GameList title={`${chosen.opening} as ${chosen.white ? 'White' : 'Black'}, latest games`} games={same.slice(-LATEST).reverse()} onWatch={onWatch}
+							about={(g) => [fmtDate(new Date(g.time)), g.type, g.reason && `by ${g.reason}`].filter(Boolean).join(' · ')} />
+					</div>
+				)
+				: <p className="muted">Choose an opening to see how it starts, and games with it.</p>}</div>
 		</section>
 	);
 }
