@@ -200,19 +200,24 @@ export function kruskal(points) {
 
 // Dijkstra's algorithm, the way routers use it. Links are [router, router, cost] and work both ways.
 // Returns the lowest cost to every router, and a function giving the route to one, or [] if there is none.
+// "steps" says what happened each time a router was finished: which one, the routers it made cheaper to reach,
+// and what was known afterwards.
 export function shortestPaths(routers, links, start) {
 	const cost = Object.fromEntries(routers.map((r) => [r, r === start ? 0 : Infinity]));
 	const previous = {};
 	const left = new Set(routers);
+	const steps = [];
 	while (left.size) {
 		const near = [...left].reduce((best, r) => (cost[r] < cost[best] ? r : best));
 		if (cost[near] === Infinity) break;
 		left.delete(near);
+		const cheaper = [];
 		for (const [a, b, price] of links) {
 			if (a !== near && b !== near) continue;
 			const other = a === near ? b : a;
-			if (cost[near] + price < cost[other]) { cost[other] = cost[near] + price; previous[other] = near; }
+			if (cost[near] + price < cost[other]) { cost[other] = cost[near] + price; previous[other] = near; cheaper.push(other); }
 		}
+		steps.push({ near, cheaper, cost: { ...cost }, previous: { ...previous }, left: [...left] });
 	}
 	const path = (end) => {
 		if (cost[end] === Infinity) return [];
@@ -220,7 +225,7 @@ export function shortestPaths(routers, links, start) {
 		while (route[0] !== start) route.unshift(previous[route[0]]);
 		return route;
 	};
-	return { cost, path };
+	return { cost, path, steps };
 }
 
 // ---------- Vector fields ----------
