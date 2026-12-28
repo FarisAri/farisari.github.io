@@ -1,16 +1,40 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 // A chess board seen from either side. With onPick it can be played on, by mouse, touch or arrow keys.
 // Pieces can also be dragged: onGrab(square) selects a piece and says if it may move.
 // Fingers can only drag from the squares in "movable". A swipe from any other square scrolls the page.
 // "check" is the color of a king in check, or of one that was checkmated.
 // "last" is the move that led here: { from, to, ply }. When ply goes up by one, the piece slides into place.
+// "choice" asks what a pawn becomes: { square, color, pick, cancel }, where pick gets a letter from BECOMES.
 // Pieces: "Chessnut" by Alexis Luengas (Apache License 2.0), see static/pieces.
 const PIECES = import.meta.glob('./static/pieces/*.svg', { eager: true, query: '?url', import: 'default' });
 const SLIDE = 180; // milliseconds
 const NAMES = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
+const BECOMES = ['q', 'n', 'r', 'b'];
 
-export default function Board({ board, white, label, marked = [], targets = [], movable = [], last, check, onPick, onGrab }) {
+// The four pieces a pawn can become, over the squares below the one it reaches.
+function Choice({ color, column, pick, cancel }) {
+	const box = useRef(null);
+	useEffect(() => { box.current.firstChild.focus({ preventScroll: true }); }, []);
+	const onKeyDown = (e) => {
+		e.stopPropagation();
+		if (e.key === 'Escape') { cancel(); return; }
+		const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+		if (!step) return;
+		e.preventDefault();
+		const all = [...box.current.children];
+		all[(all.indexOf(document.activeElement) + step + all.length) % all.length].focus();
+	};
+	return (
+		<div ref={box} className="choice" role="group" aria-label="What the pawn becomes" style={{ left: `${column * 12.5}%` }} onKeyDown={onKeyDown}>
+			{BECOMES.map((type) => (
+				<button key={type} type="button" aria-label={NAMES[type]} title={NAMES[type]} onClick={() => pick(type)}><img src={PIECES[`./static/pieces/${color}${type.toUpperCase()}.svg`]} alt="" draggable="false" /></button>
+			))}
+		</div>
+	);
+}
+
+export default function Board({ board, white, label, marked = [], targets = [], movable = [], last, check, choice, onPick, onGrab }) {
 	const rows = white ? board : board.slice().reverse().map((row) => row.slice().reverse());
 	const squareName = (r, c) => (white ? 'abcdefgh'[c] + (8 - r) : 'abcdefgh'[7 - c] + (r + 1));
 	const placeOf = (name) => {
@@ -36,12 +60,20 @@ export default function Board({ board, white, label, marked = [], targets = [], 
 		square.querySelector('img')?.animate([{ transform: `translate(${(c0 - c) * 100}%, ${(r0 - r) * 100}%)` }, { transform: 'none' }], { duration: SLIDE, easing: 'ease-out' });
 	}, [last?.ply, last?.from, last?.to]); // eslint-disable-line
 
+	// Once a piece is chosen, or not, the keyboard goes on from the square the pawn was sent to.
+	const chose = useRef(false);
+	useLayoutEffect(() => {
+		if (chose.current && !choice && (document.activeElement === document.body || !document.activeElement)) box.current.children[focus[0] * 8 + focus[1]].focus({ preventScroll: true });
+		chose.current = Boolean(choice);
+	}, [choice]); // eslint-disable-line
+
 	const squareAt = (e) => {
 		const b = box.current.getBoundingClientRect();
 		const c = Math.floor(((e.clientX - b.left) / b.width) * 8), r = Math.floor(((e.clientY - b.top) / b.height) * 8);
 		return c >= 0 && c < 8 && r >= 0 && r < 8 ? squareName(r, c) : null;
 	};
 	const onPointerDown = (e) => {
+		if (e.target.closest('.choice')) { drag.current = null; return; }
 		const name = squareAt(e), touch = e.pointerType === 'touch';
 		drag.current = e.button === 0 && e.isPrimary && (!touch || movable.includes(name)) ? { name, touch, x: e.clientX, y: e.clientY } : null;
 	};
@@ -113,6 +145,7 @@ export default function Board({ board, white, label, marked = [], targets = [], 
 						aria-label={[name, pieceName, checked && 'in check', target && 'can move here'].filter(Boolean).join(', ')}>{contents}</button>
 				) : <div key={name} className={className}>{contents}</div>;
 			}))}
+			{choice ? <Choice color={choice.color} column={placeOf(choice.square)[1]} pick={choice.pick} cancel={choice.cancel} /> : null}
 		</div>
 	);
 }

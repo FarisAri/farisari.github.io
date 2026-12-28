@@ -45,14 +45,27 @@ export default function SolveChart({ solves, first }) {
 		const i = Math.floor((((e.clientX - b.left) / b.width) * W - L) / ((W - L - R) / solves.length));
 		setHover(Math.max(0, Math.min(solves.length - 1, i)));
 	};
+	const onKeyDown = (e) => {
+		if (e.ctrlKey || e.metaKey || e.altKey) return;
+		const end = solves.length - 1, now = i ?? end;
+		const to = { ArrowLeft: now - 1, ArrowDown: now - 1, ArrowRight: now + 1, ArrowUp: now + 1, PageDown: now - 10, PageUp: now + 10, Home: 0, End: end }[e.key];
+		if (to === undefined) return;
+		e.preventDefault();
+		setHover(Math.max(0, Math.min(end, to)));
+	};
 	const i = hover !== null && hover < solves.length ? hover : null;
+
+	const at = i ?? solves.length - 1;
+	const about = `Solve ${first + at}: ${format(times[at])}${averages[at] !== null ? `, average of 5: ${format(averages[at])}` : ''}`;
 
 	return (
 		<>
 			<p className="key"><span className="dot">Each solve</span><span className="line">Average of 5</span></p>
-			<div ref={box} style={{ position: 'relative' }}>
-				<svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" style={{ display: 'block', touchAction: 'pan-y' }}
+			<div ref={box} style={{ position: 'relative' }} data-keys="Arrow keys go through the solves">
+				<svg className="solve-chart" viewBox={`0 0 ${W} ${H}`} width="100%" role="slider" tabIndex={0} style={{ display: 'block', touchAction: 'pan-y' }}
 					aria-label={`Times of the last ${solves.length} solves, from ${format(low)} to ${format(high)} seconds`}
+					aria-valuemin={first} aria-valuemax={first + solves.length - 1} aria-valuenow={first + at} aria-valuetext={about}
+					onKeyDown={onKeyDown} onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) setHover((old) => old ?? solves.length - 1); }} onBlur={() => setHover(null)}
 					onPointerDown={onPointer} onPointerMove={onPointer} onPointerLeave={() => setHover(null)}>
 					<g fontSize={12} fill="var(--muted)">
 						{ticks.map((v) => (
