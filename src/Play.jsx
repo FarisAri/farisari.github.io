@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Chess as Rules } from 'chess.js';
 import Board from './Board';
 import Replay from './Replay';
+import { gameToText, textToGame } from './play-link';
+import { shareLink } from './share';
 
 // A game against the moves from my own games, with a small engine (src/chess-engine) taking over
 // once a position is new.
@@ -28,6 +30,12 @@ function savedGame() {
 	} catch { return { mine: 'w', moves: [] }; }
 }
 
+// A game shared by link: /chess#play=...
+const linkedGame = () => {
+	const [name, text] = window.location.hash.slice(1).split('=');
+	return name === 'play' && text ? textToGame(text) : null;
+};
+
 // The last few moves in writing: "12. Nf3 Nc6 13. d4".
 const SHOWN = 6;
 const written = (moves) => moves.slice(-SHOWN - (moves.length % 2)).map((san, i, list) => {
@@ -45,6 +53,8 @@ export default function Play({ games }) {
 	const [answer, setAnswer] = useState(null); // the last reply: { san, times }
 	const [failed, setFailed] = useState(false);
 	const [lastGame, setLastGame] = useState(null); // the game that a new one replaced: { mine, moves }
+	const [linked, setLinked] = useState(null); // the moves of a game from a link, until one is made here
+	const [note, setNote] = useState('');
 	const newGame = useRef(null);
 	const worker = useRef(null);
 	const asked = useRef(0);
@@ -111,7 +121,7 @@ export default function Play({ games }) {
 		setFrom(square);
 		return true;
 	};
-	const begin = (side, played) => { setMine(side); setMoves(played); setFrom(null); setPromoting(null); setAnswer(null); };
+	const begin = (side, played) => { setMine(side); setMoves(played); setFrom(null); setPromoting(null); setAnswer(null); setLinked(null); };
 	// One move, which may be the computer's, isn't worth going back to.
 	const restart = (side) => { if (moves.length > 1) setLastGame({ mine, moves }); begin(side, []); };
 	const goBack = () => {
@@ -119,6 +129,25 @@ export default function Play({ games }) {
 		setLastGame(null);
 		setTimeout(() => newGame.current?.focus()); // the button that was pressed is gone
 	};
+	const open = useRef(null);
+	open.current = () => {
+		const game = linkedGame();
+		if (!game) return;
+		// The link has done its work. Without it, loading the page again goes on with the game as it is by then.
+		window.history.replaceState(window.history.state, '', '#play');
+		if (game.moves.join() === moves.join()) return;
+		if (moves.length > 1) setLastGame({ mine, moves });
+		begin(game.mine, game.moves);
+		setLinked(game.moves);
+		setLooking(null);
+	};
+	useEffect(() => {
+		const read = () => open.current();
+		read();
+		window.addEventListener('hashchange', read);
+		return () => window.removeEventListener('hashchange', read);
+	}, []);
+	useEffect(() => setNote(''), [moves]);
 	const takeBack = () => {
 		// Back to the visitor's own last turn.
 		setMoves(moves.slice(0, myTurn ? -2 : -1));
@@ -148,6 +177,7 @@ export default function Play({ games }) {
 				marked={promoting ? [promoting[0].from] : from ? [from] : last ? [last.from, last.to] : []} targets={legal.map((m) => m.to)} movable={movable} />
 			<div className="puzzle-side">
 				<p>The answers come from my own games for as long as possible. After that, a small computer opponent takes over.</p>
+				{moves === linked ? <p role="status">This game came with the link. {over ? 'Look back to see how it went.' : 'Look back to see how it went, or play on from here.'}</p> : null}
 				<div className="play-status" role="status">
 					{comment && (myTurn || over) ? <p>{comment}</p> : null}
 					<p>
@@ -166,7 +196,8 @@ export default function Play({ games }) {
 						<button key={side} type="button" aria-pressed={mine === side} onClick={() => { if (side !== mine) restart(side); }}>{label}</button>
 					))}
 				</div>
-				{lastGame && moves.length < 2 ? <p className="small-text"><button type="button" className="link-button" onClick={goBack}>Go back to your last game</button></p> : null}
+				{moves.length > 1 ? <p className="small-text"><button type="button" className="link-button" onClick={async () => setNote(await shareLink(`#play=${gameToText({ mine, moves })}`))}>Share this game</button> <span className="muted" role="status">{note}</span></p> : null}
+				{lastGame && (moves.length < 2 || moves === linked) ? <p className="small-text"><button type="button" className="link-button" onClick={goBack}>Go back to your last game</button></p> : null}
 			</div>
 		</div>
 	);
