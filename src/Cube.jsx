@@ -4,6 +4,7 @@ import CubeSolver from './CubeSolver';
 import Page from './Page';
 import SolveChart from './SolveChart';
 import content from './content';
+import { changeList, useSavedList } from './saved-list';
 import { COLORS, average, countdown, format, inspectionPenalty, scramble, stickers, total } from './cube';
 
 const STORAGE = 'cube-solves';
@@ -26,7 +27,7 @@ function CubeNet({ moves }) {
 export default function Cube() {
 	const [moves, setMoves] = useState(null); // made in the browser, so everyone gets a different one
 	const [flat, setFlat] = useState(false); // the unfolded picture instead of the 3D cube
-	const [solves, setSolves] = useState([]);
+	const solves = useSavedList(STORAGE);
 	const [picked, setPicked] = useState(null); // the solve chosen from the list, by its "at"; null is the latest
 	const [deleted, setDeleted] = useState(null); // the last solve deleted, for Undo
 	const [showAll, setShowAll] = useState(false);
@@ -39,19 +40,18 @@ export default function Cube() {
 
 	useEffect(() => {
 		setMoves(scramble());
-		try {
-			setInspect(localStorage.getItem(INSPECT) === 'yes');
-			const saved = JSON.parse(localStorage.getItem(STORAGE)) || [];
-			setSolves(saved);
-			if (saved.length) setElapsed(saved[saved.length - 1].ms);
-		} catch { /* nothing saved, or saving is blocked */ }
+		try { setInspect(localStorage.getItem(INSPECT) === 'yes'); } catch { /* saving is blocked */ }
 	}, []);
 
-	const save = (change) => setSolves((old) => {
-		const next = change(old);
-		try { localStorage.setItem(STORAGE, JSON.stringify(next)); } catch { /* kept until the page is closed */ }
-		return next;
-	});
+	const save = (change) => changeList(STORAGE, change);
+
+	// Phones turn their screen off after a while without a touch, which could be in the middle of a solve.
+	const busy = phase !== 'idle' && phase !== 'stopped';
+	useEffect(() => {
+		if (!busy) return undefined;
+		const lock = navigator.wakeLock?.request('screen').catch(() => null); // refused when the battery is low
+		return () => { lock?.then((held) => held?.release()); };
+	}, [busy]);
 
 	const toggleInspect = () => {
 		setInspect(!inspect);
@@ -195,7 +195,7 @@ export default function Cube() {
 							: phase === 'inspecting' ? 'Look at the cube, then hold to get ready' : inspect ? 'Press Space, or press here, to start looking' : 'Hold Space, or press and hold here'}
 					</span>
 				</button>
-				<label className="inspect"><input type="checkbox" checked={inspect} disabled={phase !== 'idle' && phase !== 'stopped'} onChange={toggleInspect} /> 15 seconds to look first, with competition penalties</label>
+				<label className="inspect"><input type="checkbox" checked={inspect} disabled={busy} onChange={toggleInspect} /> 15 seconds to look first, with competition penalties</label>
 				<p className="visually-hidden" role="status">{phase === 'stopped' && last ? `Time: ${format(last.ms)}` : ''}</p>
 				<div className="cube-side">
 					<div className="panel">

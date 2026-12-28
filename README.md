@@ -13,9 +13,11 @@ Built with React and Vite. `npm run build` writes every page as complete HTML (`
 - Home page "This year" line, and the text under the spinning surface: `home` in `src/content.js`. The surface itself is `src/Surface.jsx`, with its math in `src/torus.js`
 - About page: the "Right now" list fills itself in from the resume, coursework and reading list in `src/content.js`
 - Links from a course, book or resume entry to a demo: `demos` and `demo` in `src/content.js`
-- Lab page: text under `lab` in `src/content.js`, demos in `src/lab`
-- Chess page: `src/Chess.jsx`. The computer opponent is in `src/chess-engine`
+- Lab page: text under `lab` in `src/content.js`, demos in `src/lab`, their small pictures in `src/lab/Thumbnail.jsx`
+- "The math" under each demo: `src/lab/notes.md`, with formulas in LaTeX between dollar signs
+- Chess page: `src/Chess.jsx`. The computer opponent is in `src/chess-engine`. `public/chess-games.json` is a saved copy of the games, shown while chess.com loads; `npm run games` brings it up to date
 - Cube page: `src/Cube.jsx`, with the scrambles, moves and averages in `src/cube.js`, the 3D cube in `src/Cube3D.jsx`, the chart of times in `src/SolveChart.jsx`, and the solver in `src/CubeSolver.jsx` and `src/cube-solver.js`
+- Cube times and solved puzzles are kept in each visitor's browser: `src/saved-list.js`
 - Colors, light and dark: the top of `src/index.css`
 
 ## Tests
