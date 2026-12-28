@@ -71,10 +71,10 @@ function draw(setup, moves, at, view) {
 
 // The cube in 3D. "at" counts the moves made so far, with a fraction in the middle of one.
 // It shows a scramble, starting at the end of it. With "solving", it starts from the cube that
-// "setup" gives and the moves are the solution. "onMove" hears which move it is at, or null at the start or the end.
+// "setup" gives and the moves are the solution, of which "done" are already made. "onMove" hears which move it is at, or null at the start or the end.
 const NONE = [];
-export default function Cube3D({ moves, setup = NONE, solving = false, onMove }) {
-	const [at, setAt] = useState(solving ? 0 : moves.length);
+export default function Cube3D({ moves, setup = NONE, solving = false, done = 0, onMove }) {
+	const [at, setAt] = useState(solving ? done : moves.length);
 	const [target, setTarget] = useState(at);
 	const [view, setView] = useState({ spin: -0.6, tilt: 0.5 });
 	const drag = useRef(null);

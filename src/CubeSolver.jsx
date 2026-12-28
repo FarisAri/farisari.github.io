@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Cube3D from './Cube3D';
 import Moves from './Moves';
 import useArrowKeys from './arrow-keys';
@@ -18,13 +18,29 @@ const middle = (i) => i % 9 === 4;
 // Only the middles, which never move.
 const EMPTY = Array.from({ length: 54 }, (_, i) => (middle(i) ? ORDER[Math.floor(i / 9)] : null));
 
+// The cube is kept until the tab is closed, along with the solution and how far along it the visitor is. Phones
+// often load a page again after the screen was off, and painting 48 stickers twice is no fun.
+const STORAGE = 'cube-solver';
+function savedCube() {
+	try {
+		const { text, solution, done } = JSON.parse(sessionStorage.getItem(STORAGE));
+		if (!/^[URFDLB.]{54}$/.test(text) || !EMPTY.every((c, i) => !c || c === text[i])) return null;
+		const whole = Array.isArray(solution) && solution.every((move) => /^[URFDLB][2’]?$/.test(move));
+		return {
+			letters: [...text].map((c) => (c === '.' ? null : c)),
+			answer: whole ? { letters: text, solution, done: Math.max(0, Math.min(solution.length, Math.floor(done) || 0)) } : null,
+		};
+	} catch { return null; }
+}
+
 export default function CubeSolver({ scramble }) {
 	const [letters, setLetters] = useState(EMPTY);
 	const [replaced, setReplaced] = useState(null); // what one press took away, for Undo: { old, now }
 	const [brush, setBrush] = useState('U');
-	const [answer, setAnswer] = useState(null); // { letters, solution }
+	const [answer, setAnswer] = useState(null); // { letters, solution }, and "done" when it was kept
 	const [at, setAt] = useState(null); // the move of the solution to do next
 	const [failed, setFailed] = useState(false);
+	const [ready, setReady] = useState(false); // whether the kept cube, if any, is back
 	const narrow = useNarrow();
 	const place = narrow ? NARROW_PLACE : PLACE;
 	const arrowKeys = useArrowKeys();
@@ -36,10 +52,24 @@ export default function CubeSolver({ scramble }) {
 	const wrong = full ? problem(text) : null;
 	const solution = answer?.letters === text ? answer.solution : null;
 
-	// The solver takes a moment to get ready, so it starts with the first sticker.
-	useEffect(() => { if (started) ask({ prepare: true }).catch(() => setFailed(true)); }, [started]);
+	useLayoutEffect(() => {
+		const saved = savedCube();
+		if (saved) { setLetters(saved.letters); setAnswer(saved.answer); }
+		setReady(true);
+	}, []);
 	useEffect(() => {
-		if (full && !wrong) ask({ solve: text }).then((solution) => setAnswer({ letters: text, solution }), () => setFailed(true));
+		if (!ready) return;
+		try {
+			// No move to do next means that all of them are done.
+			if (started) sessionStorage.setItem(STORAGE, JSON.stringify({ text: letters.map((c) => c || '.').join(''), solution, done: at ?? solution?.length }));
+			else sessionStorage.removeItem(STORAGE);
+		} catch { /* the cube just isn't kept */ }
+	}, [ready, text, letters, solution, at]); // eslint-disable-line
+
+	// The solver takes a moment to get ready, so it starts with the first sticker.
+	useEffect(() => { if (started && !solution) ask({ prepare: true }).catch(() => setFailed(true)); }, [started]);
+	useEffect(() => {
+		if (full && !wrong && !solution) ask({ solve: text }).then((solution) => setAnswer({ letters: text, solution }), () => setFailed(true));
 	}, [text]); // eslint-disable-line
 
 	const replace = (now) => { setReplaced(started ? { old: letters, now } : null); setLetters(now); };
@@ -111,7 +141,7 @@ export default function CubeSolver({ scramble }) {
 					{solution?.length ? (
 						<>
 							<p className="solution"><Moves moves={solution} at={at} /></p>
-							<Cube3D key={text} setup={[...solution].reverse().map(opposite)} moves={solution} solving onMove={setAt} />
+							<Cube3D key={text} setup={[...solution].reverse().map(opposite)} moves={solution} solving done={answer.done} onMove={setAt} />
 							<p className="muted small-text">{content.cube.letters}</p>
 						</>
 					) : null}
