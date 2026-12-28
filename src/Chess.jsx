@@ -3,7 +3,7 @@ import DamagedLink from './DamagedLink';
 import External from './External';
 import Page from './Page';
 import Part from './Part';
-import { findGames, loadGames, numbered, parseGameHash, parsePuzzleHash, usualStart } from './chess-data';
+import { endings, findGames, loadGames, moveCount, numbered, parseGameHash, parsePuzzleHash, usualStart } from './chess-data';
 import content from './content';
 import { useWidth } from './width';
 
@@ -17,7 +17,7 @@ const HEAT = [0, 1, 2, 3, 4].map((n) => `var(--heat-${n})`);
 const LEGEND = ['No games', '1–2 games', '3–5 games', '6–9 games', '10+ games'];
 const level = (n) => (n === 0 ? 0 : n <= 2 ? 1 : n <= 5 ? 2 : n <= 9 ? 3 : 4);
 
-const SECTIONS = [['games', 'Games played'], ['find', 'Find a game'], ['watch', 'Watch a game'], ['puzzles', 'Find the checkmate'], ['play', 'Play against my moves'], ['rating', 'Rating'], ['openings', 'Openings']];
+const SECTIONS = [['games', 'Games played'], ['find', 'Find a game'], ['watch', 'Watch a game'], ['puzzles', 'Find the checkmate'], ['play', 'Play against my moves'], ['rating', 'Rating'], ['openings', 'Openings'], ['endings', 'How games end']];
 
 const dayKey = (d) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 const fmtDate = (d) => `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
@@ -385,22 +385,26 @@ function PlayMe({ games }) {
 	);
 }
 
-function OpeningList({ title, games, chosen, onChoose }) {
-	const byName = {};
-	games.forEach((g) => { (byName[g.opening] = byName[g.opening] || []).push(g); });
-	const top = Object.entries(byName).sort((a, b) => b[1].length - a[1].length).slice(0, 5);
+const Key = () => (
+	<div className="key">
+		<span><i className="win" />Won</span><span><i className="draw" />Drawn</span><span><i className="loss" />Lost</span>
+	</div>
+);
+
+// Groups of games, each with a bar of how they went. "groups" is [[name, games], ...].
+function Records({ title, groups, chosen, onChoose }) {
 	return (
 		<div>
 			<h3>{title}</h3>
-			{top.length === 0 ? <p className="muted">No games yet.</p> : null}
+			{groups.length === 0 ? <p className="muted">No games yet.</p> : null}
 			<ul>
-				{top.map(([name, list]) => {
+				{groups.map(([name, list]) => {
 					const { win, draw, loss } = record(list);
 					return (
 						<li key={name}>
 							<div className="opening-line">
-								<button type="button" className="link-button" aria-expanded={chosen === list[0]} onClick={() => onChoose(chosen === list[0] ? null : list[0])}>{name}</button>
-								<span className="muted">won {win} of {list.length}</span>
+								<button type="button" className="link-button" aria-expanded={chosen === name} onClick={() => onChoose(chosen === name ? null : name)}>{name}</button>
+								<span className="muted">{draw === list.length ? plural(draw, 'game') : `won ${win} of ${list.length}`}</span>
 							</div>
 							<div className="bar" role="img" aria-label={`${win} won, ${draw} drawn, ${loss} lost`} title={`${win} won, ${draw} drawn, ${loss} lost`}>
 								{[['win', win], ['draw', draw], ['loss', loss]].map(([key, n]) => (n ? <span key={key} className={key} style={{ flexGrow: n }} /> : null))}
@@ -413,25 +417,30 @@ function OpeningList({ title, games, chosen, onChoose }) {
 	);
 }
 
-const LATEST = 6; // games to list for an opening
+// The five openings played most in these games.
+function mostPlayed(games) {
+	const byName = {};
+	games.forEach((g) => { (byName[g.opening] = byName[g.opening] || []).push(g); });
+	return Object.entries(byName).sort((a, b) => b[1].length - a[1].length).slice(0, 5);
+}
+
+const LATEST = 6; // games to list for an opening, or for a way to end
 
 function Openings({ games, onWatch }) {
-	const [first, setFirst] = useState(null); // the first game with the chosen opening, which stands for all of them
+	const [chosen, setChosen] = useState(null); // { white, opening }
 	const named = games.filter((g) => g.opening);
-	// Matched by address, because the games are read again when newer ones arrive.
-	const chosen = first && named.find((g) => g.url === first.url);
 	const same = useMemo(() => (chosen ? games.filter((g) => g.opening === chosen.opening && g.white === chosen.white && g.moves) : []), [games, chosen]);
 	const start = useMemo(() => usualStart(same), [same]);
 	if (named.length === 0) return null;
 	return (
 		<section className="panel" id="openings">
 			<h2>Most played openings</h2>
-			<div className="key">
-				<span><i className="win" />Won</span><span><i className="draw" />Drawn</span><span><i className="loss" />Lost</span>
-			</div>
+			<Key />
 			<div className="openings">
-				<OpeningList title="As White" games={named.filter((g) => g.white)} chosen={chosen} onChoose={setFirst} />
-				<OpeningList title="As Black" games={named.filter((g) => !g.white)} chosen={chosen} onChoose={setFirst} />
+				{[true, false].map((white) => (
+					<Records key={white} title={white ? 'As White' : 'As Black'} groups={mostPlayed(named.filter((g) => g.white === white))}
+						chosen={chosen?.white === white ? chosen.opening : null} onChoose={(opening) => setChosen(opening && { white, opening })} />
+				))}
 			</div>
 			<div aria-live="polite">{chosen
 				? (
@@ -447,6 +456,29 @@ function Openings({ games, onWatch }) {
 					</div>
 				)
 				: <p className="muted">Choose an opening to see how it starts, and games with it.</p>}</div>
+		</section>
+	);
+}
+
+function Endings({ games, onWatch }) {
+	const [chosen, setChosen] = useState(null); // the name of a group; no two are the same
+	const { lengths, ways, longest, quickest } = useMemo(() => endings(games), [games]);
+	if (!longest) return null;
+	const same = [...lengths, ...ways].find(([name]) => name === chosen)?.[1] || [];
+	const watch = (g) => <button type="button" className="link-button" onClick={() => onWatch(g)}>{plural(moveCount(g), 'move')}</button>;
+	return (
+		<section className="panel" id="endings">
+			<h2>How my games end</h2>
+			<p>My longest game took {watch(longest)}{quickest ? <>, and my quickest checkmate {watch(quickest)}</> : null}.</p>
+			<Key />
+			<div className="openings">
+				<Records title="By length" groups={lengths} chosen={chosen} onChoose={setChosen} />
+				<Records title="By ending" groups={ways} chosen={chosen} onChoose={setChosen} />
+			</div>
+			<div aria-live="polite">{same.length
+				? <GameList title={`${chosen}, latest games`} games={same.slice(-LATEST).reverse()} onWatch={onWatch}
+					about={(g) => [fmtDate(new Date(g.time)), plural(moveCount(g), 'move'), g.reason && `by ${g.reason}`].filter(Boolean).join(' · ')} />
+				: <p className="muted">Choose a length or an ending to see games with it.</p>}</div>
 		</section>
 	);
 }
@@ -546,6 +578,7 @@ export default function Chess() {
 					<PlayMe games={games} />
 					<section className="panel" id="rating"><Rating games={games} onWatch={watch} /></section>
 					<Openings games={games} onWatch={watch} />
+					<Endings games={games} onWatch={watch} />
 				</div>
 			) : null}
 		</Page>
