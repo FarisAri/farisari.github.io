@@ -3,9 +3,10 @@ import Cube3D from './Cube3D';
 import Page from './Page';
 import SolveChart from './SolveChart';
 import content from './content';
-import { COLORS, average, format, scramble, stickers, total } from './cube';
+import { COLORS, average, countdown, format, inspectionPenalty, scramble, stickers, total } from './cube';
 
 const STORAGE = 'cube-solves';
+const INSPECT = 'cube-inspection';
 const HOLD = 300; // how long to hold before the timer is ready, in milliseconds
 const PLACE = { U: [3, 0], L: [0, 3], F: [3, 3], R: [6, 3], B: [9, 3], D: [3, 6] };
 
@@ -24,14 +25,17 @@ export default function Cube() {
 	const [moves, setMoves] = useState(null); // made in the browser, so everyone gets a different one
 	const [flat, setFlat] = useState(false); // the unfolded picture instead of the 3D cube
 	const [solves, setSolves] = useState([]);
-	const [phase, setPhase] = useState('idle'); // idle, holding, ready, running
+	const [phase, setPhase] = useState('idle'); // idle, inspecting, holding, ready, running, stopped
 	const [elapsed, setElapsed] = useState(0);
+	const [inspect, setInspect] = useState(false); // whether to look at the cube for 15 seconds first
+	const [looked, setLooked] = useState(null); // how long so far, in milliseconds, or null
 	const pad = useRef(null);
 	const timer = useRef({ phase: 'idle' });
 
 	useEffect(() => {
 		setMoves(scramble());
 		try {
+			setInspect(localStorage.getItem(INSPECT) === 'yes');
 			const saved = JSON.parse(localStorage.getItem(STORAGE)) || [];
 			setSolves(saved);
 			if (saved.length) setElapsed(saved[saved.length - 1].ms);
@@ -45,7 +49,17 @@ export default function Cube() {
 	});
 	const updateLast = (change) => save((old) => [...old.slice(0, -1), ...change(old[old.length - 1])]);
 
-	// Hold to get ready, let go to start, press anything to stop.
+	const toggleInspect = () => {
+		setInspect(!inspect);
+		try { localStorage.setItem(INSPECT, inspect ? 'no' : 'yes'); } catch { /* kept until the page is closed */ }
+	};
+	// After a click on the setting, Space should start the timer and not change the setting back.
+	// A change made with the keyboard has a detail of 0 and leaves the focus where it is.
+	const toTimer = (e) => { if (e.detail) setTimeout(() => pad.current.focus({ preventScroll: true })); };
+	timer.current.inspect = inspect;
+
+	// Hold to get ready, let go to start, press anything to stop. With inspection on, a first press
+	// starts the 15 seconds.
 	useEffect(() => {
 		const t = timer.current;
 		const go = (next) => { t.phase = next; setPhase(next); };
@@ -53,36 +67,53 @@ export default function Cube() {
 			setElapsed(performance.now() - t.start);
 			t.frame = requestAnimationFrame(tick);
 		};
+		const look = () => {
+			setLooked(performance.now() - t.lookStart);
+			t.frame = requestAnimationFrame(look);
+		};
+		const stopLooking = () => { cancelAnimationFrame(t.frame); t.lookStart = null; setLooked(null); };
 		const press = () => {
 			if (t.phase === 'running') {
 				const ms = performance.now() - t.start;
 				cancelAnimationFrame(t.frame);
 				setElapsed(ms);
-				save((old) => [...old, { ms, at: Date.now() }]);
+				save((old) => [...old, { ms, at: Date.now(), penalty: t.penalty }]);
 				setMoves(scramble());
 				go('stopped'); // until the key or finger is lifted
-			} else if (t.phase === 'idle') {
+			} else if (t.phase === 'idle' && t.inspect) {
+				t.phase = 'about to look';
+			} else if (t.phase === 'idle' || t.phase === 'inspecting') {
 				go('holding');
 				t.hold = setTimeout(() => go('ready'), HOLD);
 			}
 		};
 		const release = () => {
 			clearTimeout(t.hold);
-			if (t.phase === 'ready') {
+			if (t.phase === 'about to look') {
+				t.lookStart = performance.now();
+				go('inspecting');
+				look();
+			} else if (t.phase === 'ready') {
 				t.start = performance.now();
+				t.penalty = t.lookStart ? inspectionPenalty(t.start - t.lookStart) : undefined;
+				stopLooking();
 				go('running');
 				tick();
-			} else if (t.phase !== 'running') go('idle');
+			} else if (t.phase !== 'running') go(t.lookStart ? 'inspecting' : 'idle');
 		};
 
 		// Space works anywhere on the page, except on other buttons and links.
-		const elsewhere = (e) => e.target !== pad.current && e.target.closest?.('a, button, dialog');
+		const elsewhere = (e) => e.target !== pad.current && e.target.closest?.('a, button, input, dialog');
 		const keyDown = (e) => {
 			if (e.repeat) { if (t.phase !== 'idle' && e.code === 'Space') e.preventDefault(); return; }
 			if (t.phase === 'running') {
 				e.preventDefault();
 				t.key = e.code;
 				press();
+			} else if (e.code === 'Escape' && t.lookStart) {
+				clearTimeout(t.hold);
+				stopLooking();
+				go('idle');
 			} else if (e.code === 'Space' && !elsewhere(e)) {
 				e.preventDefault();
 				t.key = e.code;
@@ -97,7 +128,7 @@ export default function Cube() {
 			pad.current.setPointerCapture(e.pointerId);
 			press();
 		};
-		const cancel = () => { clearTimeout(t.hold); if (t.phase !== 'running') go('idle'); };
+		const cancel = () => { clearTimeout(t.hold); if (t.phase !== 'running') go(t.lookStart ? 'inspecting' : 'idle'); };
 		const el = pad.current;
 		window.addEventListener('keydown', keyDown);
 		window.addEventListener('keyup', keyUp);
@@ -109,6 +140,7 @@ export default function Cube() {
 			cancelAnimationFrame(t.frame);
 			clearTimeout(t.hold);
 			t.phase = 'idle';
+			t.lookStart = null;
 			window.removeEventListener('keydown', keyDown);
 			window.removeEventListener('keyup', keyUp);
 			window.removeEventListener('blur', cancel);
@@ -131,12 +163,15 @@ export default function Cube() {
 					<p className="scramble-moves">{moves ? moves.join(' ') : '\u00a0'}</p>
 					<button type="button" className="button" onClick={() => setMoves(scramble())}>New scramble</button>
 				</div>
-				<button type="button" ref={pad} className="timer" aria-label="Timer. Hold Space to get ready, let go to start, press any key to stop.">
-					<span className="timer-time">{phase === 'holding' || phase === 'ready' ? '0.00' : showLast ? format(total(last)) : format(elapsed)}</span>
+				<button type="button" ref={pad} className="timer">
+					<span className="visually-hidden">Timer</span>
+					<span className="timer-time">{looked !== null ? countdown(looked) : phase === 'holding' || phase === 'ready' ? '0.00' : showLast ? format(total(last)) : format(elapsed)}</span>
 					<span className="timer-help">
-						{phase === 'running' ? 'Press anything to stop' : phase === 'ready' ? 'Let go to start' : phase === 'holding' ? 'Keep holding…' : 'Hold Space, or press and hold here'}
+						{phase === 'running' ? 'Press anything to stop' : phase === 'ready' ? 'Let go to start' : phase === 'holding' ? 'Keep holding…'
+							: phase === 'inspecting' ? 'Look at the cube, then hold to get ready' : inspect ? 'Press Space, or press here, to start looking' : 'Hold Space, or press and hold here'}
 					</span>
 				</button>
+				<label className="inspect" onClick={toTimer}><input type="checkbox" checked={inspect} disabled={phase !== 'idle' && phase !== 'stopped'} onChange={toggleInspect} /> 15 seconds to look first, with competition penalties</label>
 				<p className="visually-hidden" role="status">{phase === 'stopped' && last ? `Time: ${format(last.ms)}` : ''}</p>
 				<div className="cube-side">
 					<div className="panel">

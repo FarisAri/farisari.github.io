@@ -80,6 +80,13 @@ export function stickers(moves) {
 	});
 }
 
+// Competitions give 15 seconds to look at the cube. Starting at 15.00 or later adds 2 seconds, and from 17.00
+// the solve doesn't count. https://www.worldcubeassociation.org/regulations/#A4d
+export const INSPECTION = 15000;
+export const inspectionPenalty = (ms) => (ms >= INSPECTION + 2000 ? 'DNF' : ms >= INSPECTION ? '+2' : undefined);
+// What the timer shows while looking: 15 counting down to 1, then the penalty.
+export const countdown = (ms) => inspectionPenalty(ms) || String(Math.max(1, Math.ceil((INSPECTION - ms) / 1000)));
+
 // Time of a solve in milliseconds; a DNF ("did not finish") counts as slower than anything.
 export const total = (solve) => (solve.penalty === 'DNF' ? Infinity : solve.ms + (solve.penalty === '+2' ? 2000 : 0));
 
