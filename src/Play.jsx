@@ -196,11 +196,11 @@ export default function Play({ games }) {
 
 	const advice = !hint || !myTurn || over || failed ? null
 		: hint.looking ? 'Looking for a good move…'
-			: hint.whole ? <>The computer would play <b>{hint.move.san}</b>. {moveInWords(hint.move)}</>
+			: hint.whole ? <>The computer would play <b translate="no">{hint.move.san}</b>. {moveInWords(hint.move)}</>
 				: `Look at the ${PIECES[hint.move.piece]} on ${hint.move.from}.`;
 	const comment = answer && (answer.times
-		? <><b>{answer.san}</b>. {answer.times === 1 ? 'I played this here once.' : `I've played this here ${answer.times} times.`}</>
-		: <><b>{answer.san}</b>. I've never had this position, so the computer picked that.</>);
+		? <><b translate="no">{answer.san}</b>. {answer.times === 1 ? 'I played this here once.' : `I've played this here ${answer.times} times.`}</>
+		: <><b translate="no">{answer.san}</b>. I've never had this position, so the computer picked that.</>);
 
 	if (looking) {
 		return (
@@ -229,7 +229,7 @@ export default function Play({ games }) {
 								: !myTurn ? 'Thinking…' : promoting ? 'What should the pawn become?' : advice || (rules.inCheck() ? 'Check! Your move.' : moves.length < 2 ? 'Your move. Choose a piece and then its square, or drag it there.' : 'Your move.')}
 						</p>
 					</div>
-					{moves.length ? <p className="muted">{moves.length > SHOWN + (moves.length % 2) ? '… ' : ''}{written(moves)}</p> : null}
+					{moves.length ? <p className="muted">{moves.length > SHOWN + (moves.length % 2) ? '… ' : ''}<span translate="no">{written(moves)}</span></p> : null}
 					<div className="buttons">
 						<button ref={newGame} type="button" className={`button${over ? ' filled' : ''}`} onClick={() => restart(mine)} disabled={!moves.length}>New game</button>
 						<button type="button" className="button" onClick={takeBack} disabled={moves.length < (mine === 'w' ? 1 : 2)}>Take back</button>

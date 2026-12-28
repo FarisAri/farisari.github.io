@@ -40,7 +40,7 @@ export default function Home() {
 
 			<div className="home-who">
 				<img className="avatar" src={content.avatar} alt={content.name} width="560" height="560" fetchPriority="high" />
-				<h1 tabIndex={-1}>{content.name}</h1>
+				<h1 tabIndex={-1} translate="no">{content.name}</h1>
 				<p className="tagline">{tagline}</p>
 				{now && isUntil(nowUntil, today) ? <p className="home-now">{now}</p> : null}
 				<p className="location">{content.location}</p>

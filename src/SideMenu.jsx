@@ -13,7 +13,7 @@ function Menu({ onNavigate }) {
 	return (
 		<>
 			<img className="avatar" src={content.avatar} alt="" width="96" height="96" />
-			<div className="menu-name">{content.name}</div>
+			<div className="menu-name" translate="no">{content.name}</div>
 			<nav aria-label="Pages">
 				{pages.filter((p) => !p.hidden).map((p) => (
 					<Link key={p.path} to={p.path} aria-current={p.path === here ? 'page' : undefined} onClick={onNavigate}>
@@ -42,7 +42,7 @@ export default function SideMenu() {
 			{/* Top bar on phones */}
 			<header className="topbar">
 				<button type="button" className="icon-button" onClick={() => drawer.current.showModal()} aria-label="Open menu"><Icon name="menu" /></button>
-				<Link to="/">{content.name}</Link>
+				<Link to="/" translate="no">{content.name}</Link>
 				<SearchButton />
 				<ThemeButton />
 			</header>

@@ -150,11 +150,11 @@ export default function Puzzle({ games }) {
 				</p>
 				<p className="puzzle-result" role="status">
 					{!result ? hint || task : null}
-					{result && !done && !result.reply ? <><b className="outcome loss">{result.san}</b> isn't checkmate. Try again.</> : null}
-					{result?.reply === 'stalemate' ? <><b className="outcome loss">{result.san}</b> leaves {them} without a move, which is a draw. Try again.</> : null}
-					{result?.reply && result.reply !== 'stalemate' ? <><b className="outcome loss">{result.san}</b> lets {them} get away with {result.reply}. Try again.</> : null}
-					{done && result.shown ? <>{asPlayed ? 'I played' : 'One way is'} <b className="outcome win">{asPlayed ? played : result.san}</b>.</> : null}
-					{done && !result.shown ? <><b className="outcome win">{result.san}</b> Checkmate! {same ? (length === 1 ? 'That\u2019s the move I played.' : 'That\u2019s how I played it.') : `I played ${played}, but yours works too.`}</> : null}
+					{result && !done && !result.reply ? <><b className="outcome loss" translate="no">{result.san}</b> isn't checkmate. Try again.</> : null}
+					{result?.reply === 'stalemate' ? <><b className="outcome loss" translate="no">{result.san}</b> leaves {them} without a move, which is a draw. Try again.</> : null}
+					{result?.reply && result.reply !== 'stalemate' ? <><b className="outcome loss" translate="no">{result.san}</b> lets {them} get away with {result.reply}. Try again.</> : null}
+					{done && result.shown ? <>{asPlayed ? 'I played' : 'One way is'} <b className="outcome win" translate="no">{asPlayed ? played : result.san}</b>.</> : null}
+					{done && !result.shown ? <><b className="outcome win" translate="no">{result.san}</b> Checkmate! {same ? (length === 1 ? 'That\u2019s the move I played.' : 'That\u2019s how I played it.') : `I played ${played}, but yours works too.`}</> : null}
 				</p>
 				<div className="buttons">
 					<button type="button" className={`button${done ? ' filled' : ''}`} onClick={() => next()}>Next puzzle</button>

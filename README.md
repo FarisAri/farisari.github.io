@@ -33,8 +33,12 @@ request, and before anything is published.
 
 `npm run check` opens every page of the built site in Chrome, at the size of a phone and of a laptop, and presses
 its buttons (`scripts/check-pages.js`). It finds errors, links that lead nowhere, missing pictures, pages wider
-than the screen, and buttons on a phone that are too small for a finger. It runs in the same places, after the build. If it finds something, the site stays as it was, and
-the Actions tab says which page and which button.
+than the screen, and buttons on a phone that are too small for a finger. It then does so again with every text swapped,
+the way Chrome does it when it translates a page (`src/jsx/jsx-runtime.js` is what makes React cope with that). It runs
+in the same places, after the build. If it finds something, the site stays as it was, and the Actions tab says which
+page and which button.
+
+Text that must never be translated, such as formulas, chess moves, times and names, has `translate="no"`.
 
 ## Publishing
 
