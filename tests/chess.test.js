@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Chess } from 'chess.js';
-import { findGames, gameHash, parseGameHash, parsePuzzleHash, puzzleHash, lead, loadGames, moveText, openingName } from '../src/chess-data.js';
+import { findGames, gameHash, parseGameHash, parsePuzzleHash, puzzleHash, lead, loadGames, moveInWords, moveText, openingName } from '../src/chess-data.js';
 
 const link = (slug) => openingName(`https://www.chess.com/openings/${slug}`);
 
@@ -134,4 +134,20 @@ test('games are found by opponent or opening, newest first', () => {
 	assert.deepEqual(find("queen's gam"), [1]);
 	assert.deepEqual(find('caro-kann'), [2]);
 	assert.deepEqual(find('  '), []);
+});
+
+test('moves in plain words', () => {
+	const say = (fen, san) => moveInWords(new Chess(fen).move(san));
+	assert.equal(say(undefined, 'Nf3'), 'White’s knight goes to f3.');
+	assert.equal(say('rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2', 'exd5'), 'White’s pawn takes the pawn on d5.');
+	assert.equal(say('4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 2', 'exd6'), 'White’s pawn takes the pawn on d5 in passing, and lands on d6.');
+	assert.equal(say('r3k3/8/8/8/8/8/8/4K3 b q - 0 1', 'O-O-O'), 'Black castles, moving the king and a rook together.');
+	assert.equal(say('1n2k3/P7/8/8/8/8/8/4K3 w - - 0 1', 'axb8=Q+'), 'White’s pawn takes the knight on b8 and becomes a queen. Check.');
+	assert.equal(say('rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b KQkq - 0 2', 'Qh4#'), 'Black’s queen goes to h4. Checkmate.');
+	// Every move of every game that the site keeps has a sentence.
+	const { months } = JSON.parse(readFileSync(new URL('../public/chess-games.json', import.meta.url)));
+	for (const { moves } of Object.values(months).flat().slice(-150)) {
+		const game = new Chess();
+		for (const san of moves.split(' ').filter(Boolean)) assert.match(moveInWords(game.move(san)), /^(White|Black)(’s [a-z]+ (goes to|takes the [a-z]+ on) [a-h][1-8]| castles)[^]*\.$/);
+	}
 });

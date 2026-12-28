@@ -2,18 +2,18 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Chess as Rules } from 'chess.js';
 import Board from './Board';
 import External from './External';
-import { gameHash, lead } from './chess-data';
+import { gameHash, lead, moveInWords } from './chess-data';
 import { shareLink } from './share';
 
 // Plays a finished game back on a board. Loaded only when the Chess page needs it.
-// Every position of the game, starting with the first: { board, from, to, san }.
+// Every position of the game, starting with the first: { board, from, to, san, words, lead }.
 function positions({ moves, white }) {
 	const game = new Rules();
 	const list = [{ board: game.board(), lead: 0 }];
 	for (const san of moves.split(' ')) {
-		const { from, to } = game.move(san);
+		const move = game.move(san);
 		const board = game.board();
-		list.push({ board, from, to, san, lead: lead(board, white) });
+		list.push({ board, from: move.from, to: move.to, san, words: moveInWords(move), lead: lead(board, white) });
 	}
 	return list;
 }
@@ -84,7 +84,7 @@ export default function Replay({ game, start = 0, yours = false }) {
 		go(next);
 	};
 
-	const { board, from, to, san, lead: ahead } = list[at];
+	const { board, from, to, san, words, lead: ahead } = list[at];
 	const moveName = (n) => `${Math.ceil(n / 2)}${n % 2 ? '.' : '…'} ${list[n].san}`;
 
 	return (
@@ -98,12 +98,13 @@ export default function Replay({ game, start = 0, yours = false }) {
 					<button type="button" onClick={() => go(at + 1)} disabled={at === end} aria-label="Next move">▶&#xFE0E;</button>
 					<button type="button" onClick={() => go(end)} disabled={at === end} aria-label="Last move">⏭&#xFE0E;</button>
 				</div>
+				<p className="replay-words">{words || 'Press Play, or choose a move.'}</p>
 				<Leads list={list} at={at} onPick={go} />
 				<p className="muted small-text">{ahead === 0 ? 'Even in pieces.' : `${yours ? 'You’re' : 'I’m'} ${ahead > 0 ? 'ahead' : 'behind'} by ${Math.abs(ahead)} in pieces.`} A pawn counts as 1, a knight or bishop 3, a rook 5, and a queen 9.</p>
 				{game.url ? (
 					<p className="small-text"><button type="button" className="link-button" onClick={async () => setNote(await shareLink(gameHash(game.url, at)))}>{at ? 'Share this moment' : 'Share this game'}</button> <span className="muted" role="status">{note}</span></p>
 				) : null}
-				<p className="visually-hidden" role="status">{!playing && san ? moveName(at) : ''}</p>
+				<p className="visually-hidden" role="status">{!playing && san ? `${moveName(at)}. ${words}` : ''}</p>
 			</div>
 			<ol ref={moveList} className="moves" aria-label="Moves">
 				{Array.from({ length: Math.ceil(end / 2) }, (_, i) => (
