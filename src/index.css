@@ -253,7 +253,7 @@ nav a[aria-current] { background: var(--selected); }
 .chip.current { background: var(--accent); color: var(--on-accent); }
 .courses li { display: grid; grid-template-columns: 6rem minmax(0, 1fr); column-gap: 0.5rem; padding: 0.2rem 0; line-height: 1.4; }
 @media (min-width: 43.75em) { .terms { grid-template-columns: 1fr 1fr; } }
-.course-map { margin-top: 1rem; }
+.course-map { margin-top: 1rem; scroll-margin-top: 4.5rem; }
 .course-map > .muted { max-width: 65ch; }
 .map-terms, .map { display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); justify-items: center; }
 .map-terms { margin: 1rem 0 0.25rem; font-size: 0.9rem; line-height: 1.25; color: var(--muted); }
