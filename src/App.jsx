@@ -11,6 +11,7 @@ import Page from './Page';
 import Project from './Project';
 import SideMenu from './SideMenu';
 import content from './content';
+import { nearestPage } from './nearest-page';
 import pages from './pages.json';
 import { activeTerm, termStatus, useToday } from './terms';
 
@@ -235,11 +236,18 @@ const Sketches = () => (
 	</Page>
 );
 
-const NotFound = () => (
-	<Page title="Page not found" intro="There's nothing at this address. It may have moved, or the link may have a typo.">
-		<Link className="button filled" to="/">Go to the home page</Link>
-	</Page>
-);
+const NotFound = () => {
+	const { pathname } = useLocation();
+	// Every wrong address is sent the same page, so the suggestion comes once the page is running.
+	const [meant, setMeant] = useState(null);
+	useEffect(() => { setMeant(nearestPage(pathname) || null); }, [pathname]);
+	return (
+		<Page title="Page not found" intro="There's nothing at this address. It may have moved, or the link may have a typo.">
+			{meant && meant.path !== '/' ? <p className="meant" role="status">Did you mean <Link to={meant.path}>{meant.name}</Link>?</p> : null}
+			<Link className="button filled" to="/">Go to the home page</Link>
+		</Page>
+	);
+};
 
 // On every page change: sets the tab title, scrolls to the top and counts a view in GoatCounter.
 // After the first page it also moves focus to the heading, so screen readers announce the new page.

@@ -87,6 +87,11 @@ export default function Cube() {
 			t.frame = requestAnimationFrame(look);
 		};
 		const stopLooking = () => { cancelAnimationFrame(t.frame); t.lookStart = null; setLooked(null); };
+		t.giveUp = () => {
+			clearTimeout(t.hold);
+			stopLooking();
+			go('idle');
+		};
 		const press = () => {
 			if (t.phase === 'running') {
 				const ms = performance.now() - t.start;
@@ -131,9 +136,7 @@ export default function Cube() {
 				t.key = e.code;
 				press();
 			} else if (e.code === 'Escape' && t.lookStart) {
-				clearTimeout(t.hold);
-				stopLooking();
-				go('idle');
+				t.giveUp();
 			} else if (e.code === 'Space' && !elsewhere(e)) {
 				e.preventDefault();
 				t.key = e.code;
@@ -253,7 +256,10 @@ export default function Cube() {
 						</span>
 					</button>
 				</div>
-				<label className="inspect"><input type="checkbox" checked={inspect} disabled={busy} onChange={toggleInspect} /> 15 seconds to look first, with competition penalties</label>
+				<div className="inspect-row">
+					<label className="inspect" style={looked === null ? undefined : { visibility: 'hidden' }}><input type="checkbox" checked={inspect} disabled={busy} onChange={toggleInspect} /> 15 seconds to look first, with competition penalties</label>
+					{looked !== null ? <button type="button" className="button small" onClick={() => { timer.current.giveUp(); pad.current.focus({ preventScroll: true }); }}>Stop looking</button> : null}
+				</div>
 				<p className="visually-hidden" role="status">{showLast && last.at === fresh ? `Time: ${format(total(last))}. ${news}` : ''}</p>
 				<div className="cube-side">
 					<div className="panel">
