@@ -533,7 +533,7 @@ button.bit:hover { border-color: var(--accent); }
 .router.end circle { fill: var(--accent); stroke: var(--accent); }
 .network .router.end text { fill: var(--on-accent); }
 .network .packet { fill: #ffa04d; stroke: #1b1720; stroke-width: 1.5; }
-/* Phones get taller boards; see lab/narrow.js. */
+/* Phones get taller boards; see narrow.js. */
 @media (max-width: 37.49em) {
 	.network text { font-size: 16px; }
 	.network .reach { stroke-width: 42; }
@@ -595,6 +595,11 @@ button.bit:hover { border-color: var(--accent); }
 .paint-net button { padding: 0; min-width: 0; border-color: var(--muted); cursor: pointer; touch-action: manipulation; }
 .paint-net button[style] { border-color: #1b1720; }
 .paint-net button.wrong { position: relative; z-index: 1; outline: 3px solid var(--loss); outline-offset: 0; }
+@media (max-width: 37.49em) {
+	.paint-net { grid-template: repeat(12, minmax(0, 1fr)) / repeat(9, minmax(0, 1fr)); aspect-ratio: 3 / 4; max-width: 22rem; }
+	.paint-net[data-keys]:has(:focus-visible)::after { top: calc(100% + 6px); bottom: auto; left: 0; right: auto; }
+	.paint-net > p { grid-area: 8 / 7 / span 5 / span 3; margin: 0 0 0 0.75rem; font-size: 0.85rem; line-height: 1.4; }
+}
 @media (max-width: 24em) { .paint-net { margin-inline: -0.9rem; } }
 .solution { overflow-wrap: break-word; margin: 0.35rem 0 0.75rem; font-size: 1.1rem; font-weight: 600; word-spacing: 0.35em; }
 .cube-3d { display: block; width: 100%; max-width: 19rem; margin: 0 auto; cursor: grab; touch-action: none; }

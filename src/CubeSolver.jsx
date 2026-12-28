@@ -4,10 +4,14 @@ import useArrowKeys from './arrow-keys';
 import content from './content';
 import { COLORS } from './cube';
 import { ORDER, lettersAfter, problem } from './cube-solver';
+import { useNarrow } from './narrow';
 
 const NAMES = { U: 'White', D: 'Yellow', F: 'Green', B: 'Blue', R: 'Red', L: 'Orange' };
 const SIDES = { U: 'Top', D: 'Bottom', F: 'Front', B: 'Back', R: 'Right', L: 'Left' };
 const PLACE = { U: [3, 0], L: [0, 3], F: [3, 3], R: [6, 3], B: [9, 3], D: [3, 6] }; // column and row in the unfolded picture
+// On a phone the back goes below the bottom instead, which makes room for bigger stickers. It is upside down there,
+// as it is on a real cube that is tilted away until the back comes up.
+const NARROW_PLACE = { ...PLACE, B: [3, 9] };
 const middle = (i) => i % 9 === 4;
 // Only the middles, which never move.
 const EMPTY = Array.from({ length: 54 }, (_, i) => (middle(i) ? ORDER[Math.floor(i / 9)] : null));
@@ -19,6 +23,8 @@ export default function CubeSolver({ scramble }) {
 	const [answer, setAnswer] = useState(null); // { letters, solution }
 	const [failed, setFailed] = useState(false);
 	const worker = useRef(null);
+	const narrow = useNarrow();
+	const place = narrow ? NARROW_PLACE : PLACE;
 	const arrowKeys = useArrowKeys();
 	const painting = useRef(null); // what a drag puts on the stickers it crosses
 
@@ -73,9 +79,10 @@ export default function CubeSolver({ scramble }) {
 					</div>
 					<div className="paint-net" role="group" aria-label="The cube, unfolded" data-keys="Arrow keys move, and a color’s first letter paints" {...arrowKeys}>
 						{[...ORDER].map((face, f) => (
-							<div key={face} role="group" aria-label={SIDES[face]} style={{ gridColumn: `${PLACE[face][0] + 1} / span 3`, gridRow: `${PLACE[face][1] + 1} / span 3` }}>
-								{letters.slice(f * 9, f * 9 + 9).map((c, k) => {
-									const i = f * 9 + k;
+							<div key={face} role="group" aria-label={SIDES[face]} style={{ gridColumn: `${place[face][0] + 1} / span 3`, gridRow: `${place[face][1] + 1} / span 3` }}>
+								{letters.slice(f * 9, f * 9 + 9).map((_, k) => {
+									const i = f * 9 + (narrow && face === 'B' ? 8 - k : k);
+									const c = letters[i];
 									const style = c ? { background: COLORS[c] } : undefined;
 									if (middle(i)) return <span key={k} style={style} />;
 									return (
@@ -89,6 +96,7 @@ export default function CubeSolver({ scramble }) {
 								})}
 							</div>
 						))}
+						{narrow ? <p className="muted">Tilt the top away from you to see the bottom, then once more to see the back.</p> : null}
 					</div>
 					<div className="buttons">
 						<button type="button" className="button small" disabled={!scramble} onClick={() => setLetters([...lettersAfter(scramble)])}>Use the scramble above</button>

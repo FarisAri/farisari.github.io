@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { kruskal } from './math';
-import { useNarrow } from './narrow';
+import { useNarrow } from '../narrow';
 
 const W = 640, H = 360, EDGE = 24, MOST = 40;
 

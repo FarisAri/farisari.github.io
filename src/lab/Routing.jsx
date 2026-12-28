@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import useArrowKeys from '../arrow-keys';
 import { shortestPaths } from './math';
-import { useNarrow } from './narrow';
+import { useNarrow } from '../narrow';
 
 const ROUTERS = { A: [50, 170], B: [170, 65], C: [185, 270], D: [310, 165], E: [330, 40], F: [345, 300], G: [480, 85], H: [470, 235], I: [595, 160] };
 // On a phone the network runs from top to bottom.
