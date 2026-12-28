@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Chess } from 'chess.js';
-import { key, legalMoves, make, position, readMove, recall, rememberMoves, squareName, think, unmake } from '../src/chess-engine/engine.js';
+import { turningPoint, key, legalMoves, make, position, readMove, recall, rememberMoves, squareName, think, unmake } from '../src/chess-engine/engine.js';
 
 function count(p, depth) {
 	const moves = legalMoves(p);
@@ -65,6 +65,18 @@ test('it only makes legal moves, in whole games against itself', () => {
 			make(p, m);
 		}
 	}
+});
+
+test('it finds the move that turned the game', () => {
+	const done = [];
+	const found = turningPoint('e4 e5 Nf3 Nc6 Bc4 Nd4 Nxd4 exd4 O-O d6 d3 Qh4 Nd2 Bg4 Nf3 Qh5 Qe1 Bxf3 gxf3 Qxf3 Qe2 Qxe2'.split(' '), undefined, (x) => done.push(x));
+	assert.ok(found);
+	assert.ok(done.every((x, i) => x >= 0 && x < 1 && (!i || x >= done[i - 1])));
+	const mate = turningPoint('f3 e5 g4 Qh4#'.split(' ')); // the fool's mate
+	assert.equal(mate.ply, 3);
+	assert.equal(turningPoint('f3 e5 g4 Qh4#'.split(' '), 'b'), null); // Black did nothing wrong
+	assert.equal(squareName(mate.reply.to), 'h4');
+	assert.equal(turningPoint('e4 e5 Nf3 Nc6'.split(' ')), null);
 });
 
 test('it remembers what was played in a position', () => {
