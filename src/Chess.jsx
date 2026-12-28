@@ -1,8 +1,10 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import External from './External';
 import Page from './Page';
 import { loadGames } from './chess-data';
 import content from './content';
+
+const Replay = lazy(() => import('./Replay'));
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const HEAT = [0, 1, 2, 3, 4].map((n) => `var(--heat-${n})`);
@@ -19,7 +21,11 @@ function record(games) {
 	return { win: count('win'), draw: count('draw'), loss: count('loss') };
 }
 
-function DayGames({ day, games }) {
+function describe(g) {
+	return [g.white ? 'White' : 'Black', g.type, g.reason && `by ${g.reason}`, g.opening].filter(Boolean).join(' · ');
+}
+
+function DayGames({ day, games, onWatch }) {
 	return (
 		<div className="day">
 			<h3>{fmtDate(day)}: {plural(games.length, 'game')}</h3>
@@ -31,10 +37,10 @@ function DayGames({ day, games }) {
 						<span>
 							vs <b>{g.opponent}</b> ({g.opponentRating})
 							<span className="muted">
-								{' '}· {[g.white ? 'White' : 'Black', g.type, g.reason && `by ${g.reason}`, g.opening].filter(Boolean).join(' · ')}
+								{' '}· {describe(g)}
 							</span>
 						</span>
-						{g.url ? <External href={g.url}>view game</External> : null}
+						{g.moves ? <button type="button" className="link-button" onClick={() => onWatch(g)}>watch</button> : null}
 					</li>
 				))}
 			</ul>
@@ -42,7 +48,7 @@ function DayGames({ day, games }) {
 	);
 }
 
-function Heatmap({ games }) {
+function Heatmap({ games, onWatch }) {
 	const [tip, setTip] = useState(null);
 	const [selected, setSelected] = useState(null);
 	const scroller = useRef(null);
@@ -117,7 +123,7 @@ function Heatmap({ games }) {
 				<span>More</span>
 			</div>
 			<div aria-live="polite">{selected
-				? <DayGames day={selected} games={(byDay[dayKey(selected)] || []).slice().reverse()} />
+				? <DayGames day={selected} games={(byDay[dayKey(selected)] || []).slice().reverse()} onWatch={onWatch} />
 				: <p className="muted">Click a day to see its games.</p>}</div>
 			{tip ? <div className="tip" style={{ position: 'fixed', zIndex: 10, left: tip.x, top: tip.y - 8, transform: 'translate(-50%, -100%)' }}>{tip.text}</div> : null}
 		</>
@@ -221,6 +227,7 @@ function Rating({ games }) {
 		['Peak', Math.max(...list.map((g) => g.rating))],
 		['Games', list.length],
 		['Won / drawn / lost', `${win} / ${draw} / ${loss}`],
+		['Longest win streak', highlights(list).streak],
 	];
 	return (
 		<>
@@ -237,6 +244,44 @@ function Rating({ games }) {
 			</dl>
 			<RatingChart key={picked} games={list} label={capitalize(picked)} />
 		</>
+	);
+}
+
+// The longest run of wins, and the best opponent beaten over the board (not because they left).
+function highlights(games) {
+	let run = 0, streak = 0;
+	games.forEach((g) => {
+		run = g.outcome === 'win' ? run + 1 : 0;
+		streak = Math.max(streak, run);
+	});
+	const wins = games.filter((g) => g.outcome === 'win' && g.reason !== 'abandonment' && g.moves);
+	const best = wins.reduce((top, g) => (!top || g.opponentRating > top.opponentRating ? g : top), null);
+	return { streak, best };
+}
+
+function GameReplay({ games, picked, onPick, panel }) {
+	const latest = games.filter((g) => g.moves).at(-1);
+	const { best } = highlights(games);
+	const game = picked || latest;
+	if (!game) return null;
+	const choices = [['Latest game', latest], ['Best win', best]].filter(([, g]) => g);
+	return (
+		<section className="panel" ref={panel} tabIndex={-1} aria-label="Game replay">
+			<div className="rating-head">
+				<h2>Watch a game</h2>
+				<div className="segmented" role="group" aria-label="Game">
+					{choices.map(([label, g]) => <button key={label} type="button" aria-pressed={g === game} onClick={() => onPick(g)}>{label}</button>)}
+				</div>
+			</div>
+			<p className="replay-title">
+				<b className={`outcome ${game.outcome}`}>{capitalize(game.outcome)}</b> vs <b>{game.opponent}</b> ({game.opponentRating}), {fmtDate(new Date(game.time))}
+				<span className="muted"> · {describe(game)}</span>
+				{game.url ? <> · <External href={game.url}>chess.com</External></> : null}
+			</p>
+			<Suspense fallback={<div className="loading replay-loading"><span className="spinner" />Setting up the board…</div>}>
+				<Replay key={game.url || game.time} game={game} />
+			</Suspense>
+		</section>
 	);
 }
 
@@ -286,6 +331,13 @@ export default function Chess() {
 	const username = content.chess.username;
 	const [games, setGames] = useState(null);
 	const [error, setError] = useState(null);
+	const [picked, setPicked] = useState(null);
+	const replay = useRef(null);
+	const watch = (g) => {
+		setPicked(g);
+		replay.current.scrollIntoView({ block: 'start' });
+		replay.current.focus({ preventScroll: true });
+	};
 
 	useEffect(() => {
 		loadGames(username).then(setGames).catch(setError);
@@ -301,8 +353,9 @@ export default function Chess() {
 				<div className="chess stack">
 					<section className="panel">
 						<h2>Games played</h2>
-						<Heatmap games={games} />
+						<Heatmap games={games} onWatch={watch} />
 					</section>
+					<GameReplay games={games} picked={picked} onPick={setPicked} panel={replay} />
 					<section className="panel"><Rating games={games} /></section>
 					<Openings games={games} />
 				</div>

@@ -9,7 +9,8 @@ Built with React and Vite. `npm run build` writes every page as complete HTML (`
 - Images: `src/static/` (then point to them in `src/content.js`)
 - Geometry app: `public/curvature-cabinet/index.html` is a copy of `index.html` from [Curvature-Cabinet](https://github.com/FarisAri/Curvature-Cabinet). Make changes there, then copy the file over.
 - Resume: replace `public/resume.pdf`, and make the same change under `resume` in `src/content.js`, which is the text shown on the page
-- Home page picture card and "This year" line: `home` in `src/content.js`
+- Home page "This year" line, and the text under the spinning surface: `home` in `src/content.js`. The surface itself is `src/Surface.jsx`, with its math in `src/torus.js`
+- Cube page: `src/Cube.jsx`, with the scrambles and averages in `src/cube.js`
 - Colors, light and dark: the top of `src/index.css`
 
 ## Publishing

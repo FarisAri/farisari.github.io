@@ -1,0 +1,86 @@
+// A 3x3 cube: scrambles, the picture of a scrambled cube, and averages.
+
+const FACES = 'UDRLFB';
+const AXIS = { U: 1, D: 1, R: 0, L: 0, F: 2, B: 2 };
+
+// 20 random moves, never turning the same face twice in a row, or going back to a face
+// after only its opposite was turned (R L R is the same as R2 L).
+export function scramble(random = Math.random) {
+	const moves = [];
+	while (moves.length < 20) {
+		const face = FACES[Math.floor(random() * 6)];
+		const last = moves[moves.length - 1]?.[0];
+		const before = moves[moves.length - 2]?.[0];
+		if (face === last || (face === before && AXIS[face] === AXIS[last])) continue;
+		moves.push(face + ['', '\u2019', '2'][Math.floor(random() * 3)]);
+	}
+	return moves;
+}
+
+// Directions: x is right, y is up, z is toward you. Each turn is a clockwise quarter turn,
+// seen from the positive end of its axis.
+const QUARTER = [
+	([x, y, z]) => [x, z, -y],
+	([x, y, z]) => [-z, y, x],
+	([x, y, z]) => [y, -x, z],
+];
+const NORMALS = { U: [0, 1, 0], D: [0, -1, 0], R: [1, 0, 0], L: [-1, 0, 0], F: [0, 0, 1], B: [0, 0, -1] };
+// Column and row of a sticker on its face, in the unfolded picture.
+const CELL = {
+	U: ([x, , z]) => [x + 1, z + 1],
+	D: ([x, , z]) => [x + 1, 1 - z],
+	F: ([x, y]) => [x + 1, 1 - y],
+	B: ([x, y]) => [1 - x, 1 - y],
+	R: ([, y, z]) => [1 - z, 1 - y],
+	L: ([, y, z]) => [z + 1, 1 - y],
+};
+
+// The 54 stickers after the given moves: { color, face, col, row }, where color is the face it came from.
+export function stickers(moves) {
+	const all = [];
+	for (const [color, n] of Object.entries(NORMALS)) {
+		for (const a of [-1, 0, 1]) for (const b of [-1, 0, 1]) {
+			const axis = n.findIndex((c) => c !== 0);
+			const position = [a, b];
+			position.splice(axis, 0, n[axis]);
+			all.push({ color, position, normal: n });
+		}
+	}
+	for (const move of moves) {
+		const axis = AXIS[move[0]];
+		const side = NORMALS[move[0]][axis];
+		const quarters = move[1] === '2' ? 2 : (move.length > 1) === (side > 0) ? 3 : 1;
+		for (const s of all) {
+			if (s.position[axis] !== side) continue;
+			for (let i = 0; i < quarters; i++) {
+				s.position = QUARTER[axis](s.position);
+				s.normal = QUARTER[axis](s.normal);
+			}
+		}
+	}
+	return all.map(({ color, position, normal }) => {
+		const [face] = Object.entries(NORMALS).find(([, n]) => n.every((c, i) => c === normal[i] || c + normal[i] === 0 && c === 0));
+		const [col, row] = CELL[face](position);
+		return { color, face, col, row };
+	});
+}
+
+// Time of a solve in milliseconds; a DNF ("did not finish") counts as slower than anything.
+export const total = (solve) => (solve.penalty === 'DNF' ? Infinity : solve.ms + (solve.penalty === '+2' ? 2000 : 0));
+
+// Average of the last n solves, without the best and the worst, as in competitions.
+// null if there aren't enough solves yet.
+export function average(solves, n) {
+	if (solves.length < n) return null;
+	const times = solves.slice(-n).map(total).sort((a, b) => a - b).slice(1, -1);
+	return times.reduce((sum, t) => sum + t, 0) / times.length;
+}
+
+export function format(ms) {
+	if (ms == null) return '–';
+	if (ms === Infinity) return 'DNF';
+	const hundredths = Math.floor(ms / 10 + 1e-6);
+	const minutes = Math.floor(hundredths / 6000);
+	const seconds = ((hundredths % 6000) / 100).toFixed(2);
+	return minutes ? `${minutes}:${seconds.padStart(5, '0')}` : seconds;
+}

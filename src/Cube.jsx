@@ -1,0 +1,163 @@
+import { useEffect, useRef, useState } from 'react';
+import Page from './Page';
+import content from './content';
+import { average, format, scramble, stickers, total } from './cube';
+
+const STORAGE = 'cube-solves';
+const HOLD = 300; // how long to hold before the timer is ready, in milliseconds
+const COLORS = { U: '#ffffff', D: '#ffd83d', F: '#1fa34a', B: '#2166d1', R: '#d5312c', L: '#ff8a1f' };
+const PLACE = { U: [3, 0], L: [0, 3], F: [3, 3], R: [6, 3], B: [9, 3], D: [3, 6] };
+
+function CubeNet({ moves }) {
+	return (
+		<svg className="cube-net" viewBox="-0.2 -0.2 12.9 9.6" role="img" aria-label="The cube after this scramble, unfolded">
+			{stickers(moves).map(({ color, face, col, row }) => (
+				<rect key={`${face}${col}${row}`} x={PLACE[face][0] * 1.05 + col} y={PLACE[face][1] * 1.05 + row} width="0.94" height="0.94" rx="0.14"
+					fill={COLORS[color]} stroke="#1b1720" strokeWidth="0.06" />
+			))}
+		</svg>
+	);
+}
+
+export default function Cube() {
+	const [moves, setMoves] = useState(null); // made in the browser, so everyone gets a different one
+	const [solves, setSolves] = useState([]);
+	const [phase, setPhase] = useState('idle'); // idle, holding, ready, running
+	const [elapsed, setElapsed] = useState(0);
+	const pad = useRef(null);
+	const timer = useRef({ phase: 'idle' });
+
+	useEffect(() => {
+		setMoves(scramble());
+		try {
+			const saved = JSON.parse(localStorage.getItem(STORAGE)) || [];
+			setSolves(saved);
+			if (saved.length) setElapsed(saved[saved.length - 1].ms);
+		} catch { /* nothing saved, or saving is blocked */ }
+	}, []);
+
+	const save = (change) => setSolves((old) => {
+		const next = change(old);
+		try { localStorage.setItem(STORAGE, JSON.stringify(next)); } catch { /* kept until the page is closed */ }
+		return next;
+	});
+	const updateLast = (change) => save((old) => [...old.slice(0, -1), ...change(old[old.length - 1])]);
+
+	// Hold to get ready, let go to start, press anything to stop.
+	useEffect(() => {
+		const t = timer.current;
+		const go = (next) => { t.phase = next; setPhase(next); };
+		const tick = () => {
+			setElapsed(performance.now() - t.start);
+			t.frame = requestAnimationFrame(tick);
+		};
+		const press = () => {
+			if (t.phase === 'running') {
+				const ms = performance.now() - t.start;
+				cancelAnimationFrame(t.frame);
+				setElapsed(ms);
+				save((old) => [...old, { ms, at: Date.now() }]);
+				setMoves(scramble());
+				go('stopped'); // until the key or finger is lifted
+			} else if (t.phase === 'idle') {
+				go('holding');
+				t.hold = setTimeout(() => go('ready'), HOLD);
+			}
+		};
+		const release = () => {
+			clearTimeout(t.hold);
+			if (t.phase === 'ready') {
+				t.start = performance.now();
+				go('running');
+				tick();
+			} else if (t.phase !== 'running') go('idle');
+		};
+
+		// Space works anywhere on the page, except on other buttons and links.
+		const elsewhere = (e) => e.target !== pad.current && e.target.closest?.('a, button, dialog');
+		const keyDown = (e) => {
+			if (e.repeat) { if (t.phase !== 'idle' && e.code === 'Space') e.preventDefault(); return; }
+			if (t.phase === 'running') {
+				e.preventDefault();
+				t.key = e.code;
+				press();
+			} else if (e.code === 'Space' && !elsewhere(e)) {
+				e.preventDefault();
+				t.key = e.code;
+				press();
+			}
+		};
+		const keyUp = (e) => { if (e.code === t.key) { e.preventDefault(); t.key = null; release(); } };
+		const pointerDown = (e) => {
+			if (e.button) return;
+			e.preventDefault();
+			pad.current.focus({ preventScroll: true });
+			pad.current.setPointerCapture(e.pointerId);
+			press();
+		};
+		const cancel = () => { clearTimeout(t.hold); if (t.phase !== 'running') go('idle'); };
+		const el = pad.current;
+		window.addEventListener('keydown', keyDown);
+		window.addEventListener('keyup', keyUp);
+		window.addEventListener('blur', cancel);
+		el.addEventListener('pointerdown', pointerDown);
+		el.addEventListener('pointerup', release);
+		el.addEventListener('pointercancel', cancel);
+		return () => {
+			cancelAnimationFrame(t.frame);
+			clearTimeout(t.hold);
+			t.phase = 'idle';
+			window.removeEventListener('keydown', keyDown);
+			window.removeEventListener('keyup', keyUp);
+			window.removeEventListener('blur', cancel);
+			el.removeEventListener('pointerdown', pointerDown);
+			el.removeEventListener('pointerup', release);
+			el.removeEventListener('pointercancel', cancel);
+		};
+	}, []);
+
+	const last = solves[solves.length - 1];
+	const setPenalty = (penalty) => updateLast((solve) => [{ ...solve, penalty: solve.penalty === penalty ? undefined : penalty }]);
+	const showLast = last && (phase === 'idle' || phase === 'stopped');
+	const best = solves.length ? Math.min(...solves.map(total)) : null;
+	const stats = [['Best', best], ['Average of 5', average(solves, 5)], ['Average of 12', average(solves, 12)]];
+
+	return (
+		<Page title={content.cube.title} intro={content.cube.intro}>
+			<div className={`cube ${phase}`}>
+				<div className="panel scramble">
+					<p className="scramble-moves">{moves ? moves.join(' ') : '\u00a0'}</p>
+					<button type="button" className="button" onClick={() => setMoves(scramble())}>New scramble</button>
+				</div>
+				<button type="button" ref={pad} className="timer" aria-label="Timer. Hold Space to get ready, let go to start, press any key to stop.">
+					<span className="timer-time">{phase === 'holding' || phase === 'ready' ? '0.00' : showLast ? format(total(last)) : format(elapsed)}</span>
+					<span className="timer-help">
+						{phase === 'running' ? 'Press anything to stop' : phase === 'ready' ? 'Let go to start' : phase === 'holding' ? 'Keep holding…' : 'Hold Space, or press and hold here'}
+					</span>
+				</button>
+				<p className="visually-hidden" role="status">{phase === 'stopped' && last ? `Time: ${format(last.ms)}` : ''}</p>
+				<div className="cube-side">
+					<div className="panel">{moves ? <CubeNet moves={moves} /> : <div className="cube-net" />}</div>
+					<div className="panel">
+						<dl className="stats">
+							{stats.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{format(value)}</dd></div>)}
+						</dl>
+						{last ? (
+							<>
+								<div className="buttons">
+									<button type="button" className="button small" aria-pressed={last.penalty === '+2'} onClick={() => setPenalty('+2')}>+2</button>
+									<button type="button" className="button small" aria-pressed={last.penalty === 'DNF'} onClick={() => setPenalty('DNF')}>DNF</button>
+									<button type="button" className="button small" onClick={() => updateLast(() => [])}>Delete last</button>
+								</div>
+								<ol className="solves" aria-label="Latest solves, newest first">
+									{solves.slice(-12).reverse().map((s) => <li key={s.at}>{format(total(s))}{s.penalty === '+2' ? '+' : ''}</li>)}
+								</ol>
+							</>
+						) : null}
+						<p className="muted small-text">{solves.length ? `${solves.length} solve${solves.length === 1 ? '' : 's'}. ` : ''}Times are saved only in this browser.</p>
+					</div>
+				</div>
+			</div>
+		</Page>
+	);
+}

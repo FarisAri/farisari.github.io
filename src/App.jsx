@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, Outlet, Route, Routes, useLocation } from 'react-router';
 
 import Chess from './Chess';
+import Cube from './Cube';
 import External from './External';
 import Home from './Home';
 import Page from './Page';
@@ -30,13 +31,28 @@ const About = () => (
 
 const STATUS_LABEL = { current: 'This term', upcoming: 'Upcoming' };
 
+const subjectOf = ([code]) => content.coursework.subjects[code.split(' ')[0]] || 'Other';
+
 const Coursework = () => {
 	const today = useToday();
+	const { terms, subjects, school } = content.coursework;
+	const [subject, setSubject] = useState(null); // null shows everything
+	const all = terms.flatMap((term) => term.courses);
+	const filters = [[null, 'All', all.length], ...[...Object.values(subjects), 'Other']
+		.map((name) => [name, name, all.filter((course) => subjectOf(course) === name).length])];
+	const shown = terms
+		.map((term) => ({ ...term, courses: term.courses.filter((course) => !subject || subjectOf(course) === subject) }))
+		.filter((term) => term.courses.length > 0)
+		.reverse(); // newest term first
 	return (
-		<Page title="Coursework" intro={content.coursework.school}>
+		<Page title="Coursework" intro={school}>
+			<div className="filters" role="group" aria-label="Subject">
+				{filters.filter(([, , n]) => n > 0).map(([value, label, n]) => (
+					<button key={label} type="button" aria-pressed={subject === value} onClick={() => setSubject(value)}>{label} <span>{n}</span></button>
+				))}
+			</div>
 			<div className="terms">
-				{/* Newest term first */}
-				{content.coursework.terms.slice().reverse().map((term) => {
+				{shown.map((term) => {
 					const status = termStatus(term.title, today);
 					return (
 						<section className="panel" key={term.title}>
@@ -177,6 +193,7 @@ const PageChange = () => {
 		document.title = title ? `${title} · ${content.name}` : content.name;
 		if (lastPath.current !== pathname) {
 			lastPath.current = pathname;
+			document.documentElement.dataset.moved = ''; // lets index.css fade in every page but the first
 			window.scrollTo(0, 0);
 			document.querySelector('h1')?.focus({ preventScroll: true });
 		}
@@ -206,6 +223,7 @@ const elements = {
 	'/projects': <Projects />,
 	'/reading': <ReadingList />,
 	'/chess': <Chess />,
+	'/cube': <Cube />,
 	'/geometry': <Geometry />,
 	'/resume': <Resume />,
 	'/sketches': <Sketches />,

@@ -33,6 +33,15 @@ export function openingName(eco) {
 		.trim() || null;
 }
 
+// The moves alone, such as "e4 e5 Nf3", without the clock times, move numbers and result.
+function moveText(pgn) {
+	return (pgn || '').split('\n\n').slice(1).join(' ')
+		.replace(/\{[^}]*\}/g, '')
+		.replace(/\d+\.+/g, '')
+		.replace(/(1-0|0-1|1\/2-1\/2|\*)\s*$/, '')
+		.trim().replace(/\s+/g, ' ');
+}
+
 // Keeps only what the page shows. A full month of games from chess.com can be several megabytes.
 function summarize(g, me) {
 	const white = g.white.username.toLowerCase() === me;
@@ -50,6 +59,7 @@ function summarize(g, me) {
 		outcome,
 		reason: REASONS[outcome === 'win' ? opponent.result : mine.result] || '',
 		opening: openingName(g.eco),
+		moves: moveText(g.pgn),
 	};
 }
 
@@ -75,12 +85,12 @@ function isOver(url, now = Date.now()) {
 
 // Months that are over are remembered in the visitor's browser, so coming back is fast.
 // Change the version if summarize() or openingName() changes.
-const cacheKey = (me) => `chess-v1-${me}`;
+const cacheKey = (me) => `chess-v2-${me}`;
 function readCache(me) {
 	try { return JSON.parse(localStorage.getItem(cacheKey(me))) || {}; } catch { return {}; }
 }
 function writeCache(me, months) {
-	try { localStorage.setItem(cacheKey(me), JSON.stringify(months)); } catch { /* full or blocked: load again next time */ }
+	try { localStorage.removeItem(`chess-v1-${me}`); localStorage.setItem(cacheKey(me), JSON.stringify(months)); } catch { /* full or blocked: load again next time */ }
 }
 
 export async function loadGames(username) {
