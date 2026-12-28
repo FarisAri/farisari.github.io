@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { Link, Outlet, Route, Routes, useLocation } from 'react-router';
 
 import Chess from './Chess';
@@ -125,11 +125,21 @@ const Projects = () => (
 // "https://www.linkedin.com/in/farisari/" -> "linkedin.com/in/farisari"
 const short = (url) => url.replace(/^https?:\/\/(www\.)?|\/$/g, '');
 
+const Skills = () => (
+	<section>
+		<h2>Skills</h2>
+		<dl>
+			{content.resume.skills.map(([name, list]) => <div key={name}><dt>{name}</dt><dd>{list}</dd></div>)}
+		</dl>
+	</section>
+);
+
 const Resume = () => (
-	<Page title="Resume" intro={
+	<Page title={<><span className="print-only">{content.name} · </span>Resume</>} intro={
 		<span className="resume-contact">
 			{content.email ? <a href={`mailto:${content.email}`}>{content.email}</a> : null}
 			{Object.values(content.links).filter(Boolean).reverse().map((url) => <External key={url} href={url}>{short(url)}</External>)}
+			<span className="print-only">farisari.github.io</span>
 		</span>
 	}>
 		<div className="buttons">
@@ -137,29 +147,26 @@ const Resume = () => (
 			<a className="button" href="/resume.pdf" download="Faris-Ari-Resume.pdf">Download</a>
 		</div>
 		<div className="resume">
-			{content.resume.sections.map((section) => (
-				<section key={section.title}>
-					<h2>{section.title}</h2>
-					{section.entries.map((entry) => (
-						<article key={entry.title}>
-							<div className="entry-head">
-								<h3>{entry.title}</h3>
-								{entry.dates ? <span className="entry-dates">{entry.dates}</span> : null}
-							</div>
-							{entry.org || entry.place ? <p className="muted">{[entry.org, entry.place].filter(Boolean).join(' · ')}</p> : null}
-							{entry.note ? <p>{entry.note}</p> : null}
-							{entry.points ? <ul>{entry.points.map((point) => <li key={point}>{point}</li>)}</ul> : null}
-							{entry.demo ? <p className="entry-demo"><Link to={entry.demo.to}>{entry.demo.text} →</Link></p> : null}
-						</article>
-					))}
-				</section>
+			{content.resume.sections.map((section, i) => (
+				<Fragment key={section.title}>
+					<section>
+						<h2>{section.title}</h2>
+						{section.entries.map((entry) => (
+							<article key={entry.title}>
+								<div className="entry-head">
+									<h3>{entry.title}</h3>
+									{entry.dates ? <span className="entry-dates">{entry.dates}</span> : null}
+								</div>
+								{entry.org || entry.place ? <p className="muted">{[entry.org, entry.place].filter(Boolean).join(' · ')}</p> : null}
+								{entry.note ? <p>{entry.note}</p> : null}
+								{entry.points ? <ul>{entry.points.map((point) => <li key={point}>{point}</li>)}</ul> : null}
+								{entry.demo ? <p className="entry-demo"><Link to={entry.demo.to}>{entry.demo.text} →</Link></p> : null}
+							</article>
+						))}
+					</section>
+					{i === 0 ? <Skills /> : null}
+				</Fragment>
 			))}
-			<section>
-				<h2>Skills</h2>
-				<dl>
-					{content.resume.skills.map(([name, list]) => <div key={name}><dt>{name}</dt><dd>{list}</dd></div>)}
-				</dl>
-			</section>
 		</div>
 	</Page>
 );
