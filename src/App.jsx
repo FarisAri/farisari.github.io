@@ -5,6 +5,7 @@ import Chess from './Chess';
 import Cube from './Cube';
 import External from './External';
 import Home from './Home';
+import Lab from './lab/Lab';
 import Page from './Page';
 import Project from './Project';
 import SideMenu from './SideMenu';
@@ -221,6 +222,7 @@ const elements = {
 	'/about': <About />,
 	'/coursework': <Coursework />,
 	'/projects': <Projects />,
+	'/lab': <Lab />,
 	'/reading': <ReadingList />,
 	'/chess': <Chess />,
 	'/cube': <Cube />,

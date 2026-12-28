@@ -1,0 +1,151 @@
+// The algorithms behind the Lab page, apart from anything on screen.
+
+// ---------- Signals ----------
+
+// Spreads n points evenly along a closed path.
+export function resample(path, n) {
+	const closed = [...path, path[0]];
+	const lengths = [0];
+	for (let i = 1; i < closed.length; i++) lengths.push(lengths[i - 1] + Math.hypot(closed[i][0] - closed[i - 1][0], closed[i][1] - closed[i - 1][1]));
+	const total = lengths[lengths.length - 1];
+	const points = [];
+	for (let k = 0, i = 1; k < n; k++) {
+		const at = (k / n) * total;
+		while (i < closed.length - 1 && lengths[i] < at) i++;
+		const t = (at - lengths[i - 1]) / (lengths[i] - lengths[i - 1] || 1);
+		points.push([0, 1].map((d) => closed[i - 1][d] + t * (closed[i][d] - closed[i - 1][d])));
+	}
+	return points;
+}
+
+// The discrete Fourier transform of points seen as complex numbers x + iy.
+// Returns one circle per frequency, { freq, re, im, size }, biggest first, with the still one (0) at the front.
+export function dft(points) {
+	const n = points.length;
+	const circles = points.map((_, k) => {
+		let re = 0, im = 0;
+		points.forEach(([x, y], j) => {
+			const a = (-2 * Math.PI * ((k * j) % n)) / n;
+			re += x * Math.cos(a) - y * Math.sin(a);
+			im += x * Math.sin(a) + y * Math.cos(a);
+		});
+		// The upper half of the frequencies are really circles turning the other way.
+		return { freq: k > n / 2 ? k - n : k, re: re / n, im: im / n, size: Math.hypot(re, im) / n };
+	});
+	return [circles[0], ...circles.slice(1).sort((a, b) => b.size - a.size)];
+}
+
+// The centers of the first "count" circles at time t (0 to 1); the last point is the pen.
+export function chain(circles, count, t) {
+	let x = circles[0].re, y = circles[0].im;
+	const joints = [[x, y]];
+	for (let i = 1; i <= count; i++) {
+		const { freq, re, im } = circles[i];
+		const c = Math.cos(2 * Math.PI * freq * t), s = Math.sin(2 * Math.PI * freq * t);
+		x += re * c - im * s;
+		y += re * s + im * c;
+		joints.push([x, y]);
+	}
+	return joints;
+}
+
+// ---------- Circuits ----------
+
+// Adds the way the hardware does: one full adder per bit, each passing its carry to the next.
+// carries[i] is the carry into bit i; carries[8] is the carry out.
+export function add8(a, b, carryIn = 0) {
+	const carries = [carryIn];
+	let sum = 0;
+	for (let i = 0; i < 8; i++) {
+		const x = (a >> i) & 1, y = (b >> i) & 1, c = carries[i];
+		sum |= (x ^ y ^ c) << i;
+		carries.push((x & y) | (c & (x ^ y)));
+	}
+	return { sum, carries };
+}
+
+export const OPERATIONS = [
+	['ADD', '+'], ['SUB', '−'], ['MUL', '×'], ['MOD', 'mod'], ['AND', 'and'], ['OR', 'or'], ['XOR', 'xor'], ['SHL', '≪'], ['SHR', '≫'],
+];
+
+// Returns the 8-bit result, a list of notes to light up, and the carries for ADD and SUB.
+export function alu(op, a, b) {
+	let result = 0, carries = null;
+	const flags = { carry: false, borrow: false, overflow: false, error: false };
+	if (op === 'ADD' || op === 'SUB') {
+		// a - b is a + (not b) + 1.
+		const other = op === 'SUB' ? ~b & 255 : b;
+		const out = add8(a, other, op === 'SUB' ? 1 : 0);
+		result = out.sum;
+		carries = out.carries;
+		if (op === 'ADD') flags.carry = carries[8] === 1;
+		else flags.borrow = carries[8] === 0;
+		flags.overflow = carries[8] !== carries[7];
+	} else if (op === 'MUL') {
+		// Shift and add, one row per bit of b.
+		let product = 0;
+		for (let i = 0; i < 8; i++) if ((b >> i) & 1) product += a << i;
+		result = product & 255;
+		flags.carry = product > 255;
+	} else if (op === 'MOD') {
+		if (b === 0) flags.error = true;
+		else {
+			// Long division in binary, keeping only the remainder.
+			for (let i = 7; i >= 0; i--) {
+				result = (result << 1) | ((a >> i) & 1);
+				if (result >= b) result -= b;
+			}
+		}
+	} else if (op === 'AND') result = a & b;
+	else if (op === 'OR') result = a | b;
+	else if (op === 'XOR') result = a ^ b;
+	else if (op === 'SHL') result = b > 7 ? 0 : (a << b) & 255;
+	else if (op === 'SHR') result = b > 7 ? 0 : a >> b;
+	return { result, carries, flags };
+}
+
+// ---------- Graphs ----------
+
+// Kruskal's algorithm. Returns every line it looks at, in order: { a, b, length, taken }.
+export function kruskal(points) {
+	const lines = [];
+	points.forEach((p, a) => points.slice(0, a).forEach((q, b) => lines.push({ a, b, length: Math.hypot(p[0] - q[0], p[1] - q[1]) })));
+	lines.sort((x, y) => x.length - y.length);
+	const parent = points.map((_, i) => i);
+	const root = (i) => {
+		while (parent[i] !== i) { parent[i] = parent[parent[i]]; i = parent[i]; }
+		return i;
+	};
+	const steps = [];
+	let left = points.length - 1;
+	for (const line of lines) {
+		if (left <= 0) break;
+		const a = root(line.a), b = root(line.b);
+		const taken = a !== b;
+		if (taken) { parent[a] = b; left--; }
+		steps.push({ ...line, taken });
+	}
+	return steps;
+}
+
+// ---------- Linear algebra ----------
+
+// The eigenvalues of the 2x2 matrix [a b; c d], and a unit vector along each direction that stays
+// on its own line. kind is 'two', 'one' (a repeated value with a single direction), 'all' (every
+// direction works), or 'complex', where values holds the real and the imaginary part.
+export function eigen([a, b, c, d]) {
+	const middle = (a + d) / 2;
+	const disc = ((a - d) / 2) ** 2 + b * c;
+	if (disc < -1e-12) return { kind: 'complex', values: [middle, Math.sqrt(-disc)], vectors: [] };
+	const direction = (value) => {
+		const v = [[b, value - a], [value - d, c]].sort((p, q) => Math.hypot(...q) - Math.hypot(...p))[0];
+		const size = Math.hypot(...v);
+		return v.map((x) => x / size);
+	};
+	if (disc > 1e-12) {
+		const values = [middle + Math.sqrt(disc), middle - Math.sqrt(disc)];
+		return { kind: 'two', values, vectors: values.map(direction) };
+	}
+	if (Math.hypot(a - d, b, c) < 1e-6) return { kind: 'all', values: [middle], vectors: [] };
+	return { kind: 'one', values: [middle], vectors: [direction(middle)] };
+}

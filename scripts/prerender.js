@@ -40,7 +40,7 @@ const fonts = fs.readdirSync(path.join(build, 'assets'))
 	.map((f) => `<link rel="preload" href="/assets/${f}" as="font" type="font/woff2" crossorigin />`)
 	.join('');
 
-function page({ route, title, description, url }) {
+function page({ route, title, description, url, image = '/social-card.png' }) {
 	const fullTitle = escape(title ? `${title} · ${content.name}` : content.name);
 	let html = template;
 	html = replace(html, /(<title>)[^<]*(<\/title>)/, fullTitle);
@@ -49,6 +49,7 @@ function page({ route, title, description, url }) {
 	html = replace(html, /(<meta property="og:description" content=")[^"]*(")/, escape(description));
 	html = replace(html, /(<link rel="canonical" href=")[^"]*(")/, url);
 	html = replace(html, /(<meta property="og:url" content=")[^"]*(")/, url);
+	html = replace(html, /(<meta property="og:image" content=")[^"]*(")/, SITE + image);
 	html = replace(html, /()(<\/head>)/, fonts + (route === '/' ? `<script type="application/ld+json">${person}</script>` : ''));
 	return replace(html, /(<div id="root">)(<\/div>)/, render(route));
 }
