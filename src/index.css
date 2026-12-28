@@ -625,6 +625,7 @@ button.bit:hover { border-color: var(--accent); }
 .cube { display: grid; gap: 1rem; }
 .scramble { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; }
 .scramble-notes { margin-top: 0.75rem; }
+.race { margin-top: 0.5rem; }
 .scramble-moves mark, .solution mark { border-radius: 4px; box-shadow: 0 0 0 0.15em var(--selected); background: var(--selected); color: inherit; }
 .scramble-moves { font-size: 1.35rem; font-weight: 600; line-height: 1.5; word-spacing: 0.25em; }
 .timer {

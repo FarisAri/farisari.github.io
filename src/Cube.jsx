@@ -9,7 +9,9 @@ import content from './content';
 import { changeList, useSavedList } from './saved-list';
 import { COLORS, average, averages, countdown, format, inspectionPenalty, leftOut, stickers, total } from './cube';
 import { merge, readFile, writeFile } from './cube-file';
+import { parseRaceHash, raceHash } from './race';
 import useScrambles from './scrambles';
+import { shareLink } from './share';
 
 const PLACEHOLDER = 'D2 R’ U2 F’ L2 B’ D2 R’ U2 F’ L2 B’ D2 R’ U2 F’ L2 B’ D2 R’'.split(' ');
 const STORAGE = 'cube-solves';
@@ -41,6 +43,8 @@ export default function Cube() {
 	const [deleted, setDeleted] = useState(null); // the last solve deleted, for Undo
 	const [fresh, setFresh] = useState(null); // the "at" of the last solve made on this visit
 	const [loaded, setLoaded] = useState(null); // what came of loading a file: { text, added }
+	const [race, setRace] = useState(null); // the scramble from a link and the time to beat: { scramble, ms }
+	const [shared, setShared] = useState(null); // what came of sharing a solve: { at, note }
 	const file = useRef(null);
 	const [showAll, setShowAll] = useState(false);
 	const [phase, setPhase] = useState('idle'); // idle, inspecting, holding, ready, running, stopped
@@ -53,6 +57,18 @@ export default function Cube() {
 	useEffect(() => {
 		try { setInspect(localStorage.getItem(INSPECT) === 'yes'); } catch { /* saving is blocked */ }
 	}, []);
+
+	useEffect(() => {
+		const read = () => {
+			const found = parseRaceHash(window.location.hash);
+			if (!found) return;
+			setRace(found);
+			setMoves(found.scramble.split(' '));
+		};
+		read();
+		window.addEventListener('hashchange', read);
+		return () => window.removeEventListener('hashchange', read);
+	}, [setMoves]);
 
 	const save = (change) => changeList(STORAGE, change);
 
@@ -202,6 +218,22 @@ export default function Cube() {
 	const grouped = groupEnd && groupEnd >= group.n ? solves.slice(groupEnd - group.n, groupEnd) : null;
 	const without = grouped ? leftOut(grouped) : null;
 	const listed = (showAll ? solves : solves.slice(-SHOWN)).slice().reverse();
+	// The race is on while its scramble is there, and over with the solve of it.
+	const racing = race && moves?.join(' ') === race.scramble;
+	const raced = race && !racing && last && last.at === fresh && last.scramble === race.scramble;
+	const dropLink = () => {
+		if (window.location.hash.startsWith('#race=')) window.history.replaceState(window.history.state, '', window.location.pathname);
+	};
+	const endRace = () => { setRace(null); dropLink(); };
+	useEffect(() => { if (raced) dropLink(); }, [raced]);
+	const verdict = () => {
+		const mine = total(last);
+		if (!race.ms) return mine === Infinity ? 'That one didn’t count.' : `You solved it in ${format(mine)}.`;
+		if (mine === Infinity) return `${format(race.ms)} is still the time to beat.`;
+		const gap = Math.floor(race.ms / 10) - Math.floor(mine / 10); // in hundredths, as the times are shown
+		if (!gap) return `A tie, at ${format(mine)}!`;
+		return gap > 0 ? `You beat ${format(race.ms)} by ${format(gap * 10)}!` : `${format(race.ms)} was faster, by ${format(-gap * 10)}.`;
+	};
 	const showLast = last && (phase === 'idle' || phase === 'stopped');
 
 	// Each line of the table: { name, n, now, best, bestEnd, isNew }. n is 1 for a single time.
@@ -263,8 +295,14 @@ export default function Cube() {
 					<div className="scramble">
 						{/* Before there is a scramble, an unseen one keeps its place. */}
 						<p className="scramble-moves" style={moves ? undefined : { visibility: 'hidden' }}><Moves moves={moves || PLACEHOLDER} at={at} /></p>
-						<button type="button" className="button" onClick={nextScramble}>New scramble</button>
+						<button type="button" className="button" onClick={() => { endRace(); nextScramble(); }}>New scramble</button>
 					</div>
+					{racing || raced ? (
+						<p className="race" role="status">
+							{raced ? <b>{verdict()}</b> : race.ms ? <>This scramble came with the link. The time to beat is <b>{format(race.ms)}</b>.</> : 'This scramble came with the link.'}
+							{raced ? <> <button type="button" className="link-button" onClick={() => setMoves(race.scramble.split(' '))}>Try again</button></> : null}
+						</p>
+					) : null}
 					<details className="notes scramble-notes">
 						<summary>What the letters mean</summary>
 						<div><p>{content.cube.letters}</p></div>
@@ -339,6 +377,12 @@ export default function Cube() {
 										{chosen.scramble ? <button type="button" className="button small" onClick={() => setMoves(chosen.scramble.split(' '))}>Scramble again</button> : null}
 										<button type="button" className="button small" onClick={remove}>Delete</button>
 									</div>
+									{chosen.scramble ? (
+										<p className="small-text">
+											<button type="button" className="link-button" onClick={async () => setShared({ at: chosen.at, note: await shareLink(raceHash(chosen.scramble, total(chosen))) })}>Share it as a race</button>{' '}
+											<span className="muted" role="status">{shared?.at === chosen.at ? shared.note : ''}</span>
+										</p>
+									) : null}
 								</div>
 							</>
 						) : null}
