@@ -549,6 +549,21 @@ button.bit:hover { border-color: var(--accent); }
 }
 .timer-time { font-size: clamp(4rem, 16vw, 7rem); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
 .timer-help { color: var(--muted); }
+.timer-place { display: grid; min-height: 15rem; }
+/* On a phone on its side, the scramble and the timer fit on the screen together. */
+@media (orientation: landscape) and (max-height: 30em) {
+	.scramble { flex-wrap: nowrap; }
+	.scramble .button { flex: none; }
+	.timer, .timer-place { min-height: 9.5rem; }
+}
+.for-touch { display: none; }
+@media (hover: none) and (pointer: coarse) {
+	.for-touch { display: inline; }
+	.for-keys { display: none; }
+	/* A hurried tap at the end of a solve counts wherever it lands. */
+	.cube:is(.ready, .running, .stopped) .timer { position: fixed; z-index: 20; inset: 0; border: 0; border-radius: 0; }
+	.cube:is(.ready, .running, .stopped) .timer-time { font-size: clamp(5rem, 24vw, 11rem); }
+}
 .cube.holding .timer-time { color: var(--loss); }
 .cube.ready .timer-time { color: var(--ready); }
 .inspect { display: flex; align-items: center; gap: 0.5rem; justify-self: start; }

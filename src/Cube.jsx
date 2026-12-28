@@ -156,6 +156,9 @@ export default function Cube() {
 		el.addEventListener('pointerdown', pointerDown);
 		el.addEventListener('pointerup', release);
 		el.addEventListener('pointercancel', cancel);
+		// The timer may no longer fill the screen once the finger is up. Without this, the browser would then click what is under it.
+		const noClick = (e) => e.preventDefault();
+		el.addEventListener('touchend', noClick, { passive: false });
 		return () => {
 			cancelAnimationFrame(t.frame);
 			clearTimeout(t.hold);
@@ -167,6 +170,7 @@ export default function Cube() {
 			el.removeEventListener('pointerdown', pointerDown);
 			el.removeEventListener('pointerup', release);
 			el.removeEventListener('pointercancel', cancel);
+			el.removeEventListener('touchend', noClick);
 		};
 	}, []);
 
@@ -236,15 +240,19 @@ export default function Cube() {
 					<p className="scramble-moves" style={moves ? undefined : { visibility: 'hidden' }}>{(moves || PLACEHOLDER).join(' ')}</p>
 					<button type="button" className="button" onClick={() => setMoves(scramble())}>New scramble</button>
 				</div>
-				<button type="button" ref={pad} className="timer">
-					<span className="visually-hidden">Timer</span>
-					<span className="timer-time">{looked !== null ? countdown(looked) : phase === 'holding' || phase === 'ready' ? '0.00' : showLast ? format(total(last)) : phase === 'idle' ? '0.00' : format(elapsed)}</span>
-					{news && showLast ? <span className="timer-news">{news}</span> : null}
-					<span className="timer-help">
-						{phase === 'running' ? 'Press anything to stop' : phase === 'ready' ? 'Let go to start' : phase === 'holding' ? 'Keep holding…'
-							: phase === 'inspecting' ? 'Look at the cube, then hold to get ready' : inspect ? 'Press Space, or press here, to start looking' : 'Hold Space, or press and hold here'}
-					</span>
-				</button>
+				{/* On a touch screen the timer fills the screen during a solve, and this keeps its place on the page. */}
+				<div className="timer-place">
+					<button type="button" ref={pad} className="timer">
+						<span className="visually-hidden">Timer</span>
+						<span className="timer-time">{looked !== null ? countdown(looked) : phase === 'holding' || phase === 'ready' ? '0.00' : showLast ? format(total(last)) : phase === 'idle' ? '0.00' : format(elapsed)}</span>
+						{news && showLast ? <span className="timer-news">{news}</span> : null}
+						<span className="timer-help">
+							{phase === 'running' ? <><span className="for-keys">Press anything to stop</span><span className="for-touch">Tap anywhere to stop</span></> : phase === 'ready' ? 'Let go to start' : phase === 'holding' ? 'Keep holding…'
+								: phase === 'inspecting' ? 'Look at the cube, then hold to get ready'
+									: <><span className="for-keys">{inspect ? 'Press Space, or press here, to start looking' : 'Hold Space, or press and hold here'}</span><span className="for-touch">{inspect ? 'Tap here to start looking' : 'Press and hold here'}</span></>}
+						</span>
+					</button>
+				</div>
 				<label className="inspect"><input type="checkbox" checked={inspect} disabled={busy} onChange={toggleInspect} /> 15 seconds to look first, with competition penalties</label>
 				<p className="visually-hidden" role="status">{showLast && last.at === fresh ? `Time: ${format(total(last))}. ${news}` : ''}</p>
 				<div className="cube-side">
