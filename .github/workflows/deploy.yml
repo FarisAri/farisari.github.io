@@ -5,6 +5,10 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  # Every Monday, for newer chess games. GitHub stops this after 60 days without a change to the repository;
+  # the Actions tab has a button to turn it back on.
+  schedule:
+    - cron: '17 11 * * 1'
 
 permissions:
   contents: read
@@ -26,6 +30,12 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      # The copy in the repository is used if chess.com doesn't answer.
+      - name: Get the newest chess games
+        if: github.event_name != 'pull_request'
+        run: npm run games
+        continue-on-error: true
+        timeout-minutes: 3
       - run: npm run build
       - uses: actions/upload-pages-artifact@v3
         with:

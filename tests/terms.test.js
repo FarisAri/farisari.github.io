@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { activeTerm, termStatus } from '../src/terms.js';
+import { activeTerm, isUntil, termStatus } from '../src/terms.js';
 
 test('terms are past, current or upcoming', () => {
 	assert.equal(termStatus('Winter 2027 ❄️', new Date(2026, 11, 28)), 'upcoming');
@@ -15,4 +15,10 @@ test('between terms, the next one is active', () => {
 	assert.equal(activeTerm(terms, new Date(2026, 10, 1)).title, 'Fall 2026');
 	assert.equal(activeTerm(terms, new Date(2026, 11, 28)).title, 'Winter 2027');
 	assert.equal(activeTerm(terms, new Date(2028, 0, 1)), null);
+});
+
+test('a line can end on a day', () => {
+	assert.equal(isUntil('2027-06-30', new Date(2027, 5, 30, 20)), true);
+	assert.equal(isUntil('2027-06-30', new Date(2027, 6, 1)), false);
+	assert.equal(isUntil(undefined, new Date(2030, 0, 1)), true);
 });
