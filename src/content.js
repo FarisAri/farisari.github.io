@@ -2,8 +2,9 @@
 // To hide or show a page, change "hidden" for it in pages.json.
 
 import avatar from './static/avatar.webp';
-import aboutImage from './static/about.jpg';
-import geometryImage from './static/geometry.jpg';
+import aboutImage from './static/about.webp';
+import geometryImage from './static/geometry.webp';
+import geometryCard from './static/geometry-card.webp';
 import kallikoreImage from './static/kallikore.gif';
 import sketch1 from './static/sketch1.svg';
 import sketch2 from './static/sketch2.svg';
@@ -25,6 +26,17 @@ const content = {
 
 	home: {
 		tagline: "I study Electrical and Computer Engineering and Mathematics at Oregon State University.",
+		// A second, smaller line. Set it to "" to hide it.
+		now: "This year I'm also grading Discrete Mathematics and working at the Ettihad Cultural Center.",
+		// The picture card on the home page. Remove this block to hide it.
+		featured: {
+			to: "/geometry",
+			label: "Try it",
+			title: "Curvature Cabinet",
+			text: "Slide a pin over a curved surface and watch its curvature, geodesics, and parallel transport update live.",
+			image: geometryCard,
+			imageAlt: "",
+		},
 		// The line next to each page name. Coursework and Reading fill themselves in
 		// from the lists below; the text here is what they show if there is nothing current.
 		notes: {
@@ -32,7 +44,7 @@ const content = {
 			"/coursework": "Courses I've taken, term by term",
 			"/projects": "Things I've built",
 			"/reading": "Books, articles, and papers",
-			"/chess": "My games and rating, live",
+			"/chess": "Games, rating, and openings",
 			"/geometry": "Curved surfaces in 3D, live",
 			"/resume": "Experience, projects, and skills",
 			"/sketches": "Selected sketches",
@@ -129,6 +141,95 @@ const content = {
 					["CS 274", "Introduction to Systems Programming"],
 				],
 			},
+		],
+	},
+
+	// The Resume page. This is the same text as public/resume.pdf, so when you replace the PDF,
+	// update it here too. An entry can have: title, org, place, dates, note, and a list of points.
+	resume: {
+		sections: [
+			{
+				title: "Education",
+				entries: [
+					{
+						title: "Oregon State University",
+						place: "Corvallis, Oregon",
+						dates: "Expected June 2029",
+						note: "B.S. in Electrical and Computer Engineering and Mathematics, minor in Computer Science. GPA: 4.0",
+						points: ["National Society of Black Engineers, Muslim Student Association, AI Club"],
+					},
+				],
+			},
+			{
+				title: "Experience",
+				entries: [
+					{
+						title: "Course Grader, Discrete Mathematics",
+						org: "Oregon State University",
+						place: "Remote",
+						dates: "Oct. 2026 – Present",
+						points: [
+							"Grade weekly assignments for approximately 80 students, evaluating proofs for correctness, rigor, and clarity",
+							"Assess work on logic and set theory, direct proof, contradiction and contraposition, induction and recursion, combinatorics, and graph theory, including minimum spanning trees",
+						],
+					},
+					{
+						title: "Community and Program Assistant",
+						org: "Ettihad Cultural Center",
+						place: "Corvallis, Oregon",
+						dates: "Oct. 2026 – Present",
+						points: [
+							"Staffed the Cultural Resource Center front desk, handling phone, email, and in-person inquiries and giving tours to students and campus partners",
+							"Planned and ran cultural events for 100+ attendees, covering logistics, promotion, check-in, and room setup",
+							"Collaborated with student organizations and campus departments to build an inclusive community for students from underrepresented backgrounds",
+							"Connected students to campus resources such as food and housing support, and referred crises to professional staff",
+						],
+					},
+					{
+						title: "Robotics Programmer",
+						org: "Crescent Valley High School Robotics",
+						place: "Corvallis, Oregon",
+						dates: "Sept. 2021 – June 2023",
+						points: [
+							"Programmed the robot's hopper and elevator mechanisms in C++ and Java to collect and score game pieces",
+							"Partnered with the electrical, fabrication, and design sub-teams to test and refine our code on the robot, helping the team qualify for the World Championships",
+							"Helped the team place 10th out of 39,175 and set a world record for the highest unpenalized score",
+						],
+					},
+				],
+			},
+			{
+				title: "Projects",
+				entries: [
+					{
+						title: "8-Bit ALU",
+						org: "SystemVerilog, FPGA",
+						points: [
+							"Implemented the bitwise operator modules (AND, OR, XOR) and the operand output buffer in SystemVerilog, integrated into a larger 8-bit ALU supporting 9 total operations",
+							"Collaborated with a team of 3–4 to design and deploy a full ALU pipeline, dividing work into independently testable modules to enable asynchronous, parallel development",
+							"Contributed to a shared testbench effort that validated all 9 operations end-to-end, achieving a 10/10 pass rate including overflow edge cases",
+							"Supported integration and debugging as modules (including custom multiplication and modulo operators) were combined into a single FSM-driven ALU and deployed to an FPGA (Intel MAX 10) with 7-segment display output",
+						],
+					},
+					{
+						title: "Semiconductor and Robotics Manufacturing Program",
+						org: "Analog Devices, Intel",
+						place: "Beaverton, OR",
+						dates: "June 2026",
+						points: [
+							"Built and programmed an ESP32-based rover from scratch, integrating mechanical components, motor soldering, and electronic wiring into a functional autonomous system",
+							"Developed C++ obstacle-avoidance logic using IR sensors, enabling the rover to navigate confined spaces",
+							"Applied electrical fundamentals and industrial safety principles through hands-on and VR-based training modules covering semiconductor equipment maintenance and industrial leak detection",
+							"Toured Intel's semiconductor fabrication facility and explored CPU validation, AI integration, and advanced manufacturing processes with process engineers",
+						],
+					},
+				],
+			},
+		],
+		skills: [
+			["Languages", "Python, C/C++, Java, JavaScript, TypeScript, SystemVerilog, HTML/CSS"],
+			["Frameworks & Libraries", "React, Next.js, Material-UI, NumPy, Matplotlib"],
+			["Tools & Hardware", "Git, GitHub, VS Code, Intel MAX 10 FPGA, ESP32 microcontroller"],
 		],
 	},
 

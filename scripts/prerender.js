@@ -1,0 +1,69 @@
+// The last step of "npm run build". Writes every page as its own complete HTML file, so
+// pages show before any JavaScript runs, search engines can read them, and shared links
+// get the right title and preview. Also writes 404.html and sitemap.xml.
+import fs from 'node:fs';
+import path from 'node:path';
+import { content, pages as allPages, render } from '../node_modules/.prerender/entry-server.js';
+
+const root = path.join(import.meta.dirname, '..');
+const build = path.join(root, 'build');
+const SITE = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')).homepage;
+const pages = allPages.filter((p) => !p.hidden);
+const template = fs.readFileSync(path.join(build, 'index.html'), 'utf8');
+
+const escape = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+function replace(html, pattern, value) {
+	if (!pattern.test(html)) throw new Error(`prerender: ${pattern} not found in build/index.html`);
+	return html.replace(pattern, (_, before, after) => before + value + after);
+}
+
+// Tells search engines who the site is about.
+const person = JSON.stringify({
+	'@context': 'https://schema.org',
+	'@type': 'ProfilePage',
+	url: `${SITE}/`,
+	mainEntity: {
+		'@type': 'Person',
+		name: content.name,
+		description: content.home.tagline,
+		image: `${SITE}/icon-512.png`,
+		url: `${SITE}/`,
+		sameAs: Object.values(content.links),
+		affiliation: { '@type': 'CollegeOrUniversity', name: 'Oregon State University' },
+	},
+}).replace(/</g, '\\u003c');
+
+// Fetch the two most used fonts right away, so text doesn't change shape while loading.
+const fonts = fs.readdirSync(path.join(build, 'assets'))
+	.filter((f) => /latin-(400|700)-normal.*\.woff2$/.test(f))
+	.map((f) => `<link rel="preload" href="/assets/${f}" as="font" type="font/woff2" crossorigin />`)
+	.join('');
+
+function page({ route, title, description, url }) {
+	const fullTitle = escape(title ? `${title} · ${content.name}` : content.name);
+	let html = template;
+	html = replace(html, /(<title>)[^<]*(<\/title>)/, fullTitle);
+	html = replace(html, /(<meta property="og:title" content=")[^"]*(")/, fullTitle);
+	html = replace(html, /(<meta name="description" content=")[^"]*(")/, escape(description));
+	html = replace(html, /(<meta property="og:description" content=")[^"]*(")/, escape(description));
+	html = replace(html, /(<link rel="canonical" href=")[^"]*(")/, url);
+	html = replace(html, /(<meta property="og:url" content=")[^"]*(")/, url);
+	html = replace(html, /()(<\/head>)/, fonts + (route === '/' ? `<script type="application/ld+json">${person}</script>` : ''));
+	return replace(html, /(<div id="root">)(<\/div>)/, render(route));
+}
+
+pages.forEach((p) => {
+	const file = p.path === '/' ? 'index.html' : `${p.path.slice(1)}.html`;
+	fs.writeFileSync(path.join(build, file), page({ ...p, route: p.path, url: SITE + p.path }));
+});
+
+fs.writeFileSync(path.join(build, '404.html'),
+	page({ route: '/404', title: 'Page not found', description: `Page not found on ${content.name}'s website.`, url: `${SITE}/` })
+		.replace(/<link rel="canonical"[^>]*>/, '<meta name="robots" content="noindex" />'));
+
+const urls = pages.map((p) => `  <url><loc>${SITE}${p.path}</loc></url>`).join('\n');
+fs.writeFileSync(path.join(build, 'sitemap.xml'),
+	`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
+
+console.log(`prerender: wrote ${pages.length} pages, 404.html and sitemap.xml`);

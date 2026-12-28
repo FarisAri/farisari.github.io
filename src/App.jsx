@@ -1,0 +1,230 @@
+import { useEffect, useRef, useState } from 'react';
+import { Link, Outlet, Route, Routes, useLocation } from 'react-router';
+
+import Chess from './Chess';
+import External from './External';
+import Home from './Home';
+import Page from './Page';
+import Project from './Project';
+import SideMenu from './SideMenu';
+import content from './content';
+import pages from './pages.json';
+import { termStatus, useToday } from './terms';
+
+const About = () => (
+	<Page title={content.about.greeting}>
+		<div className="about">
+			<div className="about-text">
+				{content.about.paragraphs.map((text, idx) => (
+					<p key={idx}>
+						{Array.isArray(text)
+							? text.map((part, i) => typeof part === 'string' ? part : <Link key={i} to={part.to}><b>{part.text}</b></Link>)
+							: text}
+					</p>
+				))}
+			</div>
+			<img className="photo" src={content.about.image} alt={content.about.imageAlt} width="754" height="1000" />
+		</div>
+	</Page>
+);
+
+const STATUS_LABEL = { current: 'This term', upcoming: 'Upcoming' };
+
+const Coursework = () => {
+	const today = useToday();
+	return (
+		<Page title="Coursework" intro={content.coursework.school}>
+			<div className="terms">
+				{/* Newest term first */}
+				{content.coursework.terms.slice().reverse().map((term) => {
+					const status = termStatus(term.title, today);
+					return (
+						<section className="panel" key={term.title}>
+							<div className="term-title">
+								<h2>{term.title}</h2>
+								{STATUS_LABEL[status] ? <span className={`chip ${status}`}>{STATUS_LABEL[status]}</span> : null}
+							</div>
+							<ul className="courses">
+								{term.courses.map(([code, name, ...notes]) => (
+									<li key={code}>
+										<b>{code}</b>
+										<span>
+											{name.replace(/ (I+)$/, '\u00a0$1')}
+											{notes.map((href, i) => <span key={href}> <External href={href}>notes{notes.length > 1 ? ` ${i + 1}` : ''}</External></span>)}
+										</span>
+									</li>
+								))}
+							</ul>
+						</section>
+					);
+				})}
+			</div>
+		</Page>
+	);
+};
+
+const Projects = () => (
+	<Page title="Projects">
+		<div className="stack">
+			{content.projects.map((project) => <Project key={project.title} project={project} />)}
+		</div>
+	</Page>
+);
+
+const Resume = () => (
+	<Page title="Resume">
+		<div className="buttons">
+			<External className="button filled" href="/resume.pdf">Open PDF</External>
+			<a className="button" href="/resume.pdf" download="Faris-Ari-Resume.pdf">Download</a>
+		</div>
+		<div className="resume">
+			{content.resume.sections.map((section) => (
+				<section key={section.title}>
+					<h2>{section.title}</h2>
+					{section.entries.map((entry) => (
+						<article key={entry.title}>
+							<div className="entry-head">
+								<h3>{entry.title}</h3>
+								{entry.dates ? <span className="entry-dates">{entry.dates}</span> : null}
+							</div>
+							{entry.org || entry.place ? <p className="muted">{[entry.org, entry.place].filter(Boolean).join(' · ')}</p> : null}
+							{entry.note ? <p>{entry.note}</p> : null}
+							{entry.points ? <ul>{entry.points.map((point) => <li key={point}>{point}</li>)}</ul> : null}
+						</article>
+					))}
+				</section>
+			))}
+			<section>
+				<h2>Skills</h2>
+				<dl>
+					{content.resume.skills.map(([name, list]) => <div key={name}><dt>{name}</dt><dd>{list}</dd></div>)}
+				</dl>
+			</section>
+		</div>
+	</Page>
+);
+
+const Geometry = () => {
+	const { title, intro, app, github, image, imageAlt } = content.geometry;
+	// On phones the 3D model would trap scrolling inside the page, so they keep the picture, which opens the app.
+	const [embed, setEmbed] = useState(false);
+	useEffect(() => {
+		const wide = window.matchMedia('(min-width: 900px)');
+		const update = () => setEmbed(wide.matches);
+		update();
+		wide.addEventListener('change', update);
+		return () => wide.removeEventListener('change', update);
+	}, []);
+	return (
+		<Page title={title} intro={intro} wide>
+			<div className="buttons">
+				<External className="button filled" href={app}>Open full screen</External>
+				<External className="button" href={github}>View code</External>
+			</div>
+			<div className="geometry">
+				{embed
+					? <iframe src={app} title={title} />
+					: <External href={app}><img src={image} alt={`${imageAlt}. Opens the app.`} width="908" height="680" /></External>}
+			</div>
+		</Page>
+	);
+};
+
+const ReadingList = () => (
+	<Page title="Reading" intro={content.reading.intro}>
+		<div className="stack">
+			{content.reading.sections.map((section) => (
+				<section className="panel" key={section.title}>
+					<h2>{section.title}</h2>
+					{section.books.length === 0 ? <p className="muted">Nothing here right now.</p> : null}
+					<ul className="books">
+						{section.books.map((book) => (
+							<li key={book.title}>
+								<b>{book.link ? <External href={book.link}>{book.title}</External> : book.title}</b>
+								{book.author ? <span className="muted"> by {book.author}</span> : null}
+								{book.note ? <div className="muted">{book.note}</div> : null}
+							</li>
+						))}
+					</ul>
+				</section>
+			))}
+		</div>
+	</Page>
+);
+
+const Sketches = () => (
+	<Page title={content.sketches.title} intro={content.sketches.intro}>
+		<div className="sketches">
+			{content.sketches.images.map((image, idx) => <img className="panel" key={idx} src={image} alt={`Sketch ${idx + 1}`} loading="lazy" />)}
+		</div>
+	</Page>
+);
+
+const NotFound = () => (
+	<Page title="Page not found" intro="There's nothing at this address. It may have moved, or the link may have a typo.">
+		<Link className="button filled" to="/">Go to the home page</Link>
+	</Page>
+);
+
+// On every page change: sets the tab title, scrolls to the top and counts a view in GoatCounter.
+// After the first page it also moves focus to the heading, so screen readers announce the new page.
+const PageChange = () => {
+	const { pathname } = useLocation();
+	const lastPath = useRef(pathname);
+	useEffect(() => {
+		const page = pages.find((p) => !p.hidden && p.path === (pathname.replace(/\/+$/, '') || '/'));
+		const title = page ? page.title : 'Page not found';
+		document.title = title ? `${title} · ${content.name}` : content.name;
+		if (lastPath.current !== pathname) {
+			lastPath.current = pathname;
+			window.scrollTo(0, 0);
+			document.querySelector('h1')?.focus({ preventScroll: true });
+		}
+
+		let tries = 0;
+		let timer;
+		const send = () => {
+			if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: pathname });
+			else if (tries++ < 20) timer = setTimeout(send, 250);
+		};
+		send();
+		return () => clearTimeout(timer);
+	}, [pathname]);
+	return null;
+};
+
+const Layout = () => (
+	<div className="layout">
+		<SideMenu />
+		<main id="main"><Outlet /></main>
+	</div>
+);
+
+const elements = {
+	'/about': <About />,
+	'/coursework': <Coursework />,
+	'/projects': <Projects />,
+	'/reading': <ReadingList />,
+	'/chess': <Chess />,
+	'/geometry': <Geometry />,
+	'/resume': <Resume />,
+	'/sketches': <Sketches />,
+};
+
+const App = () => (
+	<>
+		<a className="skip" href="#main">Skip to content</a>
+		<PageChange />
+		<Routes>
+			<Route path="/" element={<Home />} />
+			<Route element={<Layout />}>
+				{pages.filter((p) => !p.hidden && elements[p.path]).map((p) => (
+					<Route key={p.path} path={p.path} element={elements[p.path]} />
+				))}
+				<Route path="*" element={<NotFound />} />
+			</Route>
+		</Routes>
+	</>
+);
+
+export default App;

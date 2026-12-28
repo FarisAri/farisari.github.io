@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/icon-192.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f7f5f1" />
+    <!-- Sets the light or dark theme before anything is drawn, so the page never flashes. -->
+    <script>
+      (function () {
+        var saved = null;
+        try { saved = localStorage.getItem('theme'); } catch (e) {}
+        var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        if (dark) document.querySelector('meta[name=theme-color]').content = '#17141b';
+      })();
+    </script>
+    <!-- scripts/prerender.js fills in the title, description and address for each page. -->
+    <title>Faris Ari</title>
+    <meta name="description" content="" />
+    <link rel="canonical" href="https://farisari.github.io/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Faris Ari" />
+    <meta property="og:title" content="Faris Ari" />
+    <meta property="og:description" content="" />
+    <meta property="og:url" content="https://farisari.github.io/" />
+    <meta property="og:image" content="https://farisari.github.io/social-card.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/entry-client.jsx"></script>
+    <!-- Visitor stats: https://faris.goatcounter.com (page views are sent from App.jsx) -->
+    <script data-goatcounter="https://faris.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="https://gc.zgo.at/count.js"></script>
+  </body>
+</html>
