@@ -317,6 +317,8 @@ nav a[aria-current] { background: var(--selected); }
 .square.dark.moved { background: #dcb75c; color: #4a3300; }
 .square img { width: 100%; height: 100%; }
 button.square { cursor: pointer; }
+.board.dragging, .board.dragging .square { cursor: grabbing; }
+.square.over { box-shadow: inset 0 0 0 4px rgb(38 6 54 / 0.55); }
 button.square:focus-visible { z-index: 1; outline: 3px solid #260636; outline-offset: -3px; }
 .square.target::after { content: ''; position: absolute; inset: 36%; border-radius: 50%; background: rgb(38 6 54 / 0.55); }
 .square.target:has(img)::after { inset: 4%; border: 4px solid rgb(38 6 54 / 0.55); background: none; }

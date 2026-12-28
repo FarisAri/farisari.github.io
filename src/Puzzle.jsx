@@ -50,19 +50,25 @@ export default function Puzzle({ games }) {
 		setFrom(null);
 		if (best.mate) setSolved(solved + 1);
 	};
+	const onGrab = (square) => {
+		if (done || rules.get(square)?.color !== rules.turn()) return false;
+		setFrom(square);
+		return true;
+	};
 	const next = () => { setGame(pick(games, game)); setFrom(null); setResult(null); };
 	const show = () => { setResult({ ...attempt(answer), shown: true }); setFrom(null); };
 
 	const same = result?.san === answer;
 	return (
 		<div className="replay">
-			<Board white={game.white} board={done ? result.board : rules.board()} onPick={onPick}
+			<Board white={game.white} board={done ? result.board : rules.board()} onPick={onPick} onGrab={onGrab}
+				last={done ? { from: result.from, to: result.to, ply: 1 } : null}
 				label={`Puzzle board, ${game.white ? 'White' : 'Black'} to move`}
 				marked={done ? [result.from, result.to] : [from]} targets={legal.map((m) => m.to)} />
 			<div className="puzzle-side">
 				<p>I had checkmate in one move here, playing {game.white ? 'White' : 'Black'} against <b>{game.opponent}</b> ({game.opponentRating}). Can you find it?</p>
 				<p className="puzzle-result" role="status">
-					{!result ? 'Choose a piece, then where it should go.' : null}
+					{!result ? 'Choose a piece and then its square, or drag it with a mouse.' : null}
 					{result && !done ? <><b className="outcome loss">{result.san}</b> isn't checkmate. Try again.</> : null}
 					{done && result.shown ? <>I played <b className="outcome win">{answer}</b>.</> : null}
 					{done && !result.shown ? <><b className="outcome win">{result.san}</b> Checkmate! {same ? 'That\u2019s the move I played.' : `I played ${answer}, but yours works too.`}</> : null}
