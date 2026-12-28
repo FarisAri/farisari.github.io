@@ -57,6 +57,9 @@ const content = {
 			["In my free time, I enjoy ", { text: "chess", to: "/chess" }, ", ", { text: "speedcubing", to: "/cube" }, ", and basketball."],
 			"I am interested in pure math and in the intersections of ECE, math, and CS, such as algorithms, AI/ML, computer networking, and other related fields.",
 		],
+		// Under the text is a "Right now" list. It fills itself in from the jobs on the
+		// resume that end in "Present", the coursework terms and the reading list. Set this to "" to hide it.
+		nowTitle: "Right now",
 		image: aboutImage,
 		imageAlt: "Faris smiling and giving a thumbs up next to a white llama",
 	},
@@ -107,6 +110,14 @@ const content = {
 		// The filter buttons. Anything else goes under "Other".
 		subjects: { MTH: "Math", ECE: "ECE", CS: "CS", PH: "Physics" },
 		school: "Courses at Oregon State University, newest first.",
+		// Courses with something to play with on this site.
+		demos: {
+			"ECE 200": "/lab#fourier",
+			"ECE 204": "/lab#alu",
+			"MTH 341": "/lab#matrix",
+			"CS 325": "/lab#mst",
+			"MTH 434": "/geometry",
+		},
 		// Each term: a title and a list of courses, oldest term first. The page marks the
 		// current and upcoming terms by itself from titles like "Winter 2027".
 		// A course is [code, name] or [code, name, link to notes, ...more links].
@@ -172,7 +183,8 @@ const content = {
 	},
 
 	// The Resume page. This is the same text as public/resume.pdf, so when you replace the PDF,
-	// update it here too. An entry can have: title, org, place, dates, note, and a list of points.
+	// update it here too. An entry can have: title, org, place, dates, note, a list of points,
+	// and a demo: a link to something on this site.
 	resume: {
 		sections: [
 			{
@@ -231,6 +243,7 @@ const content = {
 					{
 						title: "8-Bit ALU",
 						org: "SystemVerilog, FPGA",
+						demo: { to: "/lab#alu", text: "Try a small version in the Lab" },
 						points: [
 							"Implemented the bitwise operator modules (AND, OR, XOR) and the operand output buffer in SystemVerilog, integrated into a larger 8-bit ALU supporting 9 total operations",
 							"Collaborated with a team of 3–4 to design and deploy a full ALU pipeline, dividing work into independently testable modules to enable asynchronous, parallel development",
@@ -279,7 +292,7 @@ const content = {
 	],
 
 
-	// Each book: title, and optionally author, a short note, and a link.
+	// Each book: title, and optionally author, a short note, a link, and a demo on this site.
 	reading: {
 		intro: "Books, articles, and papers I'm reading, have read, and want to read.",
 		// A section with no entries shows as an empty panel.
@@ -287,7 +300,7 @@ const content = {
 			{
 				title: "Currently Reading 📖",
 				books: [
-					{ title: "Linear Algebra Done Wrong", author: "Sergei Treil", link: "https://sites.google.com/a/brown.edu/sergei-treil-homepage/linear-algebra-done-wrong?authuser=0" },
+					{ title: "Linear Algebra Done Wrong", author: "Sergei Treil", link: "https://sites.google.com/a/brown.edu/sergei-treil-homepage/linear-algebra-done-wrong?authuser=0", demo: { to: "/lab#matrix", text: "See what a matrix does" } },
 				],
 			},
 			{
