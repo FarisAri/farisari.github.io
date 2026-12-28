@@ -315,6 +315,10 @@ nav a[aria-current] { background: var(--selected); }
 .segmented button { padding: 0.25rem 0.8rem; background: none; border: 0; cursor: pointer; }
 .segmented button:focus-visible { outline-offset: -2px; }
 .segmented button[aria-pressed='true'] { background: var(--selected); color: var(--accent); font-weight: 600; }
+.rating-range { width: fit-content; margin-bottom: 0.5rem; }
+.rating-chart { display: block; -webkit-tap-highlight-color: transparent; touch-action: pan-y; cursor: pointer; }
+.rating-chart:focus:not(:focus-visible) { outline: none; }
+.rating-game { min-height: 3.5rem; margin-top: 0.5rem; }
 .stats { display: flex; flex-wrap: wrap; gap: 0.75rem 2.5rem; margin-bottom: 1rem; }
 .stats dt { font-size: 0.85rem; color: var(--muted); }
 .stats dd { font-size: 1.75rem; font-weight: 700; line-height: 1.2; }
