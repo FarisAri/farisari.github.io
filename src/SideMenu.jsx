@@ -30,7 +30,7 @@ export default function SideMenu() {
 
 	// If the window grows past phone size while the menu is open, close it.
 	useEffect(() => {
-		const wide = window.matchMedia('(min-width: 900px)');
+		const wide = window.matchMedia('(min-width: 56.25em)');
 		const onChange = () => { if (wide.matches) close(); };
 		wide.addEventListener('change', onChange);
 		return () => wide.removeEventListener('change', onChange);
