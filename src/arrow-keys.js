@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 
 const DIRECTIONS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 
-// The box to go to from boxes[from] with an arrow key, or -1. The closest one wins, and being off to the side counts double.
+// The box to go to from boxes[from] with an arrow key, or -1. The closest one wins, and being off to the side counts one and a half times. (More than that, and some links on the Lab page can’t be reached.)
 // With `inOrder`, left and right follow the order of the list instead, like text does.
 export function neighbor(boxes, from, key, inOrder) {
 	const [dx, dy] = DIRECTIONS[key];
@@ -12,7 +12,7 @@ export function neighbor(boxes, from, key, inOrder) {
 	boxes.forEach((box, i) => {
 		const x = box.left + box.width / 2 - at.left - at.width / 2, y = box.top + box.height / 2 - at.top - at.height / 2;
 		const ahead = x * dx + y * dy, aside = Math.abs(x * dy) + Math.abs(y * dx);
-		const score = ahead + 2 * aside;
+		const score = ahead + 1.5 * aside;
 		if (ahead >= 2 && score < bestScore) { best = i; bestScore = score; }
 	});
 	return best;

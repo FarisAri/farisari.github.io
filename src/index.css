@@ -523,9 +523,14 @@ button.bit:hover { border-color: var(--accent); }
 .router.end circle { fill: var(--accent); stroke: var(--accent); }
 .network .router.end text { fill: var(--on-accent); }
 .network .packet { fill: #ffa04d; stroke: #1b1720; stroke-width: 1.5; }
-@media (max-width: 37.5em) {
-	.network text, .network .down text { font-size: 25px; }
-	.network .reach { stroke-width: 50; }
+/* Phones get taller boards; see lab/narrow.js. */
+@media (max-width: 37.49em) {
+	.network text { font-size: 16px; }
+	.network .reach { stroke-width: 42; }
+	.network, .mst, .matrix-plane { max-width: 26rem; margin-inline: auto; }
+	.network { aspect-ratio: 340 / 420; }
+	.mst { aspect-ratio: 360 / 480; }
+	.matrix-plane { aspect-ratio: 1; }
 }
 .network-buttons { align-items: center; }
 .network-buttons select { padding: 0.3rem 0.4rem; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); }
