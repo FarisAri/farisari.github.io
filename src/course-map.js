@@ -37,3 +37,7 @@ export function reach(code, links, forward) {
 	visit(code);
 	return found;
 }
+
+// A course in the address: "MTH 341" <-> "#course=MTH-341". Null for a course that isn't on the map.
+export const courseHash = (code) => `#course=${code.replace(' ', '-')}`;
+export const codeFromHash = (hash, courses) => courses.find((course) => courseHash(course.code) === hash)?.code || null;

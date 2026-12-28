@@ -3,6 +3,7 @@ import { Link, Outlet, Route, Routes, useLocation, useNavigate } from 'react-rou
 
 import Chess from './Chess';
 import CourseMap from './CourseMap';
+import { courseHash, courseMap } from './course-map';
 import Cube from './Cube';
 import External from './External';
 import Home from './Home';
@@ -65,7 +66,10 @@ const About = () => (
 
 const STATUS_LABEL = { current: 'This term', upcoming: 'Upcoming' };
 
-const subjectOf = ([code]) => content.coursework.subjects[code.split(' ')[0]] || 'Other';
+// The courses in the picture under the list.
+const onMap = new Set(content.coursework.map ? courseMap({ ...content.coursework.map, terms: content.coursework.terms }).courses.map((c) => c.code) : []);
+
+const subjectOf = (code) => content.coursework.subjects[code.split(' ')[0]] || 'Other';
 
 // The chosen subject is in the address, as in /coursework#ece, so it can be shared and is still there after going back.
 const Coursework = () => {
@@ -79,9 +83,9 @@ const Coursework = () => {
 	const subject = (ready && [...Object.values(subjects), 'Other'].find((name) => hash === `#${name.toLowerCase()}`)) || null; // null shows everything
 	const all = terms.flatMap((term) => term.courses);
 	const filters = [[null, 'All', all.length], ...[...Object.values(subjects), 'Other']
-		.map((name) => [name, name, all.filter((course) => subjectOf(course) === name).length])];
+		.map((name) => [name, name, all.filter((course) => subjectOf(course[0]) === name).length])];
 	const shown = terms
-		.map((term) => ({ ...term, courses: term.courses.filter((course) => !subject || subjectOf(course) === subject) }))
+		.map((term) => ({ ...term, courses: term.courses.filter((course) => !subject || subjectOf(course[0]) === subject) }))
 		.filter((term) => term.courses.length > 0)
 		.reverse(); // newest term first
 	return (
@@ -103,7 +107,7 @@ const Coursework = () => {
 							<ul className="courses">
 								{term.courses.map(([code, name, ...notes]) => (
 									<li key={code}>
-										<b>{code}</b>
+										<b>{onMap.has(code) ? <Link to={courseHash(code)} aria-label={`${code}, see how it fits with the other courses`}>{code}</Link> : code}</b>
 										<span>
 											{name.replace(/ (I+)$/, '\u00a0$1')}
 											{notes.map((href, i) => <span key={href}> <External href={href}>notes{notes.length > 1 ? ` ${i + 1}` : ''}</External></span>)}
@@ -116,7 +120,7 @@ const Coursework = () => {
 					);
 				})}
 			</div>
-			{content.coursework.map ? <CourseMap /> : null}
+			{content.coursework.map ? <CourseMap subject={subject} subjectOf={subjectOf} /> : null}
 		</Page>
 	);
 };

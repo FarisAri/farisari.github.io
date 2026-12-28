@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { courseMap, reach } from '../src/course-map.js';
+import { codeFromHash, courseHash, courseMap, reach } from '../src/course-map.js';
 
 const terms = [
 	{ title: 'Fall 1', courses: [['A 1', 'One'], ['B 1', 'Other'], ['Z 9', 'Alone']] },
@@ -25,4 +25,9 @@ test('every course gets its own place, near the ones it builds on', () => {
 test('reach follows the links all the way', () => {
 	assert.deepEqual([...reach('A 1', map.links, true)], ['A 2', 'A 4']);
 	assert.deepEqual([...reach('A 5', map.links, false)], ['A 3', 'B 1']);
+});
+
+test('a course survives being put in the address, and nothing else gets in', () => {
+	map.courses.forEach(({ code }) => assert.equal(codeFromHash(courseHash(code), map.courses), code));
+	['', '#', '#math', '#course', '#course=', '#course=Z-9', '#course=A-1-'].forEach((hash) => assert.equal(codeFromHash(hash, map.courses), null));
 });
