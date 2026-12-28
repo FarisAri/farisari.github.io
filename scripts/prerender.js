@@ -34,9 +34,9 @@ const person = JSON.stringify({
 	},
 }).replace(/</g, '\\u003c');
 
-// Fetch the two most used fonts right away, so text doesn't change shape while loading.
+// Fetch the fonts right away, so text doesn't change shape while loading.
 const fonts = fs.readdirSync(path.join(build, 'assets'))
-	.filter((f) => /latin-(400|700)-normal.*\.woff2$/.test(f))
+	.filter((f) => /latin-(400|600|700)-normal.*\.woff2$/.test(f))
 	.map((f) => `<link rel="preload" href="/assets/${f}" as="font" type="font/woff2" crossorigin />`)
 	.join('');
 
