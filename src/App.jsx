@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, Outlet, Route, Routes, useLocation } from 'react-router';
 
 import Chess from './Chess';
+import CourseMap from './CourseMap';
 import Cube from './Cube';
 import External from './External';
 import Home from './Home';
@@ -108,6 +109,7 @@ const Coursework = () => {
 					);
 				})}
 			</div>
+			{content.coursework.map ? <CourseMap /> : null}
 		</Page>
 	);
 };
@@ -163,7 +165,7 @@ const Resume = () => (
 );
 
 const Geometry = () => {
-	const { title, intro, app, github, image, imageAlt } = content.geometry;
+	const { title, intro, app, parts, github, image, imageAlt } = content.geometry;
 	// On phones the 3D model would trap scrolling inside the page, so they keep the picture, which opens the app.
 	const [embed, setEmbed] = useState(false);
 	useEffect(() => {
@@ -184,6 +186,9 @@ const Geometry = () => {
 					? <iframe src={app} title={title} />
 					: <External href={app}><img src={image} alt={`${imageAlt}. Opens the app.`} width="908" height="680" /></External>}
 			</div>
+			<ul className="panel geometry-parts">
+				{parts.map(([name, part, text]) => <li key={part}><External href={`${app}#${part}`}><b>{name}</b></External><span className="muted">{text}</span></li>)}
+			</ul>
 		</Page>
 	);
 };
