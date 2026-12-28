@@ -41,6 +41,7 @@ export default function Play({ games }) {
 	const [moves, setMoves] = useState(saved.moves);
 	const [looking, setLooking] = useState(null); // true while looking back, false after coming back from it
 	const [from, setFrom] = useState(null);
+	const [promoting, setPromoting] = useState(null); // the four moves to choose from when a pawn gets to the last row
 	const [answer, setAnswer] = useState(null); // the last reply: { san, times }
 	const [failed, setFailed] = useState(false);
 	const worker = useRef(null);
@@ -87,27 +88,33 @@ export default function Play({ games }) {
 
 	const onPick = (square) => {
 		if (!myTurn || over) return;
+		setPromoting(null);
 		const options = legal.filter((m) => m.to === square);
 		if (options.length === 0) {
 			const piece = rules.get(square);
 			setFrom(piece && piece.color === mine && square !== from ? square : null);
 			return;
 		}
-		// A pawn reaching the last row becomes a queen.
-		const move = options.find((m) => m.promotion === 'q') || options[0];
-		setMoves([...moves, move.san]);
 		setFrom(null);
+		if (options.length > 1) setPromoting(options);
+		else setMoves([...moves, options[0].san]);
+	};
+	const promote = (type) => {
+		setMoves([...moves, promoting.find((m) => m.promotion === type).san]);
+		setPromoting(null);
 	};
 	const onGrab = (square) => {
 		if (!myTurn || over || rules.get(square)?.color !== mine) return false;
+		setPromoting(null);
 		setFrom(square);
 		return true;
 	};
-	const restart = (side) => { setMine(side); setMoves([]); setFrom(null); setAnswer(null); };
+	const restart = (side) => { setMine(side); setMoves([]); setFrom(null); setPromoting(null); setAnswer(null); };
 	const takeBack = () => {
 		// Back to the visitor's own last turn.
 		setMoves(moves.slice(0, myTurn ? -2 : -1));
 		setFrom(null);
+		setPromoting(null);
 		setAnswer(null);
 	};
 
@@ -128,14 +135,15 @@ export default function Play({ games }) {
 			<Board white={mine === 'w'} board={rules.board()} onPick={onPick} onGrab={onGrab} label={`Your game, you are ${mine === 'w' ? 'White' : 'Black'}`}
 				last={last ? { from: last.from, to: last.to, ply: moves.length } : null}
 				check={rules.inCheck() ? rules.turn() : null}
-				marked={from ? [from] : last ? [last.from, last.to] : []} targets={legal.map((m) => m.to)} movable={movable} />
+				choice={promoting ? { square: promoting[0].to, color: mine, pick: promote, cancel: () => setPromoting(null) } : null}
+				marked={promoting ? [promoting[0].from] : from ? [from] : last ? [last.from, last.to] : []} targets={legal.map((m) => m.to)} movable={movable} />
 			<div className="puzzle-side">
 				<p>The answers come from my own games for as long as possible. After that, a small computer opponent takes over.</p>
 				<div className="play-status" role="status">
 					{comment && (myTurn || over) ? <p>{comment}</p> : null}
 					<p>
 						{failed ? 'The computer opponent couldn\u2019t start in this browser.' : over ? <b>{over}</b>
-							: !myTurn ? 'Thinking…' : rules.inCheck() ? 'Check! Your move.' : moves.length < 2 ? 'Your move. Choose a piece and then its square, or drag it there.' : 'Your move.'}
+							: !myTurn ? 'Thinking…' : promoting ? 'What should the pawn become?' : rules.inCheck() ? 'Check! Your move.' : moves.length < 2 ? 'Your move. Choose a piece and then its square, or drag it there.' : 'Your move.'}
 					</p>
 				</div>
 				{moves.length ? <p className="muted">{moves.length > SHOWN + (moves.length % 2) ? '… ' : ''}{written(moves)}</p> : null}
