@@ -2,6 +2,7 @@
 // in the visitor's browser, so the Chess page updates on its own.
 
 const API = 'https://api.chess.com/pub/player/';
+const COPY = '/chess-games.json';
 
 const DRAWS = ['agreed', 'repetition', 'stalemate', 'insufficient', '50move', 'timevsinsufficient'];
 const REASONS = {
@@ -64,15 +65,15 @@ function summarize(g, me) {
 }
 
 // Tries a second time after a short wait, since chess.com sometimes turns away a quick run of requests.
-async function fetchJSON(url, retries = 1) {
+async function fetchJSON(url, retries = 1, limit) {
 	try {
-		const r = await fetch(url);
+		const r = await fetch(url, limit ? { signal: AbortSignal.timeout(limit) } : undefined);
 		if (!r.ok) throw new Error(`${r.status} ${url}`);
 		return await r.json();
 	} catch (e) {
-		if (retries === 0) throw e;
+		if (retries === 0 || e.name === 'TimeoutError') throw e;
 		await new Promise((resolve) => setTimeout(resolve, 1500));
-		return fetchJSON(url, retries - 1);
+		return fetchJSON(url, retries - 1, limit);
 	}
 }
 
@@ -84,7 +85,7 @@ function isOver(url, now = Date.now()) {
 }
 
 // Months that are over are remembered in the visitor's browser, so coming back is fast.
-// Change the version if summarize() or openingName() changes.
+// If summarize() or openingName() changes, change the version here and run "npm run games".
 const cacheKey = (me) => `chess-v2-${me}`;
 function readCache(me) {
 	try { return JSON.parse(localStorage.getItem(cacheKey(me))) || {}; } catch { return {}; }
@@ -93,11 +94,40 @@ function writeCache(me, months) {
 	try { localStorage.removeItem(`chess-v1-${me}`); localStorage.setItem(cacheKey(me), JSON.stringify(months)); } catch { /* full or blocked: load again next time */ }
 }
 
-// onProgress(done, all) is called as each month arrives. If a month can't be loaded, this fails, but the
-// months that did load are remembered, so trying again only asks for the rest.
+// This site's own copy of the games, made by scripts/games.js. With it, only new months have to come from
+// chess.com, and there is something to show when chess.com turns a visitor away.
+async function readCopy(me) {
+	try {
+		const copy = await fetchJSON(COPY, 0);
+		return copy.player === me ? copy : null;
+	} catch { return null; }
+}
+
+export async function fetchMonth(url, me) {
+	const data = await fetchJSON(url);
+	return (data.games || []).filter((g) => g.rules === 'chess' && g.end_time).map((g) => summarize(g, me));
+}
+
+// The addresses of every month with games, oldest first.
+export const fetchMonths = async (me) => (await fetchJSON(`${API}${me}/games/archives`, 1, 6000)).archives;
+
+// Gives { games, asOf }. asOf is normally null; if chess.com couldn't be reached, it is the time of the
+// site's own copy, which was used instead. onProgress(done, all) is called as each month arrives.
+// If a month can't be loaded and isn't in the copy, this fails, but the months that did load are
+// remembered, so trying again only asks for the rest.
 export async function loadGames(username, onProgress = () => {}) {
 	const me = username.toLowerCase();
-	const { archives } = await fetchJSON(`${API}${me}/games/archives`);
+	const copying = readCopy(me);
+	let archives;
+	let asOf = null;
+	const fromCopy = async (error, url) => {
+		const copy = await copying;
+		if (!copy || (url && !copy.months[url])) throw error;
+		asOf = copy.saved;
+		return url ? copy.months[url] : Object.keys(copy.months);
+	};
+	try { archives = await fetchMonths(me); } catch (error) { archives = await fromCopy(error); }
+	const copy = await copying;
 	const cache = readCache(me);
 	const done = {};
 	const games = [];
@@ -106,12 +136,15 @@ export async function loadGames(username, onProgress = () => {}) {
 	const worker = async () => {
 		while (next < archives.length) {
 			const url = archives[next++];
-			let month = cache[url];
+			// A month in the copy is complete if it was over when the copy was made.
+			let month = asOf || isOver(url, copy?.saved || 0) ? copy?.months[url] : null;
 			if (!month) {
-				const data = await fetchJSON(url);
-				month = (data.games || []).filter((g) => g.rules === 'chess' && g.end_time).map((g) => summarize(g, me));
+				month = cache[url];
+				if (!month) {
+					try { month = await fetchMonth(url, me); } catch (error) { month = await fromCopy(error, url); }
+				}
+				if (isOver(url) && !asOf) done[url] = month;
 			}
-			if (isOver(url)) done[url] = month;
 			games.push(...month);
 			onProgress(++finished, archives.length);
 		}
@@ -120,5 +153,5 @@ export async function loadGames(username, onProgress = () => {}) {
 	writeCache(me, { ...cache, ...done });
 	const failed = results.find((r) => r.status === 'rejected');
 	if (failed) throw failed.reason;
-	return games.sort((a, b) => a.time - b.time);
+	return { games: games.sort((a, b) => a.time - b.time), asOf };
 }

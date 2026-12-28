@@ -11,6 +11,7 @@
     "start": "vite --open",
     "build": "vite build && vite build --ssr src/entry-server.jsx --outDir node_modules/.prerender && node scripts/prerender.js && node scripts/cabinet.js",
     "preview": "vite preview",
+    "games": "node scripts/games.js",
     "test": "node --test tests/*.test.js"
   },
   "dependencies": {

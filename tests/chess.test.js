@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Chess } from 'chess.js';
@@ -33,6 +34,7 @@ test('when a month fails to load, trying again asks only for what is missing', a
 	globalThis.localStorage = { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = v; }, removeItem: (k) => { delete store[k]; } };
 	let asked = [], broken = true;
 	globalThis.fetch = async (url) => {
+		if (url === '/chess-games.json') return { ok: false, status: 404 }; // no copy on the site
 		asked.push(url);
 		if (broken && url === month(2)) return { ok: false, status: 429 };
 		return { ok: true, json: async () => (url.endsWith('archives') ? { archives: [1, 2, 3, 4, 5].map(month) } : { games: [game(Number(url.at(-1)))] }) };
@@ -42,9 +44,46 @@ test('when a month fails to load, trying again asks only for what is missing', a
 	broken = false;
 	asked = [];
 	const progress = [];
-	const games = await loadGames('Someone', (done, all) => progress.push(`${done}/${all}`));
+	const { games, asOf } = await loadGames('Someone', (done, all) => progress.push(`${done}/${all}`));
 	assert.deepEqual(asked.map((url) => url.split('/').at(-1)), ['archives', '02']);
 	assert.deepEqual(games.map((g) => g.url), ['game1', 'game2', 'game3', 'game4', 'game5']);
 	assert.equal(progress.at(-1), '5/5');
 	assert.equal(games[0].outcome, 'win');
+	assert.equal(asOf, null);
+});
+
+test("the site's own copy of the games saves requests, and stands in for chess.com", async () => {
+	const month = (n) => `https://api.chess.com/pub/player/someone/games/2026/0${n}`;
+	const saved = Date.UTC(2026, 2, 10); // March 10: January and February are complete, March isn't
+	const copy = { player: 'someone', saved, months: { [month(1)]: [{ time: 1, url: 'a' }], [month(2)]: [{ time: 2, url: 'b' }], [month(3)]: [{ time: 3, url: 'c' }] } };
+	const fresh = (n) => ({ rules: 'chess', time_class: 'rapid', end_time: n, url: `live${n}`, pgn: '', white: { username: 'Someone', rating: 1, result: 'win' }, black: { username: 'O', rating: 1, result: 'resigned' } });
+	globalThis.localStorage = { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+	let asked = [], down = () => false;
+	globalThis.fetch = async (url) => {
+		if (url === '/chess-games.json') return { ok: true, json: async () => copy };
+		asked.push(url.split('/').at(-1));
+		if (down(url)) throw new TypeError('Failed to fetch');
+		return { ok: true, json: async () => (url.endsWith('archives') ? { archives: [1, 2, 3, 4].map(month) } : { games: [fresh(Number(url.at(-1)))] }) };
+	};
+
+	let result = await loadGames('Someone');
+	assert.deepEqual(asked, ['archives', '03', '04']); // only what the copy can't know
+	assert.deepEqual(result.games.map((g) => g.url), ['a', 'b', 'live3', 'live4']);
+	assert.equal(result.asOf, null);
+
+	down = () => true;
+	result = await loadGames('Someone');
+	assert.deepEqual(result.games.map((g) => g.url), ['a', 'b', 'c']);
+	assert.equal(result.asOf, saved);
+
+	// Another player's games are never shown.
+	await assert.rejects(loadGames('SomeoneElse'), /Failed to fetch/);
+});
+
+test('the copy on the site is readable and belongs to the right account', () => {
+	const copy = JSON.parse(readFileSync(new URL('../public/chess-games.json', import.meta.url), 'utf8'));
+	const games = Object.values(copy.months).flat();
+	assert.match(readFileSync(new URL('../src/content.js', import.meta.url), 'utf8').toLowerCase(), new RegExp(`username: "${copy.player}"`));
+	assert.ok(games.length > 1000);
+	assert.ok(games.every((g) => g.time && g.url && ['win', 'loss', 'draw'].includes(g.outcome)));
 });
