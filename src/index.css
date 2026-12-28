@@ -362,6 +362,19 @@ button.square:focus-visible { z-index: 1; outline: 3px solid #260636; outline-of
 /* Lab */
 .lab, .chess > .panel { scroll-margin-top: 4.5rem; }
 .chess > .filters { margin-bottom: 0; }
+.lab-index { display: grid; grid-template-columns: repeat(auto-fit, minmax(max(7.5rem, 22%), 1fr)); gap: 0.75rem; margin-bottom: 1rem; scroll-margin-top: 4.5rem; }
+.lab-index a { display: grid; align-content: start; gap: 0.1rem; min-width: 0; padding: 0.6rem 0.75rem 0.7rem; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; line-height: 1.35; }
+.lab-index a:hover { border-color: var(--accent); text-decoration: none; }
+.lab-index b { font-weight: 600; }
+.lab-index span { font-size: 0.9rem; }
+.thumbnail { display: block; width: 100%; margin-bottom: 0.35rem; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.thumbnail .a { stroke: var(--accent); stroke-width: 2; }
+.thumbnail .b { stroke: var(--draw); stroke-width: 1.2; }
+.thumbnail .dot, .thumbnail .solid { fill: var(--accent); }
+.thumbnail .fill { fill: var(--heat-2); fill-opacity: 0.4; }
+.thumbnail .ring { fill: var(--panel); stroke: var(--draw); stroke-width: 1.5; }
+.lab-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.lab-head a { flex: none; font-size: 0.9rem; }
 .lab h2 { margin-bottom: 0.35rem; font-size: 1.35rem; }
 .lab > .muted { max-width: 65ch; margin-bottom: 1rem; }
 .notes { margin-top: 1rem; border-top: 1px solid var(--border); }
@@ -570,7 +583,7 @@ button.bit:hover { border-color: var(--accent); }
 .print-only { display: none; }
 @media print {
 	body { background: none; }
-	.topbar, .sidebar, .next-page, .skip, .buttons, .filters, .surface, .surface-text, .theme-button, .demo, .entry-demo { display: none; }
+	.topbar, .sidebar, .next-page, .skip, .buttons, .filters, .lab-index, .lab-head a, .surface, .surface-text, .theme-button, .demo, .entry-demo { display: none; }
 	.layout { display: block; }
 	.page, .page.wide { max-width: none; padding: 0; }
 	.home { min-height: 0; }
