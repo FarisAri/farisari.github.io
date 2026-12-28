@@ -1,106 +1,154 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Chess as Rules } from 'chess.js';
 import Board from './Board';
 import External from './External';
+import { beforeEnd, endsInTwo, escape, mateInOne } from './mates';
 import { changeList, useSavedList } from './saved-list';
 
-// Puzzles from real games: the position just before a checkmate. Any checkmate counts as
+// Puzzles from real games: the position one or two moves before a checkmate. Any way to checkmate counts as
 // solved, not only the one that was played.
 
-// The puzzles this visitor has solved, by the time of the game. Kept in the browser.
-const STORAGE = 'chess-puzzles-solved';
+// The puzzles this visitor has solved, by the time of the game. Kept in the browser, one list for each length.
+const STORAGE = { 1: 'chess-puzzles-solved', 2: 'chess-puzzles-solved-in-two' };
+const PAUSE = 700; // before the other side answers, in milliseconds
 
 const PIECES = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
 
-// A random puzzle that isn't solved yet, or any other one once they all are.
-const pick = (list, solved, not) => {
-	const others = list.filter((g) => g !== not);
-	const fresh = others.filter((g) => !solved.includes(g.time));
-	const from = fresh.length ? fresh : others;
-	return from.length ? from[Math.floor(Math.random() * from.length)] : list[0];
+// A random puzzle that isn't solved yet, or any other one once they all are. Whether a game ends with a
+// checkmate in two is only worked out here, as looking through all of them would take seconds.
+const pick = (list, length, solved, not) => {
+	const mixed = list.filter((g) => g !== not).map((g) => [Math.random() + (solved.includes(g.time) ? 1 : 0), g]).sort((a, b) => a[0] - b[0]).map(([, g]) => g);
+	return mixed.find((g) => length === 1 || endsInTwo(g)) || not || list[0];
 };
 
-function setUp(game) {
-	const moves = game.moves.split(' ');
-	const rules = new Rules();
-	moves.slice(0, -1).forEach((san) => rules.move(san));
-	return { fen: rules.fen(), answer: moves[moves.length - 1] };
-}
-
 export default function Puzzle({ games }) {
-	const solved = useSavedList(STORAGE);
-	const [game, setGame] = useState(() => pick(games, solved));
-	const { fen, answer } = useMemo(() => setUp(game), [game]);
+	const solvedLists = { 1: useSavedList(STORAGE[1]), 2: useSavedList(STORAGE[2]) };
+	const [puzzle, setPuzzle] = useState(() => ({ length: 1, game: pick(games, 1, solvedLists[1]) }));
+	const { length, game } = puzzle;
+	const solved = solvedLists[length];
+	const { start, rest } = useMemo(() => {
+		const { rules, rest: left } = beforeEnd(game, length * 2 - 1);
+		return { start: rules.fen(), rest: left };
+	}, [game, length]);
+	const [line, setLine] = useState([]); // in a puzzle of two moves, the first one and the answer to it
 	const [from, setFrom] = useState(null);
-	const [result, setResult] = useState(null); // { san, mate, shown, from, to, board }
+	const [result, setResult] = useState(null); // { san, mate, shown, reply, from, to, board }
+	const [showing, setShowing] = useState(false); // whether the answer is being played out
 	const [hint, setHint] = useState('');
 	const count = games.filter((g) => solved.includes(g.time)).length;
 
-	const rules = useMemo(() => new Rules(fen), [fen]);
+	const rules = useMemo(() => {
+		const position = new Rules(start);
+		line.forEach((san) => position.move(san));
+		return position;
+	}, [start, line]);
 	const done = result?.mate;
-	const movable = useMemo(() => rules.moves({ verbose: true }).map((m) => m.from), [rules]);
-	const legal = from && !done ? rules.moves({ square: from, verbose: true }) : [];
+	const myTurn = line.length % 2 === 0;
+	const canMove = myTurn && !done && !showing;
+	const finishing = line.length === length * 2 - 2; // the move to find now is the checkmate itself
+	const movable = useMemo(() => (canMove ? rules.moves({ verbose: true }).map((m) => m.from) : []), [rules, canMove]);
+	const legal = from && canMove ? rules.moves({ square: from, verbose: true }) : [];
+	const last = line.length ? rules.history({ verbose: true }).at(-1) : null;
+	const asPlayed = line.every((san, i) => san === rest[i]);
+	const answer = asPlayed ? rest[line.length] : null;
 
 	// Plays a move on a copy of the position.
 	const attempt = (move) => {
-		const after = new Rules(fen);
+		const after = new Rules(rules.fen());
 		const played = after.move(move);
 		return { san: played.san, from: played.from, to: played.to, mate: after.isCheckmate(), board: after.board() };
 	};
+	const best = () => answer || mateInOne(rules);
+
+	// The other side's turn, or the next move of the answer.
+	useEffect(() => {
+		if (done || (myTurn && !showing)) return undefined;
+		const timer = setTimeout(() => {
+			if (!myTurn) setLine([...line, answer || rules.moves()[0]]);
+			else if (finishing) setResult({ ...attempt(best()), shown: true });
+			else setLine([...line, best()]);
+		}, line.length ? PAUSE : 0);
+		return () => clearTimeout(timer);
+	}, [line, showing, done]); // eslint-disable-line
+
 	const onPick = (square) => {
-		if (done) return;
+		if (!canMove) return;
 		const options = legal.filter((m) => m.to === square);
 		if (options.length === 0) {
 			const piece = rules.get(square);
 			setFrom(piece && piece.color === rules.turn() && square !== from ? square : null);
 			return;
 		}
-		// A pawn reaching the last row can become four things. Use one that mates, if any.
-		const tries = options.map((m) => attempt(m.san));
-		const best = tries.find((t) => t.mate) || tries[0];
-		setResult(best);
 		setFrom(null);
-		if (best.mate) changeList(STORAGE, (old) => (old.includes(game.time) ? old : [...old, game.time]));
+		setHint('');
+		// A pawn reaching the last row can become four things. Use one that works, if any.
+		if (finishing) {
+			const tries = options.map((m) => attempt(m.san));
+			const played = tries.find((t) => t.mate) || tries[0];
+			setResult(played);
+			if (played.mate) changeList(STORAGE[length], (old) => (old.includes(game.time) ? old : [...old, game.time]));
+			return;
+		}
+		const tries = options.map((m) => ({ san: m.san, reply: escape(rules, m.san) }));
+		const played = tries.find((t) => !t.reply) || tries[0];
+		if (played.reply) setResult(played);
+		else { setResult(null); setLine([...line, played.san]); }
 	};
 	const onGrab = (square) => {
-		if (done || rules.get(square)?.color !== rules.turn()) return false;
+		if (!canMove || rules.get(square)?.color !== rules.turn()) return false;
 		setFrom(square);
 		return true;
 	};
-	const next = () => { setGame(pick(games, solved, game)); setFrom(null); setResult(null); setHint(''); };
-	// Picks up the piece that gives the checkmate, which also shows where it can go.
+	const reset = () => { setLine([]); setFrom(null); setResult(null); setShowing(false); setHint(''); };
+	const next = (size = length) => { setPuzzle({ length: size, game: pick(games, size, solvedLists[size], size === length ? game : null) }); reset(); };
+	// Picks up the piece to move, which also shows where it can go.
 	const giveHint = () => {
-		const { from: square } = attempt(answer);
+		const { from: square } = attempt(best());
 		setHint(`Look at the ${PIECES[rules.get(square).type]} on ${square}.`);
 		setFrom(square);
 		setResult(null);
 	};
-	const show = () => { setResult({ ...attempt(answer), shown: true }); setFrom(null); };
+	const show = () => { setResult(null); setFrom(null); setHint(''); setShowing(true); };
 
-	const same = result?.san === answer;
+	const me = game.white ? 'White' : 'Black', them = game.white ? 'Black' : 'White';
+	const same = asPlayed && result?.san === answer;
+	const played = `${rest[0]}${rest.length > 1 ? `, and after ${rest[1]}, ${rest[2]}` : ''}`;
+	const task = !canMove ? (line.length ? `${line.at(-1)}…` : '')
+		: line.length ? <><b className="outcome win">{line[0]}</b> works. {them} answers {line[1]}. Now finish it.</>
+			: length === 2 ? 'Find the first move.' : 'Choose a piece and then its square, or drag it there.';
 	return (
 		<div className="replay">
 			<Board white={game.white} board={done ? result.board : rules.board()} onPick={onPick} onGrab={onGrab}
-				last={done ? { from: result.from, to: result.to, ply: 1 } : null}
+				last={done ? { from: result.from, to: result.to, ply: line.length + 1 } : last ? { from: last.from, to: last.to, ply: line.length } : null}
 				check={done ? (game.white ? 'b' : 'w') : rules.inCheck() ? rules.turn() : null}
-				label={`Puzzle board, ${game.white ? 'White' : 'Black'} to move`}
-				marked={done ? [result.from, result.to] : [from]} targets={legal.map((m) => m.to)} movable={done ? [] : movable} />
+				label={`Puzzle board, ${me} to move`}
+				marked={done ? [result.from, result.to] : from ? [from] : last ? [last.from, last.to] : []} targets={legal.map((m) => m.to)} movable={movable} />
 			<div className="puzzle-side">
-				<p>I had checkmate in one move here, playing {game.white ? 'White' : 'Black'} against <b>{game.opponent}</b> ({game.opponentRating}). Can you find it?</p>
+				<div className="segmented" role="group" aria-label="Length of the puzzle">
+					{[[1, 'One move'], [2, 'Two moves']].map(([size, label]) => (
+						<button key={size} type="button" aria-pressed={length === size} onClick={() => { if (size !== length) next(size); }}>{label}</button>
+					))}
+				</div>
+				<p>
+					{length === 1 ? 'I had checkmate in one move here' : 'I had checkmate in two moves here, whatever the answer'}, playing {me} against <b>{game.opponent}</b> ({game.opponentRating}). Can you find it?
+				</p>
 				<p className="puzzle-result" role="status">
-					{!result ? hint || 'Choose a piece and then its square, or drag it there.' : null}
-					{result && !done ? <><b className="outcome loss">{result.san}</b> isn't checkmate. Try again.</> : null}
-					{done && result.shown ? <>I played <b className="outcome win">{answer}</b>.</> : null}
-					{done && !result.shown ? <><b className="outcome win">{result.san}</b> Checkmate! {same ? 'That\u2019s the move I played.' : `I played ${answer}, but yours works too.`}</> : null}
+					{!result ? hint || task : null}
+					{result && !done && !result.reply ? <><b className="outcome loss">{result.san}</b> isn't checkmate. Try again.</> : null}
+					{result?.reply === 'stalemate' ? <><b className="outcome loss">{result.san}</b> leaves {them} without a move, which is a draw. Try again.</> : null}
+					{result?.reply && result.reply !== 'stalemate' ? <><b className="outcome loss">{result.san}</b> lets {them} get away with {result.reply}. Try again.</> : null}
+					{done && result.shown ? <>{asPlayed ? 'I played' : 'One way is'} <b className="outcome win">{asPlayed ? played : result.san}</b>.</> : null}
+					{done && !result.shown ? <><b className="outcome win">{result.san}</b> Checkmate! {same ? (length === 1 ? 'That\u2019s the move I played.' : 'That\u2019s how I played it.') : `I played ${played}, but yours works too.`}</> : null}
 				</p>
 				<div className="buttons">
-					<button type="button" className={`button${done ? ' filled' : ''}`} onClick={next}>Next puzzle</button>
-					{done ? null : <button type="button" className="button" onClick={giveHint}>Hint</button>}
-					{done ? null : <button type="button" className="button" onClick={show}>Show me</button>}
+					<button type="button" className={`button${done ? ' filled' : ''}`} onClick={() => next()}>Next puzzle</button>
+					{done ? null : <button type="button" className="button" onClick={giveHint} disabled={!canMove}>Hint</button>}
+					{done ? null : <button type="button" className="button" onClick={show} disabled={!canMove}>Show me</button>}
 				</div>
 				<p className="muted small-text">
-					{count === games.length ? <>You solved all {count} puzzles! <button type="button" className="link-button" onClick={() => changeList(STORAGE, () => [])}>Start over</button> · </>
-						: count ? `You solved ${count} of ${games.length} puzzles, all from my games. ` : `${games.length} puzzles, all from my games. `}<External href={game.url}>See this game on chess.com</External>
+					{length === 1 && count === games.length ? <>You solved all {count} puzzles! <button type="button" className="link-button" onClick={() => changeList(STORAGE[1], () => [])}>Start over</button> · </>
+						: length === 2 ? (count ? `You solved ${count} of these, all from my games. ` : 'All from my games. ')
+							: count ? `You solved ${count} of ${games.length} puzzles, all from my games. ` : `${games.length} puzzles, all from my games. `}<External href={game.url}>See this game on chess.com</External>
 				</p>
 			</div>
 		</div>
