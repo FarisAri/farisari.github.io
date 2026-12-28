@@ -17,7 +17,7 @@ Built with React and Vite. `npm run build` writes every page as complete HTML (`
 - Lab page: text under `lab` in `src/content.js`, demos in `src/lab`, their small pictures in `src/lab/Thumbnail.jsx`
 - "The math" under each demo: `src/lab/notes.md`, with formulas in LaTeX between dollar signs
 - Chess page: `src/Chess.jsx`. The computer opponent is in `src/chess-engine`. `public/chess-games.json` is a saved copy of the games, shown while chess.com loads; `npm run games` brings it up to date
-- Cube page: `src/Cube.jsx`, with the scrambles, moves and averages in `src/cube.js`, the 3D cube in `src/Cube3D.jsx`, the chart of times in `src/SolveChart.jsx`, and the solver in `src/CubeSolver.jsx` and `src/cube-solver.js`
+- Cube page: `src/Cube.jsx`, with the scrambles, moves and averages in `src/cube.js`, the 3D cube in `src/Cube3D.jsx`, the chart of times in `src/SolveChart.jsx`, saving to and loading from files in `src/cube-file.js`, and the solver in `src/CubeSolver.jsx` and `src/cube-solver.js`
 - Cube times and solved puzzles are kept in each visitor's browser: `src/saved-list.js`
 - Colors, light and dark: the top of `src/index.css`
 

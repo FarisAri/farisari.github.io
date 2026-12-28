@@ -1,11 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Cube3D from './Cube3D';
 import CubeSolver from './CubeSolver';
 import Page from './Page';
 import SolveChart from './SolveChart';
 import content from './content';
 import { changeList, useSavedList } from './saved-list';
-import { COLORS, average, countdown, format, inspectionPenalty, scramble, stickers, total } from './cube';
+import { COLORS, averages, countdown, format, inspectionPenalty, scramble, stickers, total } from './cube';
+import { merge, readFile, writeFile } from './cube-file';
 
 const STORAGE = 'cube-solves';
 const INSPECT = 'cube-inspection';
@@ -30,6 +31,9 @@ export default function Cube() {
 	const solves = useSavedList(STORAGE);
 	const [picked, setPicked] = useState(null); // the solve chosen from the list, by its "at"; null is the latest
 	const [deleted, setDeleted] = useState(null); // the last solve deleted, for Undo
+	const [fresh, setFresh] = useState(null); // the "at" of the last solve made on this visit
+	const [loaded, setLoaded] = useState(null); // what came of loading a file: { text, added }
+	const file = useRef(null);
 	const [showAll, setShowAll] = useState(false);
 	const [phase, setPhase] = useState('idle'); // idle, inspecting, holding, ready, running, stopped
 	const [elapsed, setElapsed] = useState(0);
@@ -85,9 +89,12 @@ export default function Cube() {
 				const ms = performance.now() - t.start;
 				cancelAnimationFrame(t.frame);
 				setElapsed(ms);
-				save((old) => [...old, { ms, at: Date.now(), penalty: t.penalty, scramble: t.moves?.join(' ') }]);
+				const at = Date.now();
+				save((old) => [...old, { ms, at, penalty: t.penalty, scramble: t.moves?.join(' ') }]);
+				setFresh(at);
 				setPicked(null);
 				setDeleted(null);
+				setLoaded(null);
 				setMoves(scramble());
 				go('stopped'); // until the key or finger is lifted
 			} else if (t.phase === 'idle' && t.inspect) {
@@ -177,8 +184,46 @@ export default function Cube() {
 	};
 	const listed = (showAll ? solves : solves.slice(-SHOWN)).slice().reverse();
 	const showLast = last && (phase === 'idle' || phase === 'stopped');
-	const best = solves.length ? Math.min(...solves.map(total)) : null;
-	const stats = [['Best', best], ['Average of 5', average(solves, 5)], ['Average of 12', average(solves, 12)]];
+
+	// Each line of the table: { name, now, best, isNew }.
+	const stats = useMemo(() => {
+		const times = solves.map(total);
+		const now = times.length ? times[times.length - 1] : null;
+		const before = times.slice(0, -1).reduce((a, b) => Math.min(a, b), Infinity);
+		return [
+			{ name: 'Time', now, best: now === null ? null : Math.min(now, before), isNew: times.length >= 5 && now < before },
+			...[5, 12, 100].filter((n) => n < 100 || times.length >= n).map((n) => ({ name: `Average of ${n}`, ...averages(solves, n) })),
+		];
+	}, [solves]);
+	const records = last && last.at === fresh ? stats.filter((s) => s.isNew).map((s) => s.name.toLowerCase()) : [];
+	const news = records.length ? `Your best ${records.length > 2 ? `${records.slice(0, -1).join(', ')}, and ${records[records.length - 1]}` : records.join(' and ')} yet!` : '';
+
+	const download = () => {
+		const url = URL.createObjectURL(new Blob([writeFile(solves)], { type: 'text/csv' }));
+		const link = Object.assign(document.createElement('a'), { href: url, download: `cube-times-${new Date().toLocaleDateString('sv')}.csv` });
+		link.click();
+		setTimeout(() => URL.revokeObjectURL(url), 10000);
+	};
+	const load = async (e) => {
+		const [chosenFile] = e.target.files;
+		if (!chosenFile) return;
+		const text = await chosenFile.text().catch(() => '');
+		e.target.value = ''; // so that the same file can be chosen again
+		const { solves: found, skipped } = readFile(text);
+		let added = [];
+		if (found.length) save((old) => { const result = merge(old, found); added = result.added; return result.solves; });
+		const had = found.length - added.length;
+		setDeleted(null);
+		setLoaded({
+			added,
+			text: !found.length ? 'No solves found in that file. It should be one saved here, or a CSV file from csTimer.'
+				: [`Added ${added.length} solve${added.length === 1 ? '' : 's'}.`, had ? `${had} ${had === 1 ? 'was' : 'were'} already here.` : '', skipped ? `${skipped} couldn’t be read.` : ''].filter(Boolean).join(' '),
+		});
+	};
+	const unload = () => {
+		save((old) => old.filter((solve) => !loaded.added.includes(solve.at)));
+		setLoaded(null);
+	};
 
 	return (
 		<Page title={content.cube.title} intro={content.cube.intro}>
@@ -190,13 +235,14 @@ export default function Cube() {
 				<button type="button" ref={pad} className="timer">
 					<span className="visually-hidden">Timer</span>
 					<span className="timer-time">{looked !== null ? countdown(looked) : phase === 'holding' || phase === 'ready' ? '0.00' : showLast ? format(total(last)) : phase === 'idle' ? '0.00' : format(elapsed)}</span>
+					{news && showLast ? <span className="timer-news">{news}</span> : null}
 					<span className="timer-help">
 						{phase === 'running' ? 'Press anything to stop' : phase === 'ready' ? 'Let go to start' : phase === 'holding' ? 'Keep holding…'
 							: phase === 'inspecting' ? 'Look at the cube, then hold to get ready' : inspect ? 'Press Space, or press here, to start looking' : 'Hold Space, or press and hold here'}
 					</span>
 				</button>
 				<label className="inspect"><input type="checkbox" checked={inspect} disabled={busy} onChange={toggleInspect} /> 15 seconds to look first, with competition penalties</label>
-				<p className="visually-hidden" role="status">{phase === 'stopped' && last ? `Time: ${format(last.ms)}` : ''}</p>
+				<p className="visually-hidden" role="status">{showLast && last.at === fresh ? `Time: ${format(total(last))}. ${news}` : ''}</p>
 				<div className="cube-side">
 					<div className="panel">
 						<div className="segmented" role="group" aria-label="Picture of the cube">
@@ -206,9 +252,12 @@ export default function Cube() {
 						{flat ? <CubeNet moves={moves || []} /> : <Cube3D key={moves ? moves.join('') : ''} moves={moves || []} />}
 					</div>
 					<div className="panel">
-						<dl className="stats">
-							{stats.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{format(value)}</dd></div>)}
-						</dl>
+						<table className="cube-stats">
+							<thead><tr><td /><th scope="col">Latest</th><th scope="col">Best</th></tr></thead>
+							<tbody>
+								{stats.map(({ name, now, best }) => <tr key={name}><th scope="row">{name}</th><td>{format(now)}</td><td>{format(best)}</td></tr>)}
+							</tbody>
+						</table>
 						{last ? (
 							<>
 								<ol className="solves" aria-label="Solves, newest first">
@@ -232,7 +281,13 @@ export default function Cube() {
 							</>
 						) : null}
 						{deleted ? <p className="small-text" role="status">Deleted {format(total(deleted))}. <button type="button" className="link-button" onClick={undo}>Undo</button></p> : null}
-						<p className="muted small-text">{solves.length ? `${solves.length} solve${solves.length === 1 ? '' : 's'}. ` : ''}Times are saved only in this browser.</p>
+						{loaded ? <p className="small-text" role="status">{loaded.text}{loaded.added.length ? <> <button type="button" className="link-button" onClick={unload}>Undo</button></> : null}</p> : null}
+						<p className="muted small-text">
+							{solves.length ? `${solves.length} solve${solves.length === 1 ? '' : 's'}. ` : ''}Times are saved only in this browser.{' '}
+							{solves.length ? <><button type="button" className="link-button" onClick={download}>Save them to a file</button> or </> : null}
+							<button type="button" className="link-button" onClick={() => file.current.click()}>{solves.length ? 'load a file' : 'Load a file'}</button> from here or csTimer.
+						</p>
+						<input ref={file} type="file" accept=".csv,.txt,text/csv,text/plain" hidden onChange={load} />
 					</div>
 				</div>
 				{solves.length >= 5 ? <div className="panel"><h2>Your times</h2><SolveChart solves={solves.slice(-100)} first={Math.max(1, solves.length - 99)} /></div> : null}

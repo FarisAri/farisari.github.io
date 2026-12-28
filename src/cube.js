@@ -90,12 +90,23 @@ export const countdown = (ms) => inspectionPenalty(ms) || String(Math.max(1, Mat
 // Time of a solve in milliseconds; a DNF ("did not finish") counts as slower than anything.
 export const total = (solve) => (solve.penalty === 'DNF' ? Infinity : solve.ms + (solve.penalty === '+2' ? 2000 : 0));
 
-// Average of the last n solves, without the best and the worst, as in competitions.
-// null if there aren't enough solves yet.
+// Average of the last n solves, without the best and the worst, as in competitions. An average of 100
+// leaves out the best and the worst five. null if there aren't enough solves yet.
 export function average(solves, n) {
 	if (solves.length < n) return null;
-	const times = solves.slice(-n).map(total).sort((a, b) => a - b).slice(1, -1);
+	const cut = Math.ceil(n / 20);
+	const times = solves.slice(-n).map(total).sort((a, b) => a - b).slice(cut, -cut);
 	return times.reduce((sum, t) => sum + t, 0) / times.length;
+}
+
+// The latest and the best average of n: { now, best, isNew }. isNew tells whether the last solve made the
+// best one, beating an earlier average.
+export function averages(solves, n) {
+	const all = [];
+	for (let end = n; end <= solves.length; end++) all.push(average(solves.slice(end - n, end), n));
+	if (!all.length) return { now: null, best: null, isNew: false };
+	const now = all[all.length - 1], before = all.slice(0, -1).reduce((a, b) => Math.min(a, b), Infinity);
+	return { now, best: Math.min(now, before), isNew: all.length > 1 && now < before };
 }
 
 export function format(ms) {
