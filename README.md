@@ -7,6 +7,7 @@ Built with React and Vite. `npm run build` writes every page as complete HTML (`
 - Text and links: `src/content.js`
 - Pages in the menu, their titles and descriptions: `src/pages.json` (set `"hidden": true` to hide a page)
 - Pictures shown when a page is shared: `public/social/`, set by `"image"` in `src/pages.json`. Pages without one use `public/social-card.png`
+- The build looks for slips such as a link to a page that doesn't exist or a term without a year, and says what to fix: `scripts/check-content.js`. Until then the site stays as it was
 - Wrong addresses: `src/nearest-page.js` picks the page to suggest, with a list of other words for each page
 - Images: `src/static/` (then point to them in `src/content.js`)
 - Geometry app: `public/curvature-cabinet/index.html` is a copy of `index.html` from [Curvature-Cabinet](https://github.com/FarisAri/Curvature-Cabinet). Make changes there, then copy the file over. The build serves its libraries and fonts from this site (`scripts/cabinet.js`), and adds a better fit on phones and a link back (`scripts/cabinet-extras.html`); if the app moves to a new version of three.js or KaTeX, change it in `package.json` too

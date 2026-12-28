@@ -3,6 +3,7 @@
 // get the right title and preview. Also writes 404.html and sitemap.xml.
 import fs from 'node:fs';
 import path from 'node:path';
+import { checkContent } from './check-content.js';
 import { content, pages as allPages, render } from '../node_modules/.prerender/entry-server.js';
 
 const root = path.join(import.meta.dirname, '..');
@@ -54,9 +55,21 @@ function page({ route, title, description, url, image = '/social-card.png' }) {
 	return replace(html, /(<div id="root">)(<\/div>)/, render(route));
 }
 
+const html = Object.fromEntries(pages.map((p) => [p.path, page({ ...p, route: p.path, url: SITE + p.path })]));
+
+// Stop here if something in the text would go wrong. On GitHub, these show up on the page of the run.
+const { problems, notes } = checkContent({ content, pages: allPages, html, exists: (file) => file !== '/' && fs.existsSync(path.join(root, 'public', file)) });
+const say = (kind, text) => console.log(process.env.GITHUB_ACTIONS ? `::${kind}::${text}` : `${kind === 'error' ? 'PROBLEM' : 'Note'}: ${text}`);
+notes.forEach((text) => say('warning', text));
+problems.forEach((text) => say('error', text));
+if (problems.length) {
+	console.log('\nThe site was not built. Fix the problems above in src/content.js or src/pages.json, and the next try will work.');
+	process.exit(1);
+}
+
 pages.forEach((p) => {
 	const file = p.path === '/' ? 'index.html' : `${p.path.slice(1)}.html`;
-	fs.writeFileSync(path.join(build, file), page({ ...p, route: p.path, url: SITE + p.path }));
+	fs.writeFileSync(path.join(build, file), html[p.path]);
 });
 
 fs.writeFileSync(path.join(build, '404.html'),

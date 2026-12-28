@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { nearestPage, samePage, typos } from '../src/nearest-page.js';
+import * as nearest from '../src/nearest-page.js';
+
+// Pages of its own, so that hiding or showing one on the site doesn't matter here.
+const pages = ['/', '/about', '/coursework', '/lab', '/reading', '/chess', '/cube', '/geometry', '/resume'].map((path) => ({ path }));
+const samePage = (address) => nearest.samePage(address, pages);
+const nearestPage = (address) => nearest.nearestPage(address, pages);
+const { typos } = nearest;
 
 test('counts typos, with two swapped letters as one', () => {
 	assert.equal(typos('cube', 'cube'), 0);

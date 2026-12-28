@@ -26,18 +26,3 @@ test('reach follows the links all the way', () => {
 	assert.deepEqual([...reach('A 1', map.links, true)], ['A 2', 'A 4']);
 	assert.deepEqual([...reach('A 5', map.links, false)], ['A 3', 'B 1']);
 });
-
-// A line that runs behind a course looks as if it stops there.
-test('no line on the Coursework page runs behind another course', async () => {
-	const source = (await import('node:fs')).readFileSync(new URL('../src/content.js', import.meta.url), 'utf8');
-	const content = new Function(`${source.replace(/^import (\w+) from .*$/gm, 'const $1 = null;').replace(/^export default/m, 'return')}`)();
-	const { courses, links } = courseMap({ ...content.coursework.map, terms: content.coursework.terms });
-	assert.ok(courses.length > 10);
-	for (const [a, b] of links) {
-		for (const c of courses.filter((course) => course.x > a.x && course.x < b.x)) {
-			const t = (c.x - a.x) / (b.x - a.x);
-			const y = a.y + (b.y - a.y) * t * t * (3 - 2 * t);
-			assert.ok(Math.abs(y - c.y) > 0.45, `the line from ${a.code} to ${b.code} runs behind ${c.code}; move one of them to another row`);
-		}
-	}
-});
