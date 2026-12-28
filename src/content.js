@@ -55,7 +55,7 @@ const content = {
 			"I am Faris Ari, a student at Oregon State University pursuing a double degree in Electrical and Computer Engineering and Mathematics, with a minor in Computer Science.",
 			// A paragraph can also be a list of pieces; { text, to } is a link to a page on this site.
 			["In my free time, I enjoy ", { text: "chess", to: "/chess" }, ", ", { text: "speedcubing", to: "/cube" }, ", and basketball."],
-			"I am interested in pure math and in the intersections of ECE, math, and CS, such as algorithms, AI/ML, computer networking, and other related fields.",
+			["I am interested in ", { text: "pure math", to: "/geometry" }, " and in the intersections of ECE, math, and CS, such as ", { text: "algorithms", to: "/lab#mst" }, ", AI/ML, ", { text: "computer networking", to: "/lab#routing" }, ", and other related fields."],
 		],
 		// Under the text is a "Right now" list. It fills itself in from the jobs on the
 		// resume that end in "Present", the coursework terms and the reading list. Set this to "" to hide it.
@@ -376,21 +376,21 @@ const content = {
 			{
 				title: "Currently Reading 📖",
 				books: [
-					{ title: "Linear Algebra Done Wrong", author: "Sergei Treil", link: "https://sites.google.com/a/brown.edu/sergei-treil-homepage/linear-algebra-done-wrong?authuser=0", demo: { to: "/lab#matrix", text: "See what a matrix does" } },
+					{ title: "Linear Algebra Done Wrong", author: "Sergei Treil", link: "https://sites.google.com/a/brown.edu/sergei-treil-homepage/linear-algebra-done-wrong", note: "Book, free online", demo: { to: "/lab#matrix", text: "See what a matrix does" } },
 				],
 			},
 			{
 				title: "Finished ✅",
 				books: [
-					{ title: "What Is Good Mathematics?", author: "Terence Tao", link: "https://arxiv.org/abs/math/0702396" },
-					{ title: "Augmenting Long-term Memory", author: "Michael Nielsen", link: "https://augmentingcognition.com/ltm.html" },
+					{ title: "What Is Good Mathematics?", author: "Terence Tao", link: "https://arxiv.org/abs/math/0702396", note: "Article, free online" },
+					{ title: "Augmenting Long-term Memory", author: "Michael Nielsen", link: "https://augmentingcognition.com/ltm.html", note: "Essay, free online" },
 				],
 			},
 			{
 				title: "Plan to Read 📚",
 				books: [
 					{ title: "Understanding Analysis", author: "Stephen Abbott", link: "https://link.springer.com/book/10.1007/978-1-4939-2712-8" },
-					{ title: "Differential Geometry of Curves and Surfaces", author: "Kristopher Tapp", link: "https://link.springer.com/book/10.1007/978-3-319-39799-3" },
+					{ title: "Differential Geometry of Curves and Surfaces", author: "Kristopher Tapp", link: "https://link.springer.com/book/10.1007/978-3-319-39799-3", demo: { to: "/geometry", text: "See how surfaces curve" } },
 				],
 			},
 		],

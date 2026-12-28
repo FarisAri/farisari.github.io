@@ -29,16 +29,16 @@ const Now = () => {
 				{jobs.length ? (
 					<div>
 						<dt><Link to="/resume">Working</Link></dt>
-						{jobs.map((job) => <dd key={job.title}>{job.title}, {job.org}</dd>)}
+						{jobs.map((job) => <dd key={job.title}>{job.title}<span className="muted">{job.org}</span></dd>)}
 					</div>
 				) : null}
 				{term ? (
 					<div>
 						<dt><Link to="/coursework">{termStatus(term.title, today) === 'current' ? 'Taking' : 'Taking next'}</Link></dt>
-						<dd>{term.courses.map(([, name]) => name).join(', ')}</dd>
+						{term.courses.map(([code, name]) => <dd key={code}>{name}</dd>)}
 					</div>
 				) : null}
-				{book ? <div><dt><Link to="/reading">Reading</Link></dt><dd>{book.title}{book.author ? ` by ${book.author}` : ''}</dd></div> : null}
+				{book ? <div><dt><Link to="/reading">Reading</Link></dt><dd>{book.title}{book.author ? <span className="muted">{book.author}</span> : null}</dd></div> : null}
 			</dl>
 		</section>
 	);
@@ -55,9 +55,9 @@ const About = () => (
 							: text}
 					</p>
 				))}
-				<Now />
 			</div>
 			<img className="photo" src={content.about.image} alt={content.about.imageAlt} width="754" height="1000" />
+			<Now />
 		</div>
 	</Page>
 );
@@ -212,8 +212,12 @@ const ReadingList = () => (
 							<li key={book.title}>
 								<b>{book.link ? <External href={book.link}>{book.title}</External> : book.title}</b>
 								{book.author ? <span className="muted"> by {book.author}</span> : null}
-								{book.note ? <div className="muted">{book.note}</div> : null}
-								{book.demo ? <div><Link className="demo" to={book.demo.to}>{book.demo.text} →</Link></div> : null}
+								{book.note || book.demo ? (
+									<div className="book-more">
+										{book.note ? <span className="muted">{book.note}</span> : null}
+										{book.demo ? <Link className="demo" to={book.demo.to}>{book.demo.text} →</Link> : null}
+									</div>
+								) : null}
 							</li>
 						))}
 					</ul>
