@@ -4,7 +4,6 @@
 import avatar from './static/avatar.webp';
 import aboutImage from './static/about.webp';
 import geometryImage from './static/geometry.webp';
-import geometryCard from './static/geometry-card.webp';
 import kallikoreImage from './static/kallikore.gif';
 import sketch1 from './static/sketch1.svg';
 import sketch2 from './static/sketch2.svg';
@@ -28,14 +27,11 @@ const content = {
 		tagline: "I study Electrical and Computer Engineering and Mathematics at Oregon State University.",
 		// A second, smaller line. Set it to "" to hide it.
 		now: "This year I'm also grading Discrete Mathematics and working at the Ettihad Cultural Center.",
-		// The picture card on the home page. Remove this block to hide it.
+		// The line under the spinning surface, which leads to the Geometry page.
 		featured: {
 			to: "/geometry",
-			label: "Try it",
-			title: "Curvature Cabinet",
-			text: "Slide a pin over a curved surface and watch its curvature, geodesics, and parallel transport update live.",
-			image: geometryCard,
-			imageAlt: "",
+			text: "A geodesic, the straightest path there is on a curved surface. Drag to turn it.",
+			label: "Explore more in Curvature Cabinet",
 		},
 		// The line next to each page name. Coursework and Reading fill themselves in
 		// from the lists below; the text here is what they show if there is nothing current.
@@ -44,7 +40,8 @@ const content = {
 			"/coursework": "Courses I've taken, term by term",
 			"/projects": "Things I've built",
 			"/reading": "Books, articles, and papers",
-			"/chess": "Games, rating, and openings",
+			"/chess": "Watch my games, move by move",
+			"/cube": "Speedcubing timer and scrambles",
 			"/geometry": "Curved surfaces in 3D, live",
 			"/resume": "Experience, projects, and skills",
 			"/sketches": "Selected sketches",
@@ -56,7 +53,7 @@ const content = {
 		paragraphs: [
 			"I am Faris Ari, a student at Oregon State University pursuing a double degree in Electrical and Computer Engineering and Mathematics, with a minor in Computer Science.",
 			// A paragraph can also be a list of pieces; { text, to } is a link to a page on this site.
-			["In my free time, I enjoy ", { text: "chess", to: "/chess" }, ", speedcubing, and basketball."],
+			["In my free time, I enjoy ", { text: "chess", to: "/chess" }, ", ", { text: "speedcubing", to: "/cube" }, ", and basketball."],
 			"I am interested in pure math and in the intersections of ECE, math, and CS, such as algorithms, AI/ML, computer networking, and other related fields.",
 		],
 		image: aboutImage,
@@ -66,6 +63,11 @@ const content = {
 	// The Chess page (linked from About) loads games for this chess.com account.
 	chess: {
 		username: "eudoxusOne",
+	},
+
+	cube: {
+		title: "Cube",
+		intro: "A timer and scrambles for the 3×3. Scramble with white on top and green in front, then race yourself.",
 	},
 
 	// The Geometry page. The app itself is public/curvature-cabinet/index.html.
@@ -79,6 +81,8 @@ const content = {
 	},
 
 	coursework: {
+		// The filter buttons. Anything else goes under "Other".
+		subjects: { MTH: "Math", ECE: "ECE", CS: "CS", PH: "Physics" },
 		school: "Courses at Oregon State University, newest first.",
 		// Each term: a title and a list of courses, oldest term first. The page marks the
 		// current and upcoming terms by itself from titles like "Winter 2027".

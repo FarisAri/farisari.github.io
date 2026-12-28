@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 
 import External from './External';
 import Icon from './Icon';
+import Surface from './Surface';
 import ThemeButton from './ThemeButton';
 import content from './content';
 import pages from './pages.json';
@@ -51,16 +52,10 @@ export default function Home() {
 			</div>
 
 			<div className="home-what">
-				{featured ? (
-					<Link className="featured" to={featured.to}>
-						<img src={featured.image} alt={featured.imageAlt} width="560" height="460" />
-						<span className="featured-text">
-							<b>{featured.title}</b>
-							<span>{featured.text}</span>
-							<span className="featured-go">{featured.label} →</span>
-						</span>
-					</Link>
-				) : null}
+				<Surface />
+				<p className="surface-text">
+					<span>{featured.text} </span><Link to={featured.to}>{featured.label} →</Link>
+				</p>
 				<nav className="page-list" aria-label="Pages">
 					{pages.filter((p) => !p.hidden && p.path !== '/').map((p) => (
 						<Link key={p.path} to={p.path}>
