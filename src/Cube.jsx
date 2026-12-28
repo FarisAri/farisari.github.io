@@ -6,8 +6,9 @@ import SolveChart from './SolveChart';
 import useArrowKeys from './arrow-keys';
 import content from './content';
 import { changeList, useSavedList } from './saved-list';
-import { COLORS, averages, countdown, format, inspectionPenalty, scramble, stickers, total } from './cube';
+import { COLORS, averages, countdown, format, inspectionPenalty, stickers, total } from './cube';
 import { merge, readFile, writeFile } from './cube-file';
+import useScrambles from './scrambles';
 
 const PLACEHOLDER = 'D2 R’ U2 F’ L2 B’ D2 R’ U2 F’ L2 B’ D2 R’ U2 F’ L2 B’ D2 R’'.split(' ');
 const STORAGE = 'cube-solves';
@@ -28,7 +29,7 @@ function CubeNet({ moves }) {
 }
 
 export default function Cube() {
-	const [moves, setMoves] = useState(null); // made in the browser, so everyone gets a different one
+	const [moves, nextScramble, setMoves] = useScrambles(); // made in the browser, so everyone gets a different one
 	const [flat, setFlat] = useState(false); // the unfolded picture instead of the 3D cube
 	const solves = useSavedList(STORAGE);
 	const arrowKeys = useArrowKeys({ inOrder: true });
@@ -46,7 +47,6 @@ export default function Cube() {
 	const timer = useRef({ phase: 'idle' });
 
 	useEffect(() => {
-		setMoves(scramble());
 		try { setInspect(localStorage.getItem(INSPECT) === 'yes'); } catch { /* saving is blocked */ }
 	}, []);
 
@@ -103,7 +103,7 @@ export default function Cube() {
 				setPicked(null);
 				setDeleted(null);
 				setLoaded(null);
-				setMoves(scramble());
+				nextScramble();
 				go('stopped'); // until the key or finger is lifted
 			} else if (t.phase === 'idle' && t.inspect) {
 				t.phase = 'about to look';
@@ -175,7 +175,7 @@ export default function Cube() {
 			el.removeEventListener('pointercancel', cancel);
 			el.removeEventListener('touchend', noClick);
 		};
-	}, []);
+	}, [nextScramble]);
 
 	const last = solves[solves.length - 1];
 	const chosen = solves.find((solve) => solve.at === picked) || last;
@@ -241,7 +241,7 @@ export default function Cube() {
 				<div className="panel scramble">
 					{/* Before there is a scramble, an unseen one keeps its place. */}
 					<p className="scramble-moves" style={moves ? undefined : { visibility: 'hidden' }}>{(moves || PLACEHOLDER).join(' ')}</p>
-					<button type="button" className="button" onClick={() => setMoves(scramble())}>New scramble</button>
+					<button type="button" className="button" onClick={nextScramble}>New scramble</button>
 				</div>
 				{/* On a touch screen the timer fills the screen during a solve, and this keeps its place on the page. */}
 				<div className="timer-place">

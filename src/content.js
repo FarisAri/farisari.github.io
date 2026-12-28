@@ -110,7 +110,7 @@ const content = {
 
 	cube: {
 		title: "Cube",
-		intro: "A timer and scrambles for the 3×3. Scramble with white on top and green in front, then race yourself.",
+		intro: "A 3×3 timer with scrambles like the ones at competitions. Scramble with white on top and green in front, then race yourself.",
 		solver: {
 			title: "Solve your cube",
 			text: "Stuck on one? Hold it with white on top and green in front, and paint in what you see. Your browser finds a short solution, usually about 20 moves.",

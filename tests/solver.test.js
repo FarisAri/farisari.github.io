@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { scramble } from '../src/cube.js';
-import { lettersAfter, problem, solve } from '../src/cube-solver.js';
+import { lettersAfter, opposite, problem, randomCube, randomScramble, solve } from '../src/cube-solver.js';
 
 const SOLVED = lettersAfter([]);
 
@@ -54,4 +54,23 @@ test('cubes that can’t be solved are explained', () => {
 	twice[R2] = 'F';
 	assert.match(problem(twice.join('')).text, /twice/);
 	assert.deepEqual(problem(twice.join('')).stickers.sort((a, b) => a - b), [U6, U8, R2, F2].sort((a, b) => a - b));
+});
+
+test('random cubes can all be solved, and use every place of every piece', () => {
+	const next = random(5);
+	const cubes = Array.from({ length: 400 }, () => randomCube(next));
+	cubes.forEach((cube) => assert.equal(problem(cube), null));
+	assert.equal(new Set(cubes).size, 400);
+	// Every corner and edge sticker gets all six colors, and the middles never move.
+	for (let i = 0; i < 54; i++) assert.equal(new Set(cubes.map((cube) => cube[i])).size, i % 9 === 4 ? 1 : 6);
+});
+
+test('a random scramble leads to the random cube it was made for', () => {
+	for (let seed = 1; seed <= 10; seed++) {
+		const moves = randomScramble(random(seed), 20);
+		assert.equal(lettersAfter(moves), randomCube(random(seed)));
+		assert.ok(moves.length <= 22);
+		moves.forEach((move, i) => assert.notEqual(move[0], moves[i - 1]?.[0]));
+	}
+	assert.deepEqual(['R', 'R\u2019', 'R2'].map(opposite), ['R\u2019', 'R', 'R2']);
 });

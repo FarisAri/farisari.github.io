@@ -3,8 +3,9 @@ import Cube3D from './Cube3D';
 import useArrowKeys from './arrow-keys';
 import content from './content';
 import { COLORS } from './cube';
-import { ORDER, lettersAfter, problem } from './cube-solver';
+import { ORDER, lettersAfter, opposite, problem } from './cube-solver';
 import { useNarrow } from './narrow';
+import { ask } from './solver-client';
 
 const NAMES = { U: 'White', D: 'Yellow', F: 'Green', B: 'Blue', R: 'Red', L: 'Orange' };
 const SIDES = { U: 'Top', D: 'Bottom', F: 'Front', B: 'Back', R: 'Right', L: 'Left' };
@@ -15,14 +16,12 @@ const NARROW_PLACE = { ...PLACE, B: [3, 9] };
 const middle = (i) => i % 9 === 4;
 // Only the middles, which never move.
 const EMPTY = Array.from({ length: 54 }, (_, i) => (middle(i) ? ORDER[Math.floor(i / 9)] : null));
-const opposite = (move) => (move[1] === '2' ? move : move.length > 1 ? move[0] : `${move}\u2019`);
 
 export default function CubeSolver({ scramble }) {
 	const [letters, setLetters] = useState(EMPTY);
 	const [brush, setBrush] = useState('U');
 	const [answer, setAnswer] = useState(null); // { letters, solution }
 	const [failed, setFailed] = useState(false);
-	const worker = useRef(null);
 	const narrow = useNarrow();
 	const place = narrow ? NARROW_PLACE : PLACE;
 	const arrowKeys = useArrowKeys();
@@ -34,18 +33,11 @@ export default function CubeSolver({ scramble }) {
 	const wrong = full ? problem(text) : null;
 	const solution = answer?.letters === text ? answer.solution : null;
 
-	useEffect(() => () => worker.current?.terminate(), []);
 	// The solver takes a moment to get ready, so it starts with the first sticker.
+	useEffect(() => { if (started) ask({ prepare: true }).catch(() => setFailed(true)); }, [started]);
 	useEffect(() => {
-		if (!started) return;
-		if (!worker.current) {
-			worker.current = new Worker(new URL('./cube-solver-worker.js', import.meta.url), { type: 'module' });
-			worker.current.onmessage = ({ data }) => setAnswer(data);
-			worker.current.onerror = () => setFailed(true);
-			worker.current.postMessage(null);
-		}
-		if (full && !wrong) worker.current.postMessage(text);
-	}, [started, text]);
+		if (full && !wrong) ask({ solve: text }).then((solution) => setAnswer({ letters: text, solution }), () => setFailed(true));
+	}, [text]); // eslint-disable-line
 
 	const paint = (i, color) => { if (!middle(i)) setLetters((old) => old.map((c, k) => (k === i ? color : c))); };
 	const press = (i) => {
