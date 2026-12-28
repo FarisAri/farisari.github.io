@@ -30,10 +30,15 @@ Built with React and Vite. `npm run build` writes every page as complete HTML (`
 `npm test` checks the math and the chess and cube logic (`tests/`). It also runs on every pull
 request, and before anything is published.
 
+`npm run check` opens every page of the built site in Chrome, at the size of a phone and of a laptop, and presses
+its buttons (`scripts/check-pages.js`). It finds errors, links that lead nowhere, missing pictures, and pages wider
+than the screen. It runs in the same places, after the build. If it finds something, the site stays as it was, and
+the Actions tab says which page and which button.
+
 ## Publishing
 
 Push to `main`. The "Deploy site" GitHub Action builds the site and publishes it
-to GitHub Pages in about a minute. It also runs every Monday, to pick up newer chess games. Edits made in GitHub's web editor work too.
+to GitHub Pages in about two minutes. It also runs every Monday, to pick up newer chess games. Edits made in GitHub's web editor work too.
 
 ## Local preview
 
