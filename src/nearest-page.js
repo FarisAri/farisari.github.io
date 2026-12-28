@@ -36,19 +36,19 @@ const clean = (pathname) => {
 
 // The page that an address names apart from its capitals, or a slash, ".html" or stray mark at the end, such as "/Chess" or "/cube).".
 // Nothing when the address is already right.
-export const samePage = (pathname) => {
+export const samePage = (pathname, list = shown) => {
 	const path = clean(pathname);
 	if (path === pathname) return undefined;
-	return shown.find((page) => page.path === path);
+	return list.find((page) => page.path === path);
 };
 
 // The page to suggest for any other wrong address, or nothing when none is close.
-export const nearestPage = (pathname) => {
+export const nearestPage = (pathname, list = shown) => {
 	const word = clean(pathname).split('/').find(Boolean)?.replace(/[^a-z0-9]/g, '');
 	if (!word) return undefined;
 	const also = Object.hasOwn(ALSO, word) ? ALSO[word] : null;
-	if (also) return shown.find((page) => page.path === also);
-	const [best] = shown.filter((page) => page.path !== '/')
+	if (also) return list.find((page) => page.path === also);
+	const [best] = list.filter((page) => page.path !== '/')
 		.map((page) => {
 			const name = page.path.slice(1);
 			const starts = word.length >= 3 && (name.startsWith(word) || word.startsWith(name));
