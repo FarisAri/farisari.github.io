@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Chess as Rules } from 'chess.js';
 import Board from './Board';
 import External from './External';
@@ -6,9 +6,21 @@ import External from './External';
 // Puzzles from real games: the position just before a checkmate. Any checkmate counts as
 // solved, not only the one that was played.
 
-const pick = (list, not) => {
+// The puzzles this visitor has solved, by the time of the game. Kept in the browser.
+const STORAGE = 'chess-puzzles-solved';
+const saved = () => {
+	try {
+		const list = JSON.parse(localStorage.getItem(STORAGE));
+		return Array.isArray(list) ? list : [];
+	} catch { return []; }
+};
+
+// A random puzzle that isn't solved yet, or any other one once they all are.
+const pick = (list, solved, not) => {
 	const others = list.filter((g) => g !== not);
-	return others.length ? others[Math.floor(Math.random() * others.length)] : list[0];
+	const fresh = others.filter((g) => !solved.includes(g.time));
+	const from = fresh.length ? fresh : others;
+	return from.length ? from[Math.floor(Math.random() * from.length)] : list[0];
 };
 
 function setUp(game) {
@@ -19,11 +31,15 @@ function setUp(game) {
 }
 
 export default function Puzzle({ games }) {
-	const [game, setGame] = useState(() => pick(games));
+	const [solved, setSolved] = useState(saved);
+	const [game, setGame] = useState(() => pick(games, solved));
 	const { fen, answer } = useMemo(() => setUp(game), [game]);
 	const [from, setFrom] = useState(null);
 	const [result, setResult] = useState(null); // { san, mate, shown, from, to, board }
-	const [solved, setSolved] = useState(0);
+	useEffect(() => {
+		try { localStorage.setItem(STORAGE, JSON.stringify(solved)); } catch { /* kept until the page is closed */ }
+	}, [solved]);
+	const count = games.filter((g) => solved.includes(g.time)).length;
 
 	const rules = useMemo(() => new Rules(fen), [fen]);
 	const done = result?.mate;
@@ -48,14 +64,14 @@ export default function Puzzle({ games }) {
 		const best = tries.find((t) => t.mate) || tries[0];
 		setResult(best);
 		setFrom(null);
-		if (best.mate) setSolved(solved + 1);
+		if (best.mate && !solved.includes(game.time)) setSolved([...solved, game.time]);
 	};
 	const onGrab = (square) => {
 		if (done || rules.get(square)?.color !== rules.turn()) return false;
 		setFrom(square);
 		return true;
 	};
-	const next = () => { setGame(pick(games, game)); setFrom(null); setResult(null); };
+	const next = () => { setGame(pick(games, solved, game)); setFrom(null); setResult(null); };
 	const show = () => { setResult({ ...attempt(answer), shown: true }); setFrom(null); };
 
 	const same = result?.san === answer;
@@ -78,7 +94,8 @@ export default function Puzzle({ games }) {
 					{done ? null : <button type="button" className="button" onClick={show}>Show me</button>}
 				</div>
 				<p className="muted small-text">
-					{solved ? `${solved} solved. ` : ''}{games.length} puzzles, all from my games. <External href={game.url}>See this game on chess.com</External>
+					{count === games.length ? <>You solved all {count} puzzles! <button type="button" className="link-button" onClick={() => setSolved([])}>Start over</button> · </>
+						: count ? `You solved ${count} of ${games.length} puzzles, all from my games. ` : `${games.length} puzzles, all from my games. `}<External href={game.url}>See this game on chess.com</External>
 				</p>
 			</div>
 		</div>
