@@ -1,5 +1,5 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
-import { Link, Outlet, Route, Routes, useLocation } from 'react-router';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Link, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router';
 
 import Chess from './Chess';
 import CourseMap from './CourseMap';
@@ -67,10 +67,16 @@ const STATUS_LABEL = { current: 'This term', upcoming: 'Upcoming' };
 
 const subjectOf = ([code]) => content.coursework.subjects[code.split(' ')[0]] || 'Other';
 
+// The chosen subject is in the address, as in /coursework#ece, so it can be shared and is still there after going back.
 const Coursework = () => {
 	const today = useToday();
 	const { terms, subjects, school, demos } = content.coursework;
-	const [subject, setSubject] = useState(null); // null shows everything
+	const { hash } = useLocation();
+	const navigate = useNavigate();
+	// The published page shows everything, so the subject in the address is only looked at after that.
+	const [ready, setReady] = useState(false);
+	useLayoutEffect(() => setReady(true), []);
+	const subject = (ready && [...Object.values(subjects), 'Other'].find((name) => hash === `#${name.toLowerCase()}`)) || null; // null shows everything
 	const all = terms.flatMap((term) => term.courses);
 	const filters = [[null, 'All', all.length], ...[...Object.values(subjects), 'Other']
 		.map((name) => [name, name, all.filter((course) => subjectOf(course) === name).length])];
@@ -82,7 +88,7 @@ const Coursework = () => {
 		<Page title="Coursework" intro={school}>
 			<div className="filters" role="group" aria-label="Subject">
 				{filters.filter(([, , n]) => n > 0).map(([value, label, n]) => (
-					<button key={label} type="button" aria-pressed={subject === value} onClick={() => setSubject(value)}>{label} <span>{n}</span></button>
+					<button key={label} type="button" aria-pressed={subject === value} onClick={() => navigate(value ? `#${value.toLowerCase()}` : '/coursework', { replace: true })}>{label} <span>{n}</span></button>
 				))}
 			</div>
 			<div className="terms">
