@@ -42,7 +42,7 @@ const content = {
 			"/reading": "Books, articles, and papers",
 			"/lab": "Signals, circuits, and graphs",
 			"/chess": "Watch my games, solve my mates",
-			"/cube": "Speedcubing timer and scrambles",
+			"/cube": "A timer, scrambles, and a solver",
 			"/geometry": "Curved surfaces in 3D, live",
 			"/resume": "Experience, projects, and skills",
 			"/sketches": "Selected sketches",
@@ -106,6 +106,10 @@ const content = {
 	cube: {
 		title: "Cube",
 		intro: "A timer and scrambles for the 3×3. Scramble with white on top and green in front, then race yourself.",
+		solver: {
+			title: "Solve your cube",
+			text: "Stuck on one? Hold it with white on top and green in front, and paint in what you see. Your browser finds a short solution, usually about 20 moves.",
+		},
 	},
 
 	// The Geometry page. The app itself is public/curvature-cabinet/index.html.

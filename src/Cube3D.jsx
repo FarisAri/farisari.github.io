@@ -3,6 +3,7 @@ import { COLORS, place, turn } from './cube';
 
 const DISTANCE = 11; // from the eye to the middle of the cube, which is 3 wide
 const SPEED = 330; // milliseconds for one move
+const SLOW = 900; // the same, when following along with a real cube
 const PLASTIC = '#1b1720';
 
 // Turns a point around the x, y or z axis.
@@ -49,9 +50,9 @@ function box(name, stickers, axis, from, to, move) {
 	return [...sides, ...faces];
 }
 
-function draw(moves, at, view) {
+function draw(setup, moves, at, view) {
 	const done = Math.floor(at);
-	const stickers = place(moves.slice(0, done));
+	const stickers = place([...setup, ...moves.slice(0, done)]);
 	const look = (p) => rotate(rotate(p, 1, view.spin), 0, view.tilt);
 	if (at === done) return box('cube', stickers, 0, -1.5, 1.5, look);
 	const { axis, side, angle } = turn(moves[done]);
@@ -69,9 +70,12 @@ function draw(moves, at, view) {
 }
 
 // The cube in 3D. "at" counts the moves made so far, with a fraction in the middle of one.
-export default function Cube3D({ moves }) {
-	const [at, setAt] = useState(moves.length);
-	const [target, setTarget] = useState(moves.length);
+// It shows a scramble, starting at the end of it. With "solving", it starts from the cube that
+// "setup" gives and the moves are the solution.
+const NONE = [];
+export default function Cube3D({ moves, setup = NONE, solving = false }) {
+	const [at, setAt] = useState(solving ? 0 : moves.length);
+	const [target, setTarget] = useState(at);
 	const [view, setView] = useState({ spin: -0.6, tilt: 0.5 });
 	const drag = useRef(null);
 	const [still, setStill] = useState(false); // for people who ask their device for less motion
@@ -88,7 +92,7 @@ export default function Cube3D({ moves }) {
 		}
 		let last = null, frame = 0;
 		const tick = (now) => {
-			const step = last === null ? 0 : Math.min(50, now - last) / SPEED;
+			const step = last === null ? 0 : Math.min(50, now - last) / (solving ? SLOW : SPEED);
 			last = now;
 			setAt((x) => (direction > 0 ? Math.min(target, x + step) : Math.max(target, x - step)));
 			frame = requestAnimationFrame(tick);
@@ -111,19 +115,26 @@ export default function Cube3D({ moves }) {
 	const current = moving ? moves[forward ? Math.floor(at) : Math.ceil(at) - 1] : null;
 	const run = () => {
 		if (moving) setTarget(forward ? Math.ceil(at) : Math.floor(at));
-		else setTarget(at === 0 ? n : 0);
+		else if (solving && at === n) { setAt(0); setTarget(0); }
+		else setTarget(at === 0 || solving ? n : 0);
 	};
+
+	const step = moving ? (forward ? Math.floor(at) : Math.ceil(at) - 1) : at;
+	const label = solving
+		? at === n ? 'Solved' : `${!moving ? 'Next:' : forward ? 'Turning' : 'Undoing'} ${moves[step]}, move ${step + 1} of ${n}`
+		: current ? `${forward ? 'Turning' : 'Undoing'} ${current}` : at === 0 ? 'Solved' : at === n ? 'Scrambled' : `After ${at} of ${n} moves`;
+	const action = moving ? 'Pause' : solving ? (at === n ? 'Start over' : 'Play') : at === 0 ? 'Scramble it' : 'Solve it';
 
 	return (
 		<>
-			<svg className="cube-3d" viewBox="-290 -290 580 580" role="img" aria-label="The scrambled cube in 3D. Drag to turn it."
+			<svg className="cube-3d" viewBox="-290 -290 580 580" role="img" aria-label={`${solving ? 'Your' : 'The scrambled'} cube in 3D. Drag to turn it.`}
 				onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
-				{draw(moves, at, view)}
+				{draw(setup, moves, at, view)}
 			</svg>
 			<div className="cube-controls">
-				<p>{current ? `${forward ? 'Turning' : 'Undoing'} ${current}` : at === 0 ? 'Solved' : at === n ? 'Scrambled' : `After ${at} of ${n} moves`}</p>
+				<p>{label}</p>
 				<button type="button" className="button small" disabled={at === 0} onClick={() => setTarget(Math.max(0, Math.ceil(at) - 1))}>Back</button>
-				<button type="button" className="button small" disabled={!n} onClick={run}>{moving ? 'Pause' : at === 0 ? 'Scramble it' : 'Solve it'}</button>
+				<button type="button" className="button small" disabled={!n} onClick={run}>{action}</button>
 				<button type="button" className="button small" disabled={at === n} onClick={() => setTarget(Math.min(n, Math.floor(at) + 1))}>Next</button>
 			</div>
 		</>
