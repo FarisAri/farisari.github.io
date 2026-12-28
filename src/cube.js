@@ -1,5 +1,7 @@
 // A 3x3 cube: scrambles, the picture of a scrambled cube, and averages.
 
+export const COLORS = { U: '#ffffff', D: '#ffd83d', F: '#1fa34a', B: '#2166d1', R: '#d5312c', L: '#ff8a1f' };
+
 const FACES = 'UDRLFB';
 const AXIS = { U: 1, D: 1, R: 0, L: 0, F: 2, B: 2 };
 
@@ -35,8 +37,17 @@ const CELL = {
 	L: ([, y, z]) => [z + 1, 1 - y],
 };
 
-// The 54 stickers after the given moves: { color, face, col, row }, where color is the face it came from.
-export function stickers(moves) {
+// Which layer a move turns, and by how much: { axis, side, angle }. A clockwise turn is a negative
+// angle around an axis pointing out of the face.
+export function turn(move) {
+	const axis = AXIS[move[0]];
+	const side = NORMALS[move[0]][axis];
+	const amount = move[1] === '2' ? 2 : move.length > 1 ? -1 : 1;
+	return { axis, side, angle: (-Math.PI / 2) * amount * side };
+}
+
+// Where the 54 stickers are in space after the given moves: { color, position, normal }.
+export function place(moves) {
 	const all = [];
 	for (const [color, n] of Object.entries(NORMALS)) {
 		for (const a of [-1, 0, 1]) for (const b of [-1, 0, 1]) {
@@ -47,8 +58,7 @@ export function stickers(moves) {
 		}
 	}
 	for (const move of moves) {
-		const axis = AXIS[move[0]];
-		const side = NORMALS[move[0]][axis];
+		const { axis, side } = turn(move);
 		const quarters = move[1] === '2' ? 2 : (move.length > 1) === (side > 0) ? 3 : 1;
 		for (const s of all) {
 			if (s.position[axis] !== side) continue;
@@ -58,7 +68,12 @@ export function stickers(moves) {
 			}
 		}
 	}
-	return all.map(({ color, position, normal }) => {
+	return all;
+}
+
+// The same stickers in the unfolded picture: { color, face, col, row }, where color is the face it came from.
+export function stickers(moves) {
+	return place(moves).map(({ color, position, normal }) => {
 		const [face] = Object.entries(NORMALS).find(([, n]) => n.every((c, i) => c === normal[i] || c + normal[i] === 0 && c === 0));
 		const [col, row] = CELL[face](position);
 		return { color, face, col, row };

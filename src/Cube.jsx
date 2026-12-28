@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
+import Cube3D from './Cube3D';
 import Page from './Page';
+import SolveChart from './SolveChart';
 import content from './content';
-import { average, format, scramble, stickers, total } from './cube';
+import { COLORS, average, format, scramble, stickers, total } from './cube';
 
 const STORAGE = 'cube-solves';
 const HOLD = 300; // how long to hold before the timer is ready, in milliseconds
-const COLORS = { U: '#ffffff', D: '#ffd83d', F: '#1fa34a', B: '#2166d1', R: '#d5312c', L: '#ff8a1f' };
 const PLACE = { U: [3, 0], L: [0, 3], F: [3, 3], R: [6, 3], B: [9, 3], D: [3, 6] };
 
 function CubeNet({ moves }) {
@@ -21,6 +22,7 @@ function CubeNet({ moves }) {
 
 export default function Cube() {
 	const [moves, setMoves] = useState(null); // made in the browser, so everyone gets a different one
+	const [flat, setFlat] = useState(false); // the unfolded picture instead of the 3D cube
 	const [solves, setSolves] = useState([]);
 	const [phase, setPhase] = useState('idle'); // idle, holding, ready, running
 	const [elapsed, setElapsed] = useState(0);
@@ -137,7 +139,13 @@ export default function Cube() {
 				</button>
 				<p className="visually-hidden" role="status">{phase === 'stopped' && last ? `Time: ${format(last.ms)}` : ''}</p>
 				<div className="cube-side">
-					<div className="panel">{moves ? <CubeNet moves={moves} /> : <div className="cube-net" />}</div>
+					<div className="panel">
+						<div className="segmented" role="group" aria-label="Picture of the cube">
+							<button type="button" aria-pressed={!flat} onClick={() => setFlat(false)}>3D</button>
+							<button type="button" aria-pressed={flat} onClick={() => setFlat(true)}>Unfolded</button>
+						</div>
+						{flat ? <CubeNet moves={moves || []} /> : <Cube3D key={moves ? moves.join('') : ''} moves={moves || []} />}
+					</div>
 					<div className="panel">
 						<dl className="stats">
 							{stats.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{format(value)}</dd></div>)}
@@ -157,6 +165,7 @@ export default function Cube() {
 						<p className="muted small-text">{solves.length ? `${solves.length} solve${solves.length === 1 ? '' : 's'}. ` : ''}Times are saved only in this browser.</p>
 					</div>
 				</div>
+				{solves.length >= 5 ? <div className="panel"><h2>Your times</h2><SolveChart solves={solves.slice(-100)} first={Math.max(1, solves.length - 99)} /></div> : null}
 			</div>
 		</Page>
 	);

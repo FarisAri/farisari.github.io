@@ -213,9 +213,9 @@ nav a[aria-current] { background: var(--selected); }
 @media (min-width: 600px) { .terms { grid-template-columns: 1fr 1fr; } }
 
 .filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
-.filters button { padding: 0.25rem 0.9rem; border: 1px solid var(--border); border-radius: 99px; background: var(--panel); cursor: pointer; }
+.filters button, .filters a { padding: 0.25rem 0.9rem; border: 1px solid var(--border); border-radius: 99px; background: var(--panel); cursor: pointer; }
 .filters button span { color: var(--muted); font-size: 0.9rem; }
-.filters button:hover { border-color: var(--accent); }
+.filters button:hover, .filters a:hover { border-color: var(--accent); }
 .filters button[aria-pressed='true'] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .filters button[aria-pressed='true'] span { color: inherit; }
 
@@ -332,6 +332,7 @@ button.square:focus-visible { z-index: 1; outline: 3px solid #260636; outline-of
 }
 
 /* Lab */
+.lab { scroll-margin-top: 4.5rem; }
 .lab h2 { margin-bottom: 0.35rem; font-size: 1.35rem; }
 .lab > .muted { max-width: 65ch; margin-bottom: 1rem; }
 .lab-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; margin-top: 0.9rem; }
@@ -407,6 +408,15 @@ button.bit:hover { border-color: var(--accent); }
 .cube.ready .timer-time { color: var(--ready); }
 .cube-side { display: grid; gap: 1rem; }
 .cube-net { display: block; width: 100%; max-width: 22rem; aspect-ratio: 12.9 / 9.6; margin: 0 auto; }
+.cube-3d { display: block; width: 100%; max-width: 19rem; margin: 0 auto; cursor: grab; touch-action: none; }
+.cube-3d:active { cursor: grabbing; }
+.cube-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem; }
+.cube-controls p { flex-basis: 100%; text-align: center; color: var(--muted); font-variant-numeric: tabular-nums; }
+.cube-side .segmented { width: max-content; margin-bottom: 0.75rem; }
+.key { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin: 0.25rem 0 0.5rem; color: var(--muted); font-size: 0.9rem; }
+.key span::before { content: ''; display: inline-block; margin-right: 0.45rem; vertical-align: middle; }
+.key .dot::before { width: 8px; height: 8px; border-radius: 50%; background: var(--draw); }
+.key .line::before { width: 16px; height: 2px; background: var(--accent); }
 .cube .stats { gap: 0.75rem 2rem; }
 .button.small { padding: 0.15rem 0.75rem; }
 .button[aria-pressed='true'] { background: var(--accent); color: var(--on-accent); }

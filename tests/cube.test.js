@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { average, format, scramble, stickers } from '../src/cube.js';
+import { average, format, place, scramble, stickers, turn } from '../src/cube.js';
 
 const net = (moves) => stickers(moves.split(' ').filter(Boolean).map((m) => m.replace("'", '\u2019')))
 	.map((s) => `${s.face}${s.row}${s.col}${s.color}`).sort().join(' ');
@@ -38,4 +38,21 @@ test('averages drop the best and worst, and count penalties', () => {
 	assert.equal(format(61230), '1:01.23');
 	assert.equal(format(9999), '9.99');
 	assert.equal(format(Infinity), 'DNF');
+});
+
+test('the 3D cube turns a layer to exactly where the move leaves it', () => {
+	const rotate = (p, axis, angle) => {
+		const [i, j] = [[1, 2], [2, 0], [0, 1]][axis];
+		const q = [...p];
+		q[i] = p[i] * Math.cos(angle) - p[j] * Math.sin(angle);
+		q[j] = p[i] * Math.sin(angle) + p[j] * Math.cos(angle);
+		return q.map(Math.round);
+	};
+	const key = ({ color, position, normal }) => [color, ...position, ...normal].map((x) => x || 0).join();
+	for (const face of 'UDRLFB') for (const end of ['', '\u2019', '2']) {
+		const { axis, side, angle } = turn(face + end);
+		const turned = place(['R', 'U', 'F2']).map((s) => (s.position[axis] === side
+			? { ...s, position: rotate(s.position, axis, angle), normal: rotate(s.normal, axis, angle) } : s));
+		assert.deepEqual(turned.map(key).sort(), place(['R', 'U', 'F2', face + end]).map(key).sort());
+	}
 });
