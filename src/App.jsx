@@ -237,7 +237,7 @@ const PageChange = () => {
 		if (lastPath.current !== pathname) {
 			lastPath.current = pathname;
 			document.documentElement.dataset.moved = ''; // lets index.css fade in every page but the first
-			const target = hash && document.getElementById(hash.slice(1)); // such as a demo on the Lab page
+			const target = hash && document.getElementById(hash.slice(1).split('=')[0]); // such as a demo on the Lab page
 			if (target) target.scrollIntoView();
 			else window.scrollTo(0, 0);
 			document.querySelector('h1')?.focus({ preventScroll: true });

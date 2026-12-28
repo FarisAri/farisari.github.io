@@ -407,6 +407,8 @@ button.square:focus-visible { z-index: 1; outline: 3px solid #260636; outline-of
 .matrix-facts dl { flex: 1 1 17rem; display: grid; gap: 0.35rem; }
 .matrix-facts dt { font-weight: 600; }
 .button:disabled { opacity: 0.45; cursor: default; }
+.lab-note { flex-basis: 100%; }
+.lab-note:empty { display: none; }
 .fourier { display: block; width: 100%; height: clamp(280px, 55vw, 420px); border: 1px solid var(--border); border-radius: 8px; background: var(--background); cursor: crosshair; touch-action: none; }
 .slider { display: flex; flex-wrap: wrap; flex: 1 1 16rem; align-items: center; gap: 1rem; max-width: 26rem; }
 .slider span { flex: none; min-width: 6rem; }

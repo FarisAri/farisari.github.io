@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { chain, dft, resample } from './math';
+import { chain, dft, drawingToText, resample, textToDrawing } from './math';
 
 const POINTS = 256;
 const LOOP = 9000; // one lap, in milliseconds
@@ -12,25 +12,58 @@ const PI = [
 	[-0.8, 0.78], [-0.82, 0.6], [-0.64, 0.38], [-0.54, 0], [-0.5, -0.52], [-0.66, -0.5], [-0.84, -0.36],
 ];
 
+// A shared drawing travels in the address, after "#fourier=".
+const fromAddress = () => {
+	const [name, text] = window.location.hash.slice(1).split('=');
+	return name === 'fourier' && text ? textToDrawing(text) : null;
+};
+const toAddress = (hash) => window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search + hash);
+
 export default function Fourier() {
 	const canvas = useRef(null);
 	const [count, setCount] = useState(40);
 	const [playing, setPlaying] = useState(false);
 	const [custom, setCustom] = useState(false);
+	const [note, setNote] = useState('');
 	const live = useRef({ circles: null, t: 0.62, stroke: null });
 	live.current.count = count;
 	live.current.playing = playing;
 
 	const load = (path) => {
+		live.current.path = path;
 		live.current.circles = dft(resample(path, POINTS));
-		live.current.t = 0;
+		live.current.t = live.current.playing ? 0 : 0.999; // all of it, when nothing moves
+		setCustom(path !== PI);
+		setNote('');
+	};
+	const share = async () => {
+		toAddress(`#fourier=${drawingToText(live.current.path)}`);
+		const url = window.location.href;
+		try {
+			// Phones have a share menu. Elsewhere, copying is quicker.
+			if (navigator.share && window.matchMedia('(pointer: coarse)').matches) await navigator.share({ url });
+			else {
+				await navigator.clipboard.writeText(url);
+				setNote('Link copied.');
+			}
+		} catch (error) {
+			if (error.name !== 'AbortError') setNote('The link is in the address bar.');
+		}
 	};
 
 	useEffect(() => {
 		const el = canvas.current;
 		const ctx = el.getContext('2d');
 		const state = live.current;
-		if (!state.circles) state.circles = dft(resample(PI, POINTS));
+		const open = () => {
+			const shared = fromAddress();
+			if (shared) {
+				load(shared);
+				el.closest('section').scrollIntoView();
+			}
+			return shared;
+		};
+		if (!open() && !state.circles) state.circles = dft(resample(PI, POINTS));
 		let frame = 0, last = 0, visible = true;
 
 		const paint = () => {
@@ -54,7 +87,13 @@ export default function Fourier() {
 			}
 			const pen = (t) => chain(state.circles, state.count, t).at(-1);
 			const steps = 400;
-			const curve = Array.from({ length: steps }, (_, i) => pen(i / steps));
+			// The curve only changes with the drawing or the number of circles, not from frame to frame.
+			if (state.curveOf !== state.circles || state.curveCount !== state.count) {
+				state.curve = Array.from({ length: steps }, (_, i) => pen(i / steps));
+				state.curveOf = state.circles;
+				state.curveCount = state.count;
+			}
+			const { curve } = state;
 			// The whole curve faintly, then the part drawn so far.
 			ctx.strokeStyle = muted;
 			ctx.globalAlpha = 0.3;
@@ -135,7 +174,7 @@ export default function Fourier() {
 			const size = Math.max(...[0, 1].map((d) => Math.max(...stroke.map((p) => p[d])) - Math.min(...stroke.map((p) => p[d]))));
 			if (size > 0.15) {
 				load(stroke);
-				setCustom(true);
+				toAddress('');
 			}
 			state.refresh();
 		};
@@ -144,10 +183,14 @@ export default function Fourier() {
 		el.addEventListener('pointerup', up);
 		el.addEventListener('pointercancel', up);
 
+		const link = () => { if (open()) state.refresh(); };
+		window.addEventListener('hashchange', link);
+
 		setPlaying(!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 		return () => {
 			cancelAnimationFrame(frame);
 			state.playing = false;
+			window.removeEventListener('hashchange', link);
 			resize.disconnect();
 			watch.disconnect();
 			theme.disconnect();
@@ -170,8 +213,10 @@ export default function Fourier() {
 				</label>
 				<div className="buttons">
 					<button type="button" className="button" onClick={() => setPlaying(!playing)}>{playing ? 'Pause' : 'Play'}</button>
-					{custom ? <button type="button" className="button" onClick={() => { load(PI); setCustom(false); live.current.refresh(); }}>Back to π</button> : null}
+					{custom ? <button type="button" className="button" onClick={share}>Share drawing</button> : null}
+					{custom ? <button type="button" className="button" onClick={() => { load(PI); toAddress(''); live.current.refresh(); }}>Back to π</button> : null}
 				</div>
+				<p className="muted lab-note" role="status">{note}</p>
 			</div>
 		</>
 	);

@@ -18,6 +18,34 @@ export function resample(path, n) {
 	return points;
 }
 
+// A drawing as text short enough for a link: 96 points, three letters each. The drawing is
+// centered and scaled so its longer side runs from -1 to 1, and then fits any screen.
+const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+const LINK_POINTS = 96;
+
+export function drawingToText(path) {
+	const points = resample(path, LINK_POINTS);
+	const low = [0, 1].map((d) => Math.min(...points.map((p) => p[d])));
+	const high = [0, 1].map((d) => Math.max(...points.map((p) => p[d])));
+	const half = Math.max(high[0] - low[0], high[1] - low[1]) / 2;
+	return points.map((p) => {
+		// 0 to 511 across, then the same down.
+		const [x, y] = p.map((v, d) => Math.round(((v - (low[d] + high[d]) / 2) / half + 1) * 255.5));
+		const n = x * 512 + y;
+		return LETTERS[n >> 12] + LETTERS[(n >> 6) & 63] + LETTERS[n & 63];
+	}).join('');
+}
+
+// The points again, or null if the text isn't a drawing.
+export function textToDrawing(text) {
+	if (text.length !== 3 * LINK_POINTS || /[^\w-]/.test(text)) return null;
+	const points = text.match(/.../g).map((letters) => {
+		const n = [...letters].reduce((sum, letter) => sum * 64 + LETTERS.indexOf(letter), 0);
+		return [(n >> 9) / 255.5 - 1, (n & 511) / 255.5 - 1];
+	});
+	return points.some((p) => p[0] !== points[0][0] || p[1] !== points[0][1]) ? points : null;
+}
+
 // The discrete Fourier transform of points seen as complex numbers x + iy.
 // Returns one circle per frequency, { freq, re, im, size }, biggest first, with the still one (0) at the front.
 export function dft(points) {
