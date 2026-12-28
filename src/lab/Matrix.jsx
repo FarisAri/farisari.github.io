@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { eigen } from './math';
+import { useNarrow } from './narrow';
 
 const W = 640, H = 400, UNIT = 45, MOST = 4;
 const LINES = Array.from({ length: 41 }, (_, i) => i - 20);
@@ -47,7 +48,8 @@ function Arrow({ m, tip, name, onDrag }) {
 	const move = (e) => {
 		if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
 		const box = e.currentTarget.ownerSVGElement.getBoundingClientRect();
-		onDrag((((e.clientX - box.left) / box.width) * W - W / 2) / UNIT, (H / 2 - ((e.clientY - box.top) / box.height) * H) / UNIT);
+		const scale = H / box.height / UNIT;
+		onDrag((e.clientX - box.left - box.width / 2) * scale, (box.top + box.height / 2 - e.clientY) * scale);
 	};
 	return (
 		<g ref={group} className={`arrow ${name}`} onPointerDown={(e) => e.currentTarget.setPointerCapture(e.pointerId)} onPointerMove={move}>
@@ -84,6 +86,7 @@ function directions({ kind, values }) {
 
 export default function Matrix() {
 	const [m, setM] = useState(START);
+	const wide = useNarrow() ? H : W; // a phone shows the square in the middle
 	const frame = useRef(0);
 	useEffect(() => () => cancelAnimationFrame(frame.current), []);
 
@@ -113,7 +116,7 @@ export default function Matrix() {
 			<div className="filters" role="group" aria-label="Examples">
 				{PRESETS.map(([name, to]) => <button key={name} type="button" aria-pressed={to.every((x, i) => x === m[i])} onClick={() => glide(to)}>{name}</button>)}
 			</div>
-			<svg className="matrix-plane" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="A grid, and where the matrix sends it">
+			<svg className="matrix-plane" viewBox={`${(W - wide) / 2} 0 ${wide} ${H}`} role="img" aria-label="A grid, and where the matrix sends it">
 				<Grid m={[1, 0, 0, 1]} className="grid-before" />
 				<Grid m={m} className="grid-after" />
 				<polygon className={det < 0 ? 'square flipped' : 'square'} points={[[0, 0], [1, 0], [1, 1], [0, 1]].map(([x, y]) => screen(m, x, y).join()).join(' ')} />

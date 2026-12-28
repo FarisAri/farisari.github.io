@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
 import useArrowKeys from '../arrow-keys';
 import { shortestPaths } from './math';
+import { useNarrow } from './narrow';
 
 const ROUTERS = { A: [50, 170], B: [170, 65], C: [185, 270], D: [310, 165], E: [330, 40], F: [345, 300], G: [480, 85], H: [470, 235], I: [595, 160] };
+// On a phone the network runs from top to bottom.
+const TURNED = Object.fromEntries(Object.entries(ROUTERS).map(([name, [x, y]]) => [name, [y, x * 0.65]]));
 // Each link joins two routers and has a cost, such as a delay in milliseconds.
 const LINKS = [
 	['A', 'B', 4], ['A', 'C', 3], ['B', 'D', 5], ['C', 'D', 2], ['B', 'E', 6], ['C', 'F', 7], ['D', 'E', 4], ['D', 'G', 8], ['D', 'H', 5],
@@ -14,6 +17,8 @@ export default function Routing() {
 	const [ends, setEnds] = useState(['A', 'I']);
 	const [down, setDown] = useState([]); // the links that are cut
 	const [trip, setTrip] = useState(null); // how many links the packet has crossed, with a fraction
+	const narrow = useNarrow();
+	const places = narrow ? TURNED : ROUTERS;
 	const arrowKeys = useArrowKeys();
 	const [from, to] = ends;
 	const working = LINKS.filter((_, i) => !down.includes(i));
@@ -48,7 +53,7 @@ export default function Routing() {
 	let packet = null;
 	if (travelling && route.length > 1) {
 		const hop = Math.min(Math.floor(trip), route.length - 2);
-		const [p, q] = [ROUTERS[route[hop]], ROUTERS[route[hop + 1]]];
+		const [p, q] = [places[route[hop]], places[route[hop + 1]]];
 		packet = [0, 1].map((d) => p[d] + (trip - hop) * (q[d] - p[d]));
 	}
 	const picker = (which, label) => (
@@ -58,9 +63,9 @@ export default function Routing() {
 	return (
 		<>
 			<div className="network-box" data-keys="Arrow keys move, and Space cuts a link" {...arrowKeys}>
-				<svg className="network" viewBox="0 0 645 340" role="group" aria-label="Nine routers and the links between them">
+				<svg className="network" viewBox={narrow ? '0 0 340 420' : '0 0 645 340'} role="group" aria-label="Nine routers and the links between them">
 					{LINKS.map(([a, b, price], i) => {
-						const [[x1, y1], [x2, y2]] = [ROUTERS[a], ROUTERS[b]];
+						const [[x1, y1], [x2, y2]] = [places[a], places[b]];
 						const isDown = down.includes(i);
 						const key = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cut(i); } };
 						return (
@@ -73,7 +78,7 @@ export default function Routing() {
 							</g>
 						);
 					})}
-					{Object.entries(ROUTERS).map(([name, [x, y]]) => (
+					{Object.entries(places).map(([name, [x, y]]) => (
 						<g key={name} className={`router${ends.includes(name) ? ' end' : ''}`}>
 							<circle cx={x} cy={y} r="19" />
 							<text x={x} y={y}>{name}</text>
