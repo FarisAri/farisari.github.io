@@ -1,7 +1,7 @@
 import { Suspense, lazy, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import External from './External';
 import Page from './Page';
-import { loadGames } from './chess-data';
+import { findGames, loadGames, parseGameHash } from './chess-data';
 import content from './content';
 
 const Replay = lazy(() => import('./Replay'));
@@ -13,7 +13,7 @@ const HEAT = [0, 1, 2, 3, 4].map((n) => `var(--heat-${n})`);
 const LEGEND = ['No games', '1–2 games', '3–5 games', '6–9 games', '10+ games'];
 const level = (n) => (n === 0 ? 0 : n <= 2 ? 1 : n <= 5 ? 2 : n <= 9 ? 3 : 4);
 
-const SECTIONS = [['games', 'Games played'], ['watch', 'Watch a game'], ['puzzles', 'Find the checkmate'], ['play', 'Play against my moves'], ['rating', 'Rating'], ['openings', 'Openings']];
+const SECTIONS = [['games', 'Games played'], ['find', 'Find a game'], ['watch', 'Watch a game'], ['puzzles', 'Find the checkmate'], ['play', 'Play against my moves'], ['rating', 'Rating'], ['openings', 'Openings']];
 
 const dayKey = (d) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 const fmtDate = (d) => `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
@@ -33,7 +33,7 @@ function describe(g) {
 function GameList({ title, games, onWatch, about = describe }) {
 	return (
 		<div className="day">
-			<h3>{title}</h3>
+			{title ? <h3>{title}</h3> : null}
 			<ul>
 				{games.map((g) => (
 					<li key={g.url || g.time}>
@@ -131,6 +131,28 @@ function Heatmap({ games, onWatch }) {
 				: <p className="muted">Choose a day to see its games.</p>}</div>
 			{tip ? <div className="tip" style={{ position: 'fixed', zIndex: 10, left: tip.x, top: tip.y - 8, transform: 'translate(-50%, -100%)' }}>{tip.text}</div> : null}
 		</>
+	);
+}
+
+const FOUND = 8; // games to list before "Show more"
+
+function FindGame({ games, onWatch }) {
+	const [words, setWords] = useState('');
+	const [shown, setShown] = useState(FOUND);
+	const found = findGames(games, words);
+	const { win, draw, loss } = record(found);
+	return (
+		<section className="panel" id="find">
+			<h2>Find a game</h2>
+			<label className="find">
+				<span className="muted">Played me on chess.com? Type your username. The name of an opening works too.</span>
+				<input type="search" value={words} autoComplete="off" autoCapitalize="none" spellCheck="false" enterKeyHint="search"
+					onChange={(e) => { setWords(e.target.value); setShown(FOUND); }} />
+			</label>
+			<p className="find-count" role="status">{!words.trim() ? '' : found.length ? <><b>{plural(found.length, 'game')}.</b> I won {win}, drew {draw}, and lost {loss}.</> : 'No games with that name.'}</p>
+			{found.length ? <GameList games={found.slice(0, shown)} onWatch={onWatch} about={(g) => [fmtDate(new Date(g.time)), describe(g)].join(' · ')} /> : null}
+			{found.length > shown ? <button type="button" className="link-button" onClick={() => setShown(shown + 5 * FOUND)}>Show more</button> : null}
+		</section>
 	);
 }
 
@@ -263,7 +285,7 @@ function highlights(games) {
 	return { streak, best };
 }
 
-function GameReplay({ games, picked, onPick, panel }) {
+function GameReplay({ games, picked, start, onPick, panel }) {
 	const latest = games.filter((g) => g.moves).at(-1);
 	const { best } = highlights(games);
 	const game = picked || latest;
@@ -285,7 +307,7 @@ function GameReplay({ games, picked, onPick, panel }) {
 				{game.url ? <> · <External href={game.url}>chess.com</External></> : null}
 			</p>
 			<Suspense fallback={<div className="loading replay-loading"><span className="spinner" />Setting up the board…</div>}>
-				<Replay key={game.url || game.time} game={game} />
+				<Replay key={`${game.url || game.time} ${start.link}`} game={game} start={start.ply} />
 			</Suspense>
 		</section>
 	);
@@ -382,8 +404,11 @@ export default function Chess() {
 	const [progress, setProgress] = useState(null); // [months loaded, months in all]
 	const [picked, setPicked] = useState(null);
 	const replay = useRef(null);
+	const [start, setStart] = useState({ ply: 0, link: 0 }); // the move to open the game at, and how many links were opened
+	const [wanted, setWanted] = useState(null); // the game a shared link asks for, until it is found
+	const pick = (g) => { setPicked(g); setStart((old) => ({ ...old, ply: 0 })); setWanted(null); };
 	const watch = (g) => {
-		setPicked(g);
+		pick(g);
 		replay.current.scrollIntoView({ block: 'start' });
 		replay.current.focus({ preventScroll: true });
 	};
@@ -399,10 +424,26 @@ export default function Chess() {
 	};
 	useEffect(load, [username]); // eslint-disable-line
 
+	useEffect(() => {
+		const read = () => setWanted(parseGameHash(window.location.hash));
+		read();
+		window.addEventListener('hashchange', read);
+		return () => window.removeEventListener('hashchange', read);
+	}, []);
+	// Looks again when newer games arrive, since the link may be to one of those.
+	useEffect(() => {
+		const game = wanted && games?.find((g) => g.moves && g.url?.endsWith(`/${wanted.id}`));
+		if (!game) return;
+		setPicked(game);
+		setStart((old) => ({ ply: wanted.ply, link: old.link + 1 }));
+		setWanted(null);
+		if (jumped.current) replay.current.scrollIntoView(); // else the effect below does
+	}, [wanted, games]);
+
 	// The sections appear only once the games are here, so a link such as /chess#play has to
 	// wait for them, and for the boards above it to take up their space.
 	useEffect(() => {
-		const target = games && window.location.hash && document.getElementById(window.location.hash.slice(1));
+		const target = games && window.location.hash && document.getElementById(window.location.hash.slice(1).split('=')[0]);
 		if (!target || jumped.current) return undefined;
 		let frame;
 		const jump = () => {
@@ -435,11 +476,13 @@ export default function Chess() {
 					<nav className="filters" aria-label="Sections">
 						{SECTIONS.map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}
 					</nav>
+					{wanted && !checking ? <p role="status">The game in this link couldn’t be found. It may be too new, or the link may be cut off.</p> : null}
 					<section className="panel" id="games">
 						<h2>Games played</h2>
 						<Heatmap games={games} onWatch={watch} />
 					</section>
-					<GameReplay games={games} picked={picked} onPick={setPicked} panel={replay} />
+					<FindGame games={games} onWatch={watch} />
+					<GameReplay games={games} picked={picked} start={start} onPick={pick} panel={replay} />
 					<Puzzles games={games} />
 					<PlayMe games={games} />
 					<section className="panel" id="rating"><Rating games={games} /></section>

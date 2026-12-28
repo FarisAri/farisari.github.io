@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Chess } from 'chess.js';
-import { lead, loadGames, moveText, openingName } from '../src/chess-data.js';
+import { findGames, gameHash, parseGameHash, lead, loadGames, moveText, openingName } from '../src/chess-data.js';
 
 const link = (slug) => openingName(`https://www.chess.com/openings/${slug}`);
 
@@ -105,4 +105,26 @@ test('the lead in pieces is counted for either side', () => {
 	game.move('Qxe2');
 	assert.equal(lead(game.board(), true), 6);
 	assert.equal(lead(game.board(), false), -6);
+});
+
+test('a shared link names a game and a move', () => {
+	assert.equal(gameHash('https://www.chess.com/game/live/123', 0), '#watch=123');
+	assert.deepEqual(parseGameHash(gameHash('https://www.chess.com/game/live/123', 20)), { id: '123', ply: 20 });
+	assert.deepEqual(parseGameHash('#watch=123'), { id: '123', ply: 0 });
+	for (const hash of ['', '#watch', '#watch=', '#watch=abc', '#watch=1-x', '#play']) assert.equal(parseGameHash(hash), null);
+});
+
+test('games are found by opponent or opening, newest first', () => {
+	const games = [
+		{ opponent: 'Some_One', opening: 'R\u00e9ti Opening' },
+		{ opponent: 'other', opening: 'Queen\u2019s Gambit' },
+		{ opponent: 'someone-else', opening: 'Caro\u2013Kann Defense' },
+		{ opponent: 'x', opening: null },
+	];
+	const find = (words) => findGames(games, words).map((g) => games.indexOf(g));
+	assert.deepEqual(find('some'), [2, 0]);
+	assert.deepEqual(find(' RETI '), [0]);
+	assert.deepEqual(find("queen's gam"), [1]);
+	assert.deepEqual(find('caro-kann'), [2]);
+	assert.deepEqual(find('  '), []);
 });

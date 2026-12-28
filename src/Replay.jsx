@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Chess as Rules } from 'chess.js';
 import Board from './Board';
 import External from './External';
-import { lead } from './chess-data';
+import { gameHash, lead } from './chess-data';
+import { shareLink } from './share';
 
 // Plays a finished game back on a board. Loaded only when the Chess page needs it.
 // Every position of the game, starting with the first: { board, from, to, san }.
@@ -38,12 +39,14 @@ function Leads({ list, at, onPick }) {
 	);
 }
 
-export default function Replay({ game }) {
+// "start" is the move to open at, counted for both sides.
+export default function Replay({ game, start = 0 }) {
 	const list = useMemo(() => {
 		try { return positions(game); } catch { return null; }
 	}, [game]);
 	const end = list ? list.length - 1 : 0;
-	const [at, setAt] = useState(0);
+	const [at, setAt] = useState(Math.min(start, end));
+	const [note, setNote] = useState('');
 	const [playing, setPlaying] = useState(false);
 	const moveList = useRef(null);
 
@@ -64,8 +67,9 @@ export default function Replay({ game }) {
 
 	if (!list) return <p className="muted">This game can't be replayed here. <External href={game.url}>View it on chess.com</External></p>;
 
-	const go = (n) => { setPlaying(false); setAt(Math.max(0, Math.min(end, n))); };
+	const go = (n) => { setNote(''); setPlaying(false); setAt(Math.max(0, Math.min(end, n))); };
 	const play = () => {
+		setNote('');
 		if (!playing && at >= end) setAt(0);
 		setPlaying(!playing);
 	};
@@ -92,6 +96,9 @@ export default function Replay({ game }) {
 				</div>
 				<Leads list={list} at={at} onPick={go} />
 				<p className="muted small-text">{ahead === 0 ? 'Even in pieces.' : `I’m ${ahead > 0 ? 'ahead' : 'behind'} by ${Math.abs(ahead)} in pieces.`} A pawn counts as 1, a knight or bishop 3, a rook 5, and a queen 9.</p>
+				{game.url ? (
+					<p className="small-text"><button type="button" className="link-button" onClick={async () => setNote(await shareLink(gameHash(game.url, at)))}>{at ? 'Share this moment' : 'Share this game'}</button> <span className="muted" role="status">{note}</span></p>
+				) : null}
 				<p className="visually-hidden" role="status">{!playing && san ? moveName(at) : ''}</p>
 			</div>
 			<ol ref={moveList} className="moves" aria-label="Moves">
