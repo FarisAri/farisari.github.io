@@ -17,7 +17,7 @@ Built with React and Vite. `npm run build` writes every page as complete HTML (`
 - The picture on the Coursework page of which courses build on which: `map` under `coursework` in `src/content.js`. When you add a term, add what its new courses need first to `builds`
 - Lab page: text under `lab` in `src/content.js`, demos in `src/lab`, their small pictures in `src/lab/Thumbnail.jsx`
 - "The math" under each demo: `src/lab/notes.md`, with formulas in LaTeX between dollar signs
-- Chess page: `src/Chess.jsx`. The computer opponent is in `src/chess-engine`. `public/chess-games.json` is a saved copy of the games, shown while chess.com loads; the published copy is brought up to date every week, and `npm run games` does the same for the one here
+- Chess page: `src/Chess.jsx`. The puzzles are in `src/Puzzle.jsx` and `src/mates.js`, and the computer opponent in `src/chess-engine`. `public/chess-games.json` is a saved copy of the games, shown while chess.com loads; the published copy is brought up to date every week, and `npm run games` does the same for the one here
 - Cube page: `src/Cube.jsx`, with the moves and averages in `src/cube.js`, the scrambles in `src/scrambles.js`, the 3D cube in `src/Cube3D.jsx`, the chart of times in `src/SolveChart.jsx`, saving to and loading from files in `src/cube-file.js`, and the solver in `src/CubeSolver.jsx` and `src/cube-solver.js`
 - Cube times and solved puzzles are kept in each visitor's browser: `src/saved-list.js`
 - The site works without a connection after the first visit: `src/sw.js`, with the list of files made by `scripts/offline.js`. Read the note at the top before removing it
