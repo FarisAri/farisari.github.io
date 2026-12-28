@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Chess as Rules } from 'chess.js';
 import Board from './Board';
 import External from './External';
-import { parsePuzzleHash, puzzleHash } from './chess-data';
+import { PIECES, parsePuzzleHash, puzzleHash } from './chess-data';
 import { beforeEnd, endsInTwo, escape, mateInOne } from './mates';
 import { changeList, useSavedList } from './saved-list';
 import { shareLink } from './share';
@@ -13,8 +13,6 @@ import { shareLink } from './share';
 // The puzzles this visitor has solved, by the time of the game. Kept in the browser, one list for each length.
 const STORAGE = { 1: 'chess-puzzles-solved', 2: 'chess-puzzles-solved-in-two' };
 const PAUSE = 700; // before the other side answers, in milliseconds
-
-const PIECES = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
 
 // A random puzzle that isn't solved yet, or any other one once they all are. Whether a game ends with a
 // checkmate in two is only worked out here, as looking through all of them would take seconds.

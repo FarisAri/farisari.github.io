@@ -39,6 +39,19 @@ export function openingName(eco) {
 const WORTH = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 export const lead = (board, white) => board.flat().reduce((sum, piece) => sum + (piece ? WORTH[piece.type] * ((piece.color === 'w') === white ? 1 : -1) : 0), 0);
 
+// A move for people who don't read chess notation, such as "White’s knight takes the pawn on e5. Check."
+// "move" is what chess.js gives.
+export const PIECES = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
+export function moveInWords({ color, piece, from, to, captured, promotion, flags, san }) {
+	const side = color === 'w' ? 'White' : 'Black';
+	const mine = `${side}\u2019s ${PIECES[piece]}`;
+	const text = /[kq]/.test(flags) ? `${side} castles, moving the king and a rook together`
+		// A pawn taken in passing isn't on the square that the other one lands on.
+		: flags.includes('e') ? `${mine} takes the pawn on ${to[0]}${from[1]} in passing, and lands on ${to}`
+			: captured ? `${mine} takes the ${PIECES[captured]} on ${to}` : `${mine} goes to ${to}`;
+	return `${text}${promotion ? ` and becomes a ${PIECES[promotion]}` : ''}.${san.endsWith('#') ? ' Checkmate.' : san.endsWith('+') ? ' Check.' : ''}`;
+}
+
 // The address of a game after "/chess", opening at one of its moves: "#watch=123456-20".
 export const gameHash = (url, ply) => `#watch=${url.split('/').pop()}${ply ? `-${ply}` : ''}`;
 export function parseGameHash(hash) {
