@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Chess } from 'chess.js';
-import { loadGames, moveText, openingName } from '../src/chess-data.js';
+import { lead, loadGames, moveText, openingName } from '../src/chess-data.js';
 
 const link = (slug) => openingName(`https://www.chess.com/openings/${slug}`);
 
@@ -95,4 +95,14 @@ test('the copy on the site is readable and belongs to the right account', () => 
 	assert.match(readFileSync(new URL('../src/content.js', import.meta.url), 'utf8').toLowerCase(), new RegExp(`username: "${copy.player}"`));
 	assert.ok(games.length > 1000);
 	assert.ok(games.every((g) => g.time && g.url && ['win', 'loss', 'draw'].includes(g.outcome)));
+});
+
+test('the lead in pieces is counted for either side', () => {
+	const game = new Chess();
+	assert.equal(lead(game.board(), true), 0);
+	for (const move of ['e4', 'd5', 'exd5', 'Qxd5', 'Nc3', 'Qe5+', 'Be2', 'Qxe2+']) game.move(move);
+	assert.equal(lead(game.board(), true), -3);
+	game.move('Qxe2');
+	assert.equal(lead(game.board(), true), 6);
+	assert.equal(lead(game.board(), false), -6);
 });

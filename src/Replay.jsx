@@ -2,22 +2,45 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Chess as Rules } from 'chess.js';
 import Board from './Board';
 import External from './External';
+import { lead } from './chess-data';
 
 // Plays a finished game back on a board. Loaded only when the Chess page needs it.
 // Every position of the game, starting with the first: { board, from, to, san }.
-function positions(moves) {
+function positions({ moves, white }) {
 	const game = new Rules();
-	const list = [{ board: game.board() }];
+	const list = [{ board: game.board(), lead: 0 }];
 	for (const san of moves.split(' ')) {
 		const { from, to } = game.move(san);
-		list.push({ board: game.board(), from, to, san });
+		const board = game.board();
+		list.push({ board, from, to, san, lead: lead(board, white) });
 	}
 	return list;
 }
 
+// A bar for every move: up when I have more pieces, down when I have fewer. Pressing one goes to that move.
+const TALL = 24;
+function Leads({ list, at, onPick }) {
+	const n = list.length;
+	const most = Math.max(5, ...list.map((p) => Math.abs(p.lead)));
+	const pick = (e) => {
+		const b = e.currentTarget.getBoundingClientRect();
+		onPick(Math.min(n - 1, Math.floor(((e.clientX - b.left) / b.width) * n)));
+	};
+	return (
+		<svg className="leads" viewBox={`0 0 ${n} ${2 * TALL}`} preserveAspectRatio="none" aria-hidden="true" onClick={pick}>
+			<rect className="now" x={at} y="0" width="1" height={2 * TALL} />
+			{list.map((p, i) => {
+				const tall = (Math.abs(p.lead) / most) * TALL;
+				return p.lead ? <rect key={i} className={p.lead > 0 ? 'ahead' : 'behind'} x={i} y={p.lead > 0 ? TALL - tall : TALL} width="1.02" height={tall} /> : null;
+			})}
+			<line x1="0" x2={n} y1={TALL} y2={TALL} vectorEffect="non-scaling-stroke" />
+		</svg>
+	);
+}
+
 export default function Replay({ game }) {
 	const list = useMemo(() => {
-		try { return positions(game.moves); } catch { return null; }
+		try { return positions(game); } catch { return null; }
 	}, [game]);
 	const end = list ? list.length - 1 : 0;
 	const [at, setAt] = useState(0);
@@ -53,7 +76,7 @@ export default function Replay({ game }) {
 		go(next);
 	};
 
-	const { board, from, to, san } = list[at];
+	const { board, from, to, san, lead: ahead } = list[at];
 	const moveName = (n) => `${Math.ceil(n / 2)}${n % 2 ? '.' : '…'} ${list[n].san}`;
 
 	return (
@@ -67,6 +90,8 @@ export default function Replay({ game }) {
 					<button type="button" onClick={() => go(at + 1)} disabled={at === end} aria-label="Next move">▶&#xFE0E;</button>
 					<button type="button" onClick={() => go(end)} disabled={at === end} aria-label="Last move">⏭&#xFE0E;</button>
 				</div>
+				<Leads list={list} at={at} onPick={go} />
+				<p className="muted small-text">{ahead === 0 ? 'Even in pieces.' : `I’m ${ahead > 0 ? 'ahead' : 'behind'} by ${Math.abs(ahead)} in pieces.`} A pawn counts as 1, a knight or bishop 3, a rook 5, and a queen 9.</p>
 				<p className="visually-hidden" role="status">{!playing && san ? moveName(at) : ''}</p>
 			</div>
 			<ol ref={moveList} className="moves" aria-label="Moves">

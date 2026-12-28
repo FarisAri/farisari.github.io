@@ -34,6 +34,11 @@ export function openingName(eco) {
 		.trim() || null;
 }
 
+// How far ahead one side is in pieces, counted the usual way: a pawn is 1, a knight or a bishop 3,
+// a rook 5 and a queen 9. "board" is what chess.js gives.
+const WORTH = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+export const lead = (board, white) => board.flat().reduce((sum, piece) => sum + (piece ? WORTH[piece.type] * ((piece.color === 'w') === white ? 1 : -1) : 0), 0);
+
 // The moves alone, such as "e4 e5 Nf3", without the clock times, move numbers and result.
 export function moveText(pgn) {
 	return (pgn || '').split('\n\n').slice(1).join(' ')
