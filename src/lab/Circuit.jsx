@@ -1,6 +1,7 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { rlc } from './math';
 import Share from './Share';
+import { useWidth } from '../width';
 
 const SOURCE = 5; // volts
 const TOP = 10; // the highest the capacitor can ever reach is twice the source
@@ -33,16 +34,8 @@ function roundUp(x) {
 
 function Plot({ circuit }) {
 	const [hover, setHover] = useState(null); // 0 to 1 across the plot
-	// Drawn at its real width so the labels stay readable on phones.
 	const box = useRef(null);
-	const [W, setW] = useState(760);
-	useLayoutEffect(() => {
-		const measure = () => { if (box.current.clientWidth) setW(box.current.clientWidth); };
-		const observer = new ResizeObserver(measure);
-		measure();
-		observer.observe(box.current);
-		return () => observer.disconnect();
-	}, []);
+	const W = useWidth(box, 760);
 
 	// Long enough to see it settle, but never more than about ten swings.
 	const swing = (2 * Math.PI) / circuit.natural;

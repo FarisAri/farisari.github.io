@@ -1,6 +1,7 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { alias } from './math';
 import Share from './Share';
+import { useWidth } from '../width';
 
 const SPAN = 0.005; // seconds across the plot
 const H = 190, PAD = 12, B = 30;
@@ -38,14 +39,7 @@ function useTone(frequency) {
 
 function Plot({ tone, rate, heard }) {
 	const box = useRef(null);
-	const [W, setW] = useState(760);
-	useLayoutEffect(() => {
-		const measure = () => { if (box.current.clientWidth) setW(box.current.clientWidth); };
-		const observer = new ResizeObserver(measure);
-		measure();
-		observer.observe(box.current);
-		return () => observer.disconnect();
-	}, []);
+	const W = useWidth(box, 760);
 
 	const x = (t) => PAD + (t / SPAN) * (W - 2 * PAD);
 	const y = (v) => PAD + ((1 - v) / 2) * (H - PAD - B);
