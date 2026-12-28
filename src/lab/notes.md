@@ -13,6 +13,10 @@ $$z(t) = \sum_k c_k\, e^{2\pi i\, kt}$$
 
 Each $k$ is a number of turns, and a negative $k$ turns the other way. The circle for $k = 0$ never turns, so it only sets the center. The slider keeps the biggest circles of the rest.
 
+Leaving some out moves the pen away from the shape. By Parseval's theorem, the distance (as a root mean square) comes from the circles left out alone:
+
+$$\sqrt{\sum_{k \text{ left out}} \lvert c_k \rvert^2}$$
+
 # sampling
 
 Sampling a tone of frequency $f$ at a rate of $f_s$ keeps its height only at the times $t = n / f_s$, for whole numbers $n$:
