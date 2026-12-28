@@ -13,6 +13,17 @@ const PI = [
 	[-0.8, 0.78], [-0.82, 0.6], [-0.64, 0.38], [-0.54, 0], [-0.5, -0.52], [-0.66, -0.5], [-0.84, -0.36],
 ];
 
+const HEART = Array.from({ length: 90 }, (_, i) => {
+	const a = (i / 90) * 2 * Math.PI;
+	return [0.95 * Math.sin(a) ** 3, -0.06 * (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) - 0.12];
+});
+const STAR = Array.from({ length: 10 }, (_, i) => {
+	const a = (i / 10) * 2 * Math.PI, r = i % 2 ? 0.4 : 1;
+	return [r * Math.sin(a), 0.08 - r * Math.cos(a)];
+});
+const BOLT = [[0.2, -1], [-0.6, 0.15], [-0.08, 0.15], [-0.25, 1], [0.6, -0.25], [0.08, -0.25]];
+const SHAPES = [['π', PI], ['Heart', HEART], ['Star', STAR], ['Bolt', BOLT]];
+
 // A shared drawing travels in the address, after "#fourier=".
 const fromAddress = () => {
 	const [name, text] = window.location.hash.slice(1).split('=');
@@ -24,7 +35,7 @@ export default function Fourier() {
 	const canvas = useRef(null);
 	const [count, setCount] = useState(40);
 	const [playing, setPlaying] = useState(false);
-	const [custom, setCustom] = useState(false);
+	const [shape, setShape] = useState(PI);
 	const [note, setNote] = useState('');
 	const live = useRef({ circles: null, t: 0.62, stroke: null });
 	live.current.count = count;
@@ -34,7 +45,7 @@ export default function Fourier() {
 		live.current.path = path;
 		live.current.circles = dft(resample(path, POINTS));
 		live.current.t = live.current.playing ? 0 : 0.999; // all of it, when nothing moves
-		setCustom(path !== PI);
+		setShape(path);
 		setNote('');
 	};
 	const share = async () => {
@@ -195,8 +206,14 @@ export default function Fourier() {
 
 	useEffect(() => { live.current.refresh(); }, [playing, count]);
 
+	const custom = SHAPES.every(([, path]) => path !== shape);
+	const pick = (path) => { load(path); toAddress(''); live.current.refresh(); };
+
 	return (
 		<>
+			<div className="filters" role="group" aria-label="Shapes">
+				{SHAPES.map(([name, path]) => <button key={name} type="button" aria-pressed={path === shape} onClick={() => pick(path)}>{name}</button>)}
+			</div>
 			<canvas ref={canvas} className="fourier" role="img" aria-label="Circles riding on circles, tracing a shape. Draw on it to use your own." />
 			<div className="lab-controls">
 				<label className="slider">
@@ -206,7 +223,6 @@ export default function Fourier() {
 				<div className="buttons">
 					<button type="button" className="button" onClick={() => setPlaying(!playing)}>{playing ? 'Pause' : 'Play'}</button>
 					{custom ? <button type="button" className="button" onClick={share}>Share drawing</button> : null}
-					{custom ? <button type="button" className="button" onClick={() => { load(PI); toAddress(''); live.current.refresh(); }}>Back to π</button> : null}
 				</div>
 				<p className="muted lab-note" role="status">{note}</p>
 			</div>

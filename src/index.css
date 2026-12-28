@@ -75,6 +75,9 @@ button, select, input { font: inherit; color: inherit; }
 .paint-net[data-keys]:has(:focus-visible)::after { top: auto; bottom: 0; left: calc(50% + 0.75rem); right: 0; }
 .course-map[data-keys]:has(:focus-visible)::after, .network-box[data-keys]:has(:focus-visible)::after { top: auto; bottom: 0.6rem; left: auto; right: 0.6rem; }
 
+/* On the edge of the board, where it covers neither the points nor the text below. */
+.mst-box[data-keys]:has(:focus-visible)::after { top: 100%; left: auto; right: 0.6rem; transform: translateY(-50%); }
+
 .muted { color: var(--muted); }
 .icon { width: 24px; height: 24px; fill: currentColor; flex: none; }
 .avatar { border-radius: 50%; object-fit: cover; }
@@ -317,7 +320,7 @@ nav a[aria-current] { background: var(--selected); }
 .segmented button[aria-pressed='true'] { background: var(--selected); color: var(--accent); font-weight: 600; }
 .rating-range { width: fit-content; margin-bottom: 0.5rem; }
 .rating-chart { display: block; -webkit-tap-highlight-color: transparent; touch-action: pan-y; cursor: pointer; }
-.rating-chart:focus:not(:focus-visible) { outline: none; }
+.rating-chart:focus:not(:focus-visible), .mst:focus:not(:focus-visible), .circuit-graph:focus:not(:focus-visible) { outline: none; }
 .rating-game { min-height: 3.5rem; margin-top: 0.5rem; }
 .stats { display: flex; flex-wrap: wrap; gap: 0.75rem 2.5rem; margin-bottom: 1rem; }
 .stats dt { font-size: 0.85rem; color: var(--muted); }
@@ -517,6 +520,10 @@ button.bit:hover { border-color: var(--accent); }
 .mst circle { fill: var(--accent); stroke: var(--background); stroke-width: 2; }
 .mst .reach { fill: transparent; stroke: none; cursor: grab; touch-action: none; }
 .mst.moving, .mst.moving .reach { cursor: grabbing; }
+.mst .cross { display: none; fill: none; stroke: var(--text); stroke-width: 2; pointer-events: none; }
+.mst .cross circle { fill: none; stroke: none; }
+.mst .cross.carrying circle { stroke: var(--text); }
+.mst:focus-visible .cross { display: inline; }
 .mst .taken { stroke: var(--accent); stroke-width: 4; stroke-linecap: round; }
 .mst .skipped { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 5; opacity: 0.35; }
 .mst .skipped.now { stroke: var(--loss); stroke-width: 3; opacity: 1; }
@@ -600,6 +607,7 @@ button.bit:hover { border-color: var(--accent); }
 @media (max-width: 37.49em) {
 	.paint-net { grid-template: repeat(12, minmax(0, 1fr)) / repeat(9, minmax(0, 1fr)); aspect-ratio: 3 / 4; max-width: 22rem; }
 	.paint-net[data-keys]:has(:focus-visible)::after { top: calc(100% + 6px); bottom: auto; left: 0; right: auto; }
+	.mst-box[data-keys]:has(:focus-visible)::after { top: 0; left: 0; right: 0; transform: translateY(calc(-100% - 6px)); }
 	.paint-net > p { grid-area: 8 / 7 / span 5 / span 3; margin: 0 0 0 0.75rem; font-size: 0.85rem; line-height: 1.4; }
 }
 @media (max-width: 24em) { .paint-net { margin-inline: -0.9rem; } }

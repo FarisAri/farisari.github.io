@@ -58,9 +58,21 @@ function Plot({ circuit }) {
 		setHover(Math.max(0, Math.min(1, (((e.clientX - b.left) / b.width) * W - L) / (W - L - R))));
 	};
 
+	// The arrow keys read the curve too, a hundredth of the graph at a time.
+	const onKeyDown = (e) => {
+		if (e.ctrlKey || e.metaKey || e.altKey) return;
+		const now = Math.round((hover ?? 0) * 100);
+		const to = { ArrowLeft: now - 1, ArrowDown: now - 1, ArrowRight: now + 1, ArrowUp: now + 1, PageDown: now - 10, PageUp: now + 10, Home: 0, End: 100 }[e.key];
+		if (to === undefined) return;
+		e.preventDefault();
+		setHover(Math.max(0, Math.min(100, to)) / 100);
+	};
+
 	return (
-		<div ref={box} style={{ position: 'relative' }}>
-			<svg viewBox={`0 0 ${W} ${H}`} width="100%" role="img" aria-label="Voltage across the capacitor after the switch closes" style={{ display: 'block', touchAction: 'pan-y' }}
+		<div ref={box} style={{ position: 'relative' }} data-keys={hover ? undefined : 'Arrow keys read the graph'}>
+			<svg className="circuit-graph" viewBox={`0 0 ${W} ${H}`} width="100%" role="slider" tabIndex={0} aria-label="Voltage across the capacitor after the switch closes"
+				aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round((hover ?? 0) * 100)} aria-valuetext={`${(SOURCE * circuit.at((hover ?? 0) * end)).toFixed(2)} volts at ${label((hover ?? 0) * end)} milliseconds`}
+				onKeyDown={onKeyDown} onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) setHover((old) => old ?? 0); }} onBlur={() => setHover(null)} style={{ display: 'block', touchAction: 'pan-y' }}
 				onPointerDown={onPointer} onPointerMove={onPointer} onPointerLeave={() => setHover(null)}>
 				<g fontSize={12} fill="var(--muted)">
 					{[0, 2.5, 5, 7.5, 10].map((volts) => (
