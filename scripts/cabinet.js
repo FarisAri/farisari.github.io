@@ -1,6 +1,7 @@
 // Part of "npm run build". Curvature Cabinet asks other websites for its 3D library, its math
 // library and its fonts. This puts copies next to the published page and points it at those, so
-// it opens even where those websites are blocked. The file in public/ stays as Faris wrote it.
+// it opens even where those websites are blocked. It also adds cabinet-extras.html, with a better fit
+// on phones and a link back to the site. The file in public/ stays as Faris wrote it.
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -46,6 +47,8 @@ for (const [address, file, make] of swaps) {
 }
 // Only the fonts needed this early connection.
 if (!html.includes('fonts.googleapis.com')) html = html.replace(/<link rel="preconnect" href="https:\/\/fonts\.gstatic\.com"[^>]*>\n?/, '');
+if (!html.includes('</body>')) throw new Error('cabinet: the page has no </body> to put cabinet-extras.html before');
+html = html.replace('</body>', () => `${fs.readFileSync(path.join(import.meta.dirname, 'cabinet-extras.html'), 'utf8')}</body>`);
 fs.writeFileSync(page, html);
 
 // Their licenses ask to be passed along.
