@@ -1,7 +1,7 @@
 // Part of "npm run build". Curvature Cabinet asks other websites for its 3D library, its math
 // library and its fonts. This puts copies next to the published page and points it at those, so
 // it opens even where those websites are blocked. It also adds cabinet-extras.html, with a better fit
-// on phones and a link back to the site. The file in public/ stays as Faris wrote it.
+// on phones and a link back to the site, and what shared links show. The file in public/ stays as Faris wrote it.
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -49,6 +49,27 @@ for (const [address, file, make] of swaps) {
 if (!html.includes('fonts.googleapis.com')) html = html.replace(/<link rel="preconnect" href="https:\/\/fonts\.gstatic\.com"[^>]*>\n?/, '');
 if (!html.includes('</body>')) throw new Error('cabinet: the page has no </body> to put cabinet-extras.html before');
 html = html.replace('</body>', () => `${fs.readFileSync(path.join(import.meta.dirname, 'cabinet-extras.html'), 'utf8')}</body>`);
+// What search engines and shared links show, in the words and with the picture of the Geometry page.
+const read = (file) => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'));
+const { homepage } = read('package.json');
+const { title, description, image } = read('src/pages.json').find((p) => p.path === '/geometry');
+const escape = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+const address = `${homepage}/curvature-cabinet/`;
+const head = `<meta name="description" content="${escape(description)}">
+<link rel="canonical" href="${address}">
+<link rel="icon" href="/icon-192.png" type="image/png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Faris Ari">
+<meta property="og:title" content="${escape(title)}">
+<meta property="og:description" content="${escape(description)}">
+<meta property="og:url" content="${address}">
+<meta property="og:image" content="${homepage}${image}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+`;
+if (!html.includes('</head>')) throw new Error('cabinet: the page has no </head> to put its description before');
+html = html.replace('</head>', () => `${head}</head>`);
 fs.writeFileSync(page, html);
 
 // Their licenses ask to be passed along.
