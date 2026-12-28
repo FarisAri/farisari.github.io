@@ -44,6 +44,15 @@ test('it finds checkmates and takes free pieces', () => {
 	assert.equal(think(position('7k/5Q2/6K1/8/8/8/8/8 b - - 0 1')), null); // stalemate
 });
 
+test('the easy opponent misjudges moves, but not a checkmate', () => {
+	const easy = { depth: 1, slip: 700, time: 5000 };
+	const fen = '4k3/8/8/3q4/8/4N3/8/4K3 w - - 0 1'; // a free queen on d5
+	assert.equal(play(fen, { ...easy, random: () => 0 }), 'e3d5');
+	let n = 0;
+	assert.notEqual(play('4k3/8/8/3p4/8/4N3/8/4K3 w - - 0 1', { ...easy, random: () => (n++ ? 0.9 : 0) }), 'e3d5'); // a free pawn, which it can miss
+	for (let i = 0; i < 20; i++) assert.equal(play('6k1/5ppp/8/8/8/8/8/R6K w - - 0 1', easy), 'a1a8');
+});
+
 test('it only makes legal moves, in whole games against itself', () => {
 	for (let n = 0; n < 3; n++) {
 		const game = new Chess();

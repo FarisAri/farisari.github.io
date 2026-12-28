@@ -30,6 +30,9 @@ function savedGame() {
 	} catch { return { mine: 'w', moves: [] }; }
 }
 
+// Which computer opponent the visitor chose, for this visit and the next.
+const LEVEL = 'chess-level';
+
 // A game shared by link: /chess#play=...
 const linkedGame = () => {
 	const [name, text] = window.location.hash.slice(1).split('=');
@@ -54,6 +57,7 @@ export default function Play({ games }) {
 	const [failed, setFailed] = useState(false);
 	const [lastGame, setLastGame] = useState(null); // the game that a new one replaced: { mine, moves }
 	const [linked, setLinked] = useState(null); // the moves of a game from a link, until one is made here
+	const [easy, setEasy] = useState(() => { try { return localStorage.getItem(LEVEL) === 'easy'; } catch { return false; } });
 	const [note, setNote] = useState('');
 	const newGame = useRef(null);
 	const worker = useRef(null);
@@ -94,7 +98,7 @@ export default function Play({ games }) {
 				setMoves([...moves, san]);
 			}, Math.max(0, PAUSE - (performance.now() - start)));
 		};
-		worker.current.postMessage({ id, moves });
+		worker.current.postMessage({ id, moves, easy });
 		return () => { asked.current++; clearTimeout(timer); };
 	}, [moves, mine, failed]); // eslint-disable-line
 
@@ -148,6 +152,10 @@ export default function Play({ games }) {
 		return () => window.removeEventListener('hashchange', read);
 	}, []);
 	useEffect(() => setNote(''), [moves]);
+	const chooseLevel = (value) => {
+		setEasy(value);
+		try { localStorage.setItem(LEVEL, value ? 'easy' : 'normal'); } catch { /* kept until the page is closed */ }
+	};
 	const takeBack = () => {
 		// Back to the visitor's own last turn.
 		setMoves(moves.slice(0, myTurn ? -2 : -1));
@@ -176,7 +184,7 @@ export default function Play({ games }) {
 				choice={promoting ? { square: promoting[0].to, color: mine, pick: promote, cancel: () => setPromoting(null) } : null}
 				marked={promoting ? [promoting[0].from] : from ? [from] : last ? [last.from, last.to] : []} targets={legal.map((m) => m.to)} movable={movable} />
 			<div className="puzzle-side">
-				<p>The answers come from my own games for as long as possible. After that, a small computer opponent takes over.</p>
+				<p>The answers come from my own games for as long as possible. After that, a computer opponent takes over, which you can make easier.</p>
 				{moves === linked ? <p role="status">This game came with the link. {over ? 'Look back to see how it went.' : 'Look back to see how it went, or play on from here.'}</p> : null}
 				<div className="play-status" role="status">
 					{comment && (myTurn || over) ? <p>{comment}</p> : null}
@@ -194,6 +202,11 @@ export default function Play({ games }) {
 				<div className="segmented" role="group" aria-label="Your side">
 					{[['w', 'Play White'], ['b', 'Play Black']].map(([side, label]) => (
 						<button key={side} type="button" aria-pressed={mine === side} onClick={() => { if (side !== mine) restart(side); }}>{label}</button>
+					))}
+				</div>
+				<div className="segmented" role="group" aria-label="Computer opponent">
+					{[[false, 'Normal computer'], [true, 'Easy computer']].map(([value, label]) => (
+						<button key={label} type="button" aria-pressed={easy === value} onClick={() => chooseLevel(value)}>{label}</button>
 					))}
 				</div>
 				{moves.length > 1 ? <p className="small-text"><button type="button" className="link-button" onClick={async () => setNote(await shareLink(`#play=${gameToText({ mine, moves })}`))}>Share this game</button> <span className="muted" role="status">{note}</span></p> : null}

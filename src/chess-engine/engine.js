@@ -198,7 +198,8 @@ const sorted = (moves) => moves.sort((a, b) => promising(b) - promising(a));
 
 // The best move found in the given time: deeper and deeper until it runs out.
 // "seen" holds the keys of earlier positions, so a winning side doesn't go in circles.
-export function think(p, { time = 700, depth = 12, seen = new Set() } = {}) {
+// "slip" makes it misjudge every move by up to that much, where a pawn is worth 100.
+export function think(p, { time = 700, depth = 12, seen = new Set(), slip = 0, random = Math.random } = {}) {
 	const deadline = performance.now() + time;
 	let count = 0;
 
@@ -251,7 +252,8 @@ export function think(p, { time = 700, depth = 12, seen = new Set() } = {}) {
 			for (const m of order) {
 				const before = make(p, m);
 				let score;
-				try { score = seen.has(key(p)) ? 0 : -search(d - 1, 1, -Infinity, -best); } finally { unmake(p, m, before); }
+				try { score = seen.has(key(p)) ? 0 : -search(d - 1, 1, -Infinity, slip ? Infinity : -best); } finally { unmake(p, m, before); }
+				if (slip) score += random() * slip;
 				scores.set(m, score);
 				if (score > best) { best = score; choice = m; }
 			}
