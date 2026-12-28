@@ -53,6 +53,11 @@ function GameList({ title, games, onWatch, about = describe }) {
 function Heatmap({ games, onWatch }) {
 	const [tip, setTip] = useState(null);
 	const [selected, setSelected] = useState(null);
+	// null shows the last twelve months. If there are no games in those, it starts with the last year that has some.
+	const [year, setYear] = useState(() => {
+		const latest = Math.max(...games.map((g) => g.time));
+		return Date.now() - latest < 365 * 24 * 3600 * 1000 || !games.length ? null : new Date(latest).getFullYear();
+	});
 	const scroller = useRef(null);
 
 	const byDay = {};
@@ -61,23 +66,28 @@ function Heatmap({ games, onWatch }) {
 		(byDay[k] = byDay[k] || []).push(g);
 	});
 
-	// 53 week-columns ending this week, Sunday at the top like GitHub.
+	// Week-columns with Sunday at the top, like GitHub: 53 of them ending this week, or a calendar year.
 	const today = new Date(); today.setHours(0, 0, 0, 0);
-	const start = new Date(today); start.setDate(today.getDate() - (52 * 7 + today.getDay()));
+	const start = year ? new Date(year, 0, 1) : new Date(today);
+	if (!year) start.setDate(today.getDate() - (52 * 7 + today.getDay()));
+	const end = year ? new Date(year, 11, 31) : today;
+	const years = [...new Set(games.map((g) => new Date(g.time).getFullYear()))].filter((y) => y < today.getFullYear()).sort((a, b) => b - a);
+	const show = (y) => { setYear(y); setSelected(null); setTip(null); };
+	const when = year ? `in ${year}` : 'in the last 12 months';
 	const CELL = 11, GAP = 3, STEP = CELL + GAP, LEFT = 30, TOP = 18;
 	const cells = [];
 	const monthLabels = [];
 	let total = 0;
 	for (let i = 0; ; i++) {
 		const d = new Date(start); d.setDate(start.getDate() + i);
-		if (d > today) break;
-		const col = Math.floor(i / 7), row = d.getDay();
+		if (d > end) break;
+		const row = d.getDay(), col = (i + start.getDay() - row) / 7;
 		const n = (byDay[dayKey(d)] || []).length;
 		total += n;
 		cells.push({ d, n, x: LEFT + col * STEP, y: TOP + row * STEP });
-		if (d.getDate() === 1 && col < 52) monthLabels.push({ x: LEFT + col * STEP, text: MONTHS[d.getMonth()] });
+		if (d.getDate() === 1 && (year || col < 52)) monthLabels.push({ x: LEFT + col * STEP, text: MONTHS[d.getMonth()] });
 	}
-	const width = LEFT + 53 * STEP, height = TOP + 7 * STEP;
+	const width = Math.max(LEFT + 53 * STEP, cells.at(-1).x + STEP), height = TOP + 7 * STEP;
 	const selectedCell = selected && cells.find((c) => dayKey(c.d) === dayKey(selected));
 
 	// Arrow keys move the selected day, for people not using a mouse.
@@ -85,21 +95,36 @@ function Heatmap({ games, onWatch }) {
 		const move = { ArrowLeft: -7, ArrowRight: 7, ArrowUp: -1, ArrowDown: 1 }[e.key];
 		if (!move) return;
 		e.preventDefault();
-		const d = new Date(selected || today);
+		const d = new Date(selected || end);
 		if (selected) d.setDate(d.getDate() + move);
-		if (d >= start && d <= today) setSelected(d);
+		if (d >= start && d <= end) setSelected(d);
 	};
 
 	useEffect(() => {
-		scroller.current.scrollLeft = scroller.current.scrollWidth;
-	}, []);
+		scroller.current.scrollLeft = year ? 0 : scroller.current.scrollWidth;
+	}, [year]);
+	// On a narrow screen the arrow keys can reach a day that is out of sight.
+	useEffect(() => {
+		const el = scroller.current;
+		if (!selectedCell) return;
+		if (selectedCell.x < el.scrollLeft + LEFT) el.scrollLeft = selectedCell.x - LEFT;
+		else if (selectedCell.x + STEP > el.scrollLeft + el.clientWidth) el.scrollLeft = selectedCell.x + STEP - el.clientWidth;
+	}, [selected]); // eslint-disable-line
 
 	return (
 		<>
-			<p><b>{total}</b> games in the last year</p>
+			<div className="rating-head">
+				<h2>Games played</h2>
+				{years.length ? (
+					<div className="segmented" role="group" aria-label="Year">
+						{[null, ...years].map((y) => <button key={y || 'last'} type="button" aria-pressed={year === y} onClick={() => show(y)}>{y || 'Last 12 months'}</button>)}
+					</div>
+				) : null}
+			</div>
+			<p role="status"><b>{total}</b> {total === 1 ? 'game' : 'games'} {when}</p>
 			<div ref={scroller} className="heatmap">
 				<svg width={width} height={height} role="img" tabIndex={0} onKeyDown={onKeyDown}
-					aria-label={`Chess games per day: ${total} in the last year. Use the arrow keys to pick a day.`}>
+					aria-label={`Chess games per day: ${total} ${when}. Use the arrow keys to pick a day.`}>
 					<g fontSize={11} fill="var(--muted)">
 						{monthLabels.map((m) => <text key={m.x} x={m.x} y={10}>{m.text}</text>)}
 						{[['Mon', 1], ['Wed', 3], ['Fri', 5]].map(([t, r]) => <text key={t} x={0} y={TOP + r * STEP + CELL - 1}>{t}</text>)}
@@ -517,7 +542,6 @@ export default function Chess() {
 					</nav>
 					{wanted && !checking ? <p role="status">The game in this link couldn’t be found. It may be too new, or the link may be cut off.</p> : null}
 					<section className="panel" id="games">
-						<h2>Games played</h2>
 						<Heatmap games={games} onWatch={watch} />
 					</section>
 					<FindGame games={games} onWatch={watch} />
