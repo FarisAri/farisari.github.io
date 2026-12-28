@@ -3,7 +3,8 @@ import { kruskal } from './math';
 import Share from './Share';
 import { useNarrow } from '../narrow';
 
-const W = 640, H = 360, EDGE = 24, MOST = 40;
+const W = 640, H = 360, EDGE = 24;
+export const MOST = 40;
 const STEP = 12; // how far an arrow key moves the crosshair
 const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 const REACH = 18; // how close to a point still counts as on it, which is easier to hit than the point itself
@@ -11,7 +12,7 @@ const REACH = 18; // how close to a point still counts as on it, which is easier
 // The same starting points for everyone, so the published page matches what the browser draws first.
 const START = [[70, 80], [150, 210], [95, 300], [230, 70], [260, 170], [215, 300], [340, 110], [335, 250], [420, 50], [440, 190], [410, 315], [520, 110], [560, 230], [590, 60], [530, 320]];
 
-const LIMITS = [[0, W], [0, H]];
+export const LIMITS = [[0, W], [0, H]];
 const inPairs = (numbers) => numbers.flatMap((x, i) => (i % 2 ? [] : [[x, numbers[i + 1]]]));
 
 // On a phone the board stands on its end, and is a bit shorter so that it fits on the screen.

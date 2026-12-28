@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Cube3D from './Cube3D';
 import CubeSolver from './CubeSolver';
+import DamagedLink from './DamagedLink';
 import Moves from './Moves';
 import Page from './Page';
 import SolveChart from './SolveChart';
@@ -292,6 +293,7 @@ export default function Cube() {
 		<Page title={content.cube.title} intro={content.cube.intro}>
 			<div className={`cube ${phase}`} onClick={toTimer}>
 				<div className="panel">
+					<DamagedLink name="race" what="the scramble" good={(text) => parseRaceHash(`#race=${text}`)} />
 					<div className="scramble">
 						{/* Before there is a scramble, an unseen one keeps its place. */}
 						<p className="scramble-moves" style={moves ? undefined : { visibility: 'hidden' }}><Moves moves={moves || PLACEHOLDER} at={at} /></p>

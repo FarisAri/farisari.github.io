@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Chess as Rules } from 'chess.js';
 import Board from './Board';
+import DamagedLink from './DamagedLink';
 import Replay from './Replay';
 import { gameToText, textToGame } from './play-link';
 import { shareLink } from './share';
@@ -177,41 +178,44 @@ export default function Play({ games }) {
 		);
 	}
 	return (
-		<div className="replay">
-			<Board white={mine === 'w'} board={rules.board()} onPick={onPick} onGrab={onGrab} label={`Your game, you are ${mine === 'w' ? 'White' : 'Black'}`}
-				last={last ? { from: last.from, to: last.to, ply: moves.length } : null}
-				check={rules.inCheck() ? rules.turn() : null}
-				choice={promoting ? { square: promoting[0].to, color: mine, pick: promote, cancel: () => setPromoting(null) } : null}
-				marked={promoting ? [promoting[0].from] : from ? [from] : last ? [last.from, last.to] : []} targets={legal.map((m) => m.to)} movable={movable} />
-			<div className="puzzle-side">
-				<p>The answers come from my own games for as long as possible. After that, a computer opponent takes over, which you can make easier.</p>
-				{moves === linked ? <p role="status">This game came with the link. {over ? 'Look back to see how it went.' : 'Look back to see how it went, or play on from here.'}</p> : null}
-				<div className="play-status" role="status">
-					{comment && (myTurn || over) ? <p>{comment}</p> : null}
-					<p>
-						{failed ? 'The computer opponent couldn\u2019t start in this browser.' : over ? <b>{over}</b>
-							: !myTurn ? 'Thinking…' : promoting ? 'What should the pawn become?' : rules.inCheck() ? 'Check! Your move.' : moves.length < 2 ? 'Your move. Choose a piece and then its square, or drag it there.' : 'Your move.'}
-					</p>
+		<>
+			<DamagedLink name="play" what="the game" good={textToGame} />
+			<div className="replay">
+				<Board white={mine === 'w'} board={rules.board()} onPick={onPick} onGrab={onGrab} label={`Your game, you are ${mine === 'w' ? 'White' : 'Black'}`}
+					last={last ? { from: last.from, to: last.to, ply: moves.length } : null}
+					check={rules.inCheck() ? rules.turn() : null}
+					choice={promoting ? { square: promoting[0].to, color: mine, pick: promote, cancel: () => setPromoting(null) } : null}
+					marked={promoting ? [promoting[0].from] : from ? [from] : last ? [last.from, last.to] : []} targets={legal.map((m) => m.to)} movable={movable} />
+				<div className="puzzle-side">
+					<p>The answers come from my own games for as long as possible. After that, a computer opponent takes over, which you can make easier.</p>
+					{moves === linked ? <p role="status">This game came with the link. {over ? 'Look back to see how it went.' : 'Look back to see how it went, or play on from here.'}</p> : null}
+					<div className="play-status" role="status">
+						{comment && (myTurn || over) ? <p>{comment}</p> : null}
+						<p>
+							{failed ? 'The computer opponent couldn\u2019t start in this browser.' : over ? <b>{over}</b>
+								: !myTurn ? 'Thinking…' : promoting ? 'What should the pawn become?' : rules.inCheck() ? 'Check! Your move.' : moves.length < 2 ? 'Your move. Choose a piece and then its square, or drag it there.' : 'Your move.'}
+						</p>
+					</div>
+					{moves.length ? <p className="muted">{moves.length > SHOWN + (moves.length % 2) ? '… ' : ''}{written(moves)}</p> : null}
+					<div className="buttons">
+						<button ref={newGame} type="button" className={`button${over ? ' filled' : ''}`} onClick={() => restart(mine)} disabled={!moves.length}>New game</button>
+						<button type="button" className="button" onClick={takeBack} disabled={moves.length < (mine === 'w' ? 1 : 2)}>Take back</button>
+						<button type="button" className="button" autoFocus={looking === false} onClick={() => setLooking(true)} disabled={!moves.length}>Look back</button>
+					</div>
+					<div className="segmented" role="group" aria-label="Your side">
+						{[['w', 'Play White'], ['b', 'Play Black']].map(([side, label]) => (
+							<button key={side} type="button" aria-pressed={mine === side} onClick={() => { if (side !== mine) restart(side); }}>{label}</button>
+						))}
+					</div>
+					<div className="segmented" role="group" aria-label="Computer opponent">
+						{[[false, 'Normal computer'], [true, 'Easy computer']].map(([value, label]) => (
+							<button key={label} type="button" aria-pressed={easy === value} onClick={() => chooseLevel(value)}>{label}</button>
+						))}
+					</div>
+					{moves.length > 1 ? <p className="small-text"><button type="button" className="link-button" onClick={async () => setNote(await shareLink(`#play=${gameToText({ mine, moves })}`))}>Share this game</button> <span className="muted" role="status">{note}</span></p> : null}
+					{lastGame && (moves.length < 2 || moves === linked) ? <p className="small-text"><button type="button" className="link-button" onClick={goBack}>Go back to your last game</button></p> : null}
 				</div>
-				{moves.length ? <p className="muted">{moves.length > SHOWN + (moves.length % 2) ? '… ' : ''}{written(moves)}</p> : null}
-				<div className="buttons">
-					<button ref={newGame} type="button" className={`button${over ? ' filled' : ''}`} onClick={() => restart(mine)} disabled={!moves.length}>New game</button>
-					<button type="button" className="button" onClick={takeBack} disabled={moves.length < (mine === 'w' ? 1 : 2)}>Take back</button>
-					<button type="button" className="button" autoFocus={looking === false} onClick={() => setLooking(true)} disabled={!moves.length}>Look back</button>
-				</div>
-				<div className="segmented" role="group" aria-label="Your side">
-					{[['w', 'Play White'], ['b', 'Play Black']].map(([side, label]) => (
-						<button key={side} type="button" aria-pressed={mine === side} onClick={() => { if (side !== mine) restart(side); }}>{label}</button>
-					))}
-				</div>
-				<div className="segmented" role="group" aria-label="Computer opponent">
-					{[[false, 'Normal computer'], [true, 'Easy computer']].map(([value, label]) => (
-						<button key={label} type="button" aria-pressed={easy === value} onClick={() => chooseLevel(value)}>{label}</button>
-					))}
-				</div>
-				{moves.length > 1 ? <p className="small-text"><button type="button" className="link-button" onClick={async () => setNote(await shareLink(`#play=${gameToText({ mine, moves })}`))}>Share this game</button> <span className="muted" role="status">{note}</span></p> : null}
-				{lastGame && (moves.length < 2 || moves === linked) ? <p className="small-text"><button type="button" className="link-button" onClick={goBack}>Go back to your last game</button></p> : null}
 			</div>
-		</div>
+		</>
 	);
 }

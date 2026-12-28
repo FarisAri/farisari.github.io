@@ -14,7 +14,7 @@ const LINKS = [
 ];
 const NAMES = Object.keys(ROUTERS);
 // For a link: the two ends, and the cut links as one number with a bit for each.
-const LIMITS = [[0, NAMES.length - 1], [0, NAMES.length - 1], [0, 2 ** LINKS.length - 1]];
+export const LIMITS = [[0, NAMES.length - 1], [0, NAMES.length - 1], [0, 2 ** LINKS.length - 1]];
 const HOP = 550; // milliseconds for a packet to cross one link
 
 const list = (words) => (words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`);

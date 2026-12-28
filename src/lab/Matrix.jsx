@@ -4,7 +4,7 @@ import Share from './Share';
 import { useNarrow } from '../narrow';
 
 const W = 640, H = 400, UNIT = 45, MOST = 4;
-const LIMITS = Array.from({ length: 4 }, () => [-MOST, MOST]);
+export const LIMITS = Array.from({ length: 4 }, () => [-MOST, MOST]);
 const LINES = Array.from({ length: 41 }, (_, i) => i - 20);
 const START = [2, 1, 1, 2];
 const PRESETS = [

@@ -7,7 +7,7 @@ const TAIL = 8, SHADES = 4; // how many places on its path each particle remembe
 const GAP = 0.055; // seconds between those places
 const ACROSS = 7, DOWN = 4.6; // the part of the plane that always fits
 const EDGE = [3, 2]; // how far the sliders can move the wheel
-const LIMITS = [[0, FIELDS.length - 1], ...EDGE.map((edge) => [-edge, edge])]; // for a link: the field, and where the wheel is
+export const LIMITS = [[0, FIELDS.length - 1], ...EDGE.map((edge) => [-edge, edge])]; // for a link: the field, and where the wheel is
 const show = (x) => (Math.abs(x) < 0.005 ? '0' : String(Number(x.toFixed(2))).replace('-', '−'));
 
 export default function Field() {
