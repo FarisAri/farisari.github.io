@@ -42,7 +42,8 @@ export default function CourseMap({ subject, subjectOf }) {
 	// A line is part of the story if it lies on a way into the course or on a way out of it.
 	const litLink = ([a, b]) => code && ((before.has(a.code) && (b.code === code || before.has(b.code))) || (after.has(b.code) && (a.code === code || after.has(a.code))));
 	const dimLink = (link) => (code ? !litLink(link) : !link.every((c) => inSubject(c.code)));
-	const names = (set) => courses.filter((c) => set.has(c.code)).map((c) => c.code.replace(' ', '\u00a0'));
+	const names = (set) => courses.filter((c) => set.has(c.code)).map((c) => `${c.name.replace(/ (I+)$/, '\u00a0$1')} (${c.code.replace(' ', '\u00a0')})`);
+	const book = content.reading.sections.flatMap(({ books }) => books).find((b) => b.course === picked);
 
 	return (
 		<section ref={section} id="course" className="panel course-map" data-keys="Arrow keys move">
@@ -75,7 +76,12 @@ export default function CourseMap({ subject, subjectOf }) {
 						<b>{course.code}, {course.name}</b><br />
 						{before.size ? `Builds on ${list(names(before))}. ` : 'Starts from here. '}
 						{after.size ? `Leads to ${list(names(after))}.` : ''}
-						{demos[code] && code === picked ? <> <Link className="demo" to={demos[code]} aria-label={`See a demo for ${course.name}`}>See a demo</Link></> : null}
+						{code === picked && (demos[code] || book) ? (
+							<span className="map-more">
+								{demos[code] ? <Link className="demo" to={demos[code]} aria-label={`See a demo for ${course.name}`}>See a demo</Link> : null}
+								{book ? <Link className="demo" to="/reading">On my reading list: {book.title}</Link> : null}
+							</span>
+						) : null}
 					</>
 				) : 'Pick a course to see what led to it and what it leads to.'}
 			</p>
