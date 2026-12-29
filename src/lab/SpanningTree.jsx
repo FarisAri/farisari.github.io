@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { kruskal } from './math';
+import { kruskal, prim } from './math';
 import Share from './Share';
 import { useNarrow } from '../narrow';
 
@@ -13,6 +13,7 @@ const REACH = 18; // how close to a point still counts as on it, which is easier
 const START = [[70, 80], [150, 210], [95, 300], [230, 70], [260, 170], [215, 300], [340, 110], [335, 250], [420, 50], [440, 190], [410, 315], [520, 110], [560, 230], [590, 60], [530, 320]];
 
 export const LIMITS = [[0, W], [0, H]];
+const lines = (n, kind = '') => `${n} ${kind}line${n === 1 ? '' : 's'}`;
 const inPairs = (numbers) => numbers.flatMap((x, i) => (i % 2 ? [] : [[x, numbers[i + 1]]]));
 
 // On a phone the board stands on its end, and is a bit shorter so that it fits on the screen.
@@ -36,7 +37,8 @@ export default function SpanningTree() {
 	const [width, height] = narrow ? [H, W * SHORTER] : [W, H];
 	const [at, setAt] = useState(0); // how many steps have been taken
 	const [playing, setPlaying] = useState(false);
-	const steps = useMemo(() => kruskal(points), [points]);
+	const [growing, setGrowing] = useState(false); // Prim's algorithm instead of Kruskal's
+	const steps = useMemo(() => (growing ? prim : kruskal)(points), [points, growing]);
 	const finished = at >= steps.length;
 
 	useEffect(() => {
@@ -137,12 +139,16 @@ export default function SpanningTree() {
 
 	const seen = steps.slice(0, at);
 	const tree = seen.filter((s) => s.taken);
+	// Prim's tree starts as the first point.
+	const joined = growing ? new Set([0, ...tree.map((s) => s.b)]) : null;
+	const choose = (next) => { setGrowing(next); setPlaying(false); setAt(at && finished ? Infinity : 0); };
 	const last = seen[seen.length - 1];
 	const length = Math.round(tree.reduce((sum, s) => sum + s.length, 0));
 	const status = points.length < 2 ? 'Add at least two points.'
-		: at === 0 ? `${points.length} points, ${(points.length * (points.length - 1)) / 2} possible lines.`
-			: finished ? `Done: ${tree.length} lines, ${length} long in total. ${seen.length - tree.length} skipped.`
-				: last.taken ? `Took it. ${tree.length} of ${points.length - 1} lines.` : 'Skipped: it would close a loop.';
+		: at === 0 ? growing ? 'The tree starts at the filled point.' : `${points.length} points, ${lines((points.length * (points.length - 1)) / 2, 'possible ')}.`
+			: finished ? `Done: ${lines(tree.length)}, ${length} long in total${growing ? ', as short as Kruskal’s' : `. ${seen.length - tree.length} skipped`}.`
+				: growing ? `Added the nearest point. ${tree.length} of ${lines(points.length - 1)}.`
+				: last.taken ? `Took it. ${tree.length} of ${lines(points.length - 1)}.` : 'Skipped: it would close a loop.';
 
 	return (
 		<>
@@ -155,7 +161,7 @@ export default function SpanningTree() {
 					{tree.map((s) => (
 						<line key={`${s.a}-${s.b}`} className="taken" x1={points[s.a][0]} y1={points[s.a][1]} x2={points[s.b][0]} y2={points[s.b][1]} />
 					))}
-					{points.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="7" />)}
+					{points.map(([x, y], i) => <circle key={i} className={joined && !joined.has(i) ? 'apart' : undefined} cx={x} cy={y} r="7" />)}
 					{points.map(([x, y], i) => <circle key={i} className="reach" cx={x} cy={y} r={REACH} />)}
 					<g className={`cross${carried >= 0 ? ' carrying' : ''}`} transform={`translate(${cross[0]} ${cross[1]})`}>
 						<circle r="14" />
@@ -164,6 +170,10 @@ export default function SpanningTree() {
 				</svg>
 				<span id="mst-keys" className="visually-hidden">Arrow keys move a crosshair. Space adds a point there, or removes the one under it. Enter picks a point up, and puts it down again.</span>
 				<span className="visually-hidden" role="status">{carried >= 0 ? 'Picked up a point.' : under >= 0 ? 'On a point.' : ''}</span>
+			</div>
+			<div className="segmented mst-ways" role="group" aria-label="Algorithm">
+				<button type="button" aria-pressed={!growing} onClick={() => choose(false)}>Kruskal’s</button>
+				<button type="button" aria-pressed={growing} onClick={() => choose(true)}>Prim’s</button>
 			</div>
 			<div className="lab-controls">
 				<p role="status">{playing ? <span aria-hidden="true">{status}</span> : status}</p>

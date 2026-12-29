@@ -105,6 +105,8 @@ Trying them all is hopeless, because there are $n^{n-2}$ different trees. With o
 
 Kruskal's algorithm looks at $n(n-1)/2$ lines at most. Taking the shortest is safe: of all the lines between two separate groups of points, the shortest one always belongs to some minimum spanning tree.
 
+Prim's algorithm rests on the same fact. Its two groups are the points in its tree and the points still outside, and it takes the shortest line between them $n - 1$ times. When no two lines have the same length, there is only one minimum spanning tree, so both algorithms must end with the same one.
+
 # routing
 
 Every router starts with a distance of $\infty$, except the first, which has 0. The algorithm goes to the nearest router $u$ it hasn't finished, and checks each neighbor $v$ to see if going through $u$ is cheaper:

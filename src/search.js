@@ -31,7 +31,7 @@ export const MORE = {
 	'/lab#field': 'curl divergence vector calculus flow pendulum whirlpool saddle van der pol slope ode odes differential equations phase portrait',
 	'/lab#circuit': 'resonance oscillation oscillator damping damped ohm ohms law resistor capacitor inductor electronics voltage differential equations step response',
 	'/lab#alu': 'binary adder add addition subtraction signed unsigned twos complement overflow verilog processor cpu logic hardware hexadecimal',
-	'/lab#mst': 'mst kruskal greedy graph theory network algorithms',
+	'/lab#mst': 'mst kruskal prim greedy graph theory network algorithms',
 	'/lab#routing': 'routing router shortest path graph theory network internet algorithms ospf',
 	'/curvature-cabinet/#curvature=torus': 'donut doughnut',
 	'/curvature-cabinet/#curvature=mobius': 'moebius',

@@ -626,6 +626,8 @@ button.bit:hover { border-color: var(--accent); }
 
 .mst { display: block; width: 100%; border: 1px solid var(--border); border-radius: 8px; background: var(--background); cursor: crosshair; }
 .mst circle { fill: var(--accent); stroke: var(--background); stroke-width: 2; }
+.mst .apart { fill: var(--background); stroke: var(--accent); }
+.mst-ways { margin-top: 0.75rem; }
 .mst .reach { fill: transparent; stroke: none; cursor: grab; touch-action: none; }
 .mst.moving, .mst.moving .reach { cursor: grabbing; }
 .mst .cross { display: none; fill: none; stroke: var(--text); stroke-width: 2; pointer-events: none; }
