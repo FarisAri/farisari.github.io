@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Chess } from 'chess.js';
-import { endings, findGames, gameHash, parseGameHash, parsePuzzleHash, puzzleHash, lead, loadGames, moveInWords, moveText, numbered, openingName, usualStart } from '../src/chess-data.js';
+import { analysisLink, endings, findGames, gameHash, gameToPgn, parseGameHash, parsePuzzleHash, puzzleHash, lead, loadGames, moveInWords, moveText, numbered, openingName, usualStart } from '../src/chess-data.js';
 
 const link = (slug) => openingName(`https://www.chess.com/openings/${slug}`);
 
@@ -171,4 +171,26 @@ test('games are grouped by their length and their ending', () => {
 	assert.equal(longest, long);
 	assert.equal(quickest, quick);
 	assert.equal(endings([]).longest, null);
+});
+
+test('a game can be taken to other chess programs', () => {
+	const game = { moves: 'f3 e5 g4 Qh4#', white: false, opponent: 'a_b', rating: 700, opponentRating: 650, time: Date.UTC(2026, 0, 5), outcome: 'win', url: 'https://www.chess.com/game/live/1' };
+	const read = new Chess();
+	read.loadPgn(gameToPgn(game, 'me'));
+	assert.equal(read.history().join(' '), game.moves);
+	const { White, Black, Result, Date: day, WhiteElo } = read.getHeaders();
+	assert.deepEqual([White, Black, Result, day, WhiteElo], ['a_b', 'me', '0-1', '2026.01.05', '650']);
+	const own = gameToPgn({ moves: 'e4 e5 Nf3', white: true });
+	assert.match(own, /\[White "Visitor"\]\n\[Black "Computer"\]\n\[Result "\*"\]\n\n1\. e4 e5 2\. Nf3 \*\n$/);
+	assert.match(gameToPgn({ moves: 'f3 e5 g4 Qh4#', white: true }, 'me', 'b'), / 0-1\n$/);
+	assert.equal(analysisLink(game), 'https://lichess.org/analysis/pgn/f3_e5_g4_Qh4?color=black');
+	assert.equal(analysisLink({ moves: 'e4 e5', white: true }), 'https://lichess.org/analysis/pgn/e4_e5');
+
+	const { months } = JSON.parse(readFileSync(new URL('../public/chess-games.json', import.meta.url), 'utf8'));
+	for (const saved of Object.values(months).flat().filter((g) => g.moves).slice(-60)) {
+		const again = new Chess();
+		again.loadPgn(gameToPgn(saved, 'me'));
+		assert.equal(again.history().join(' '), saved.moves);
+		assert.ok(analysisLink(saved).length < 5000); // as much as Lichess reads
+	}
 });

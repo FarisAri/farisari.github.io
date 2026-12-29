@@ -2,8 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Chess as Rules } from 'chess.js';
 import Board from './Board';
 import External from './External';
-import { gameHash, lead, moveInWords } from './chess-data';
-import { shareLink } from './share';
+import { analysisLink, gameHash, gameToPgn, lead, moveInWords } from './chess-data';
+import content from './content';
+import { copyText, shareLink } from './share';
 
 // Plays a finished game back on a board. Loaded only when the Chess page needs it.
 // Every position of the game, starting with the first: { board, from, to, san, words, lead }.
@@ -105,6 +106,11 @@ export default function Replay({ game, start = 0, yours = false }) {
 
 	const { board, from, to, san, words, lead: ahead } = list[at];
 	const moveName = (n) => numbered(n, list[n].san);
+	const pgn = () => {
+		const rules = new Rules();
+		game.moves.split(' ').forEach((move) => rules.move(move));
+		return gameToPgn(game, content.chess.username, rules.isCheckmate() ? 'wb'[(end + 1) % 2] : rules.isDraw() ? 'draw' : null);
+	};
 	const findTurn = () => {
 		const sans = game.moves.split(' ');
 		// A game that a visitor played here only says who lost when it ended with checkmate.
@@ -147,9 +153,12 @@ export default function Replay({ game, start = 0, yours = false }) {
 								: turning.ply ? <>The turning point was <button type="button" className="link-button" translate="no" onClick={() => go(turning.ply)}>{moveName(turning.ply)}</button>{turning.reply ? <>, which allows <span translate="no">{turning.reply}</span></> : ''}. <span translate="no">{turning.better}</span> was better. <span className="muted">That’s from the small engine on this page, which can be wrong.</span></>
 									: 'No single move turned this game, as far as the small engine on this page can see.'}
 				</div>
-				{game.url ? (
-					<p className="small-text"><button type="button" className="link-button" onClick={async () => setNote(await shareLink(gameHash(game.url, at)))}>{at ? 'Share this moment' : 'Share this game'}</button> <span className="muted" role="status">{note}</span></p>
-				) : null}
+				<p className="small-text replay-links">
+					{game.url ? <button type="button" className="link-button" onClick={async () => setNote(await shareLink(gameHash(game.url, at)))}>{at ? 'Share this moment' : 'Share this game'}</button> : null}
+					<button type="button" className="link-button" onClick={async () => setNote(await copyText(pgn()))} title="As PGN, the text that chess programs open">Copy the moves</button>
+					<External href={analysisLink(game)}>Analyze on Lichess</External>
+					<span className="muted" role="status">{note}</span>
+				</p>
 				<p className="visually-hidden" role="status">{!playing && san ? `${moveName(at)}. ${words}` : ''}</p>
 			</div>
 			<ol ref={moveList} className="moves" translate="no" aria-label="Moves">

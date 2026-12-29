@@ -17,3 +17,11 @@ export async function shareLink(hash) {
 		return 'The link is in the address bar.';
 	}
 }
+
+// Copies some text, and gives a note that says how it went.
+export async function copyText(text) {
+	try {
+		await navigator.clipboard.writeText(text);
+		return 'Copied.';
+	} catch { return 'This browser didn’t let the page copy.'; }
+}

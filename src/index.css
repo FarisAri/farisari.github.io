@@ -473,6 +473,7 @@ button.square:focus-visible { z-index: 1; outline: 3px solid #260636; outline-of
 .replay-controls button:hover:not(:disabled) { background: var(--selected); }
 .replay-controls button:disabled { color: var(--muted); opacity: 0.45; cursor: default; }
 .turning { max-width: 30rem; }
+.replay-links { display: flex; flex-wrap: wrap; gap: 0.9rem 1.25rem; }
 .replay-words { max-width: 30rem; margin-top: 0.6rem; }
 /* On a phone, some moves take two lines. Room for both keeps what is below in place from one move to the next. */
 @media (max-width: 30em) { .replay-words { min-height: 3.2em; } }
