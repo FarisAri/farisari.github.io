@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import useArrowKeys from '../arrow-keys';
-import { shortestPaths } from './math';
+import { shortestPaths, textToNumbers } from './math';
 import Share from './Share';
 import { useNarrow } from '../narrow';
 
@@ -13,8 +13,11 @@ const LINKS = [
 	['E', 'G', 3], ['F', 'H', 2], ['G', 'H', 4], ['G', 'I', 3], ['H', 'I', 6],
 ];
 const NAMES = Object.keys(ROUTERS);
-// For a link: the two ends, and the cut links as one number with a bit for each.
-export const LIMITS = [[0, NAMES.length - 1], [0, NAMES.length - 1], [0, 2 ** LINKS.length - 1]];
+const COSTS = LINKS.map(([, , price]) => price); // what they cost until someone changes it
+const DEAREST = 20;
+// For a link: the two ends, and the cut links as one number with a bit for each. If any cost was changed, all of them follow.
+const LIMITS = [[0, NAMES.length - 1], [0, NAMES.length - 1], [0, 2 ** LINKS.length - 1]];
+export const textToRoute = (text) => textToNumbers(text, LIMITS) || textToNumbers(text, [...LIMITS, ...COSTS.map(() => [1, DEAREST])]);
 const HOP = 550; // milliseconds for a packet to cross one link
 
 const list = (words) => (words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`);
@@ -22,14 +25,18 @@ const list = (words) => (words.length < 2 ? words.join('') : `${words.slice(0, -
 export default function Routing() {
 	const [ends, setEnds] = useState(['A', 'I']);
 	const [down, setDown] = useState([]); // the links that are cut
+	const [costs, setCosts] = useState(COSTS);
+	const [chosen, setChosen] = useState(null); // the link whose cost is being changed, or null when a tap cuts
 	const [trip, setTrip] = useState(null); // how many links the packet has crossed, with a fraction
 	const [step, setStep] = useState(null); // how many routers the algorithm has finished, or null when only the answer is shown
 	const stepButton = useRef(null);
+	const slider = useRef(null);
 	const narrow = useNarrow();
 	const places = narrow ? TURNED : ROUTERS;
 	const arrowKeys = useArrowKeys();
 	const [from, to] = ends;
-	const working = LINKS.filter((_, i) => !down.includes(i));
+	const links = LINKS.map(([a, b], i) => [a, b, costs[i]]);
+	const working = links.filter((_, i) => !down.includes(i));
 	const { cost, path, steps } = shortestPaths(NAMES, working, from);
 	const route = path(to);
 	const onRoute = (a, b) => route.some((r, i) => i && ((route[i - 1] === a && r === b) || (route[i - 1] === b && r === a)));
@@ -78,6 +85,8 @@ export default function Routing() {
 	}, [travelling]); // eslint-disable-line
 
 	const cut = (i) => { reset(); setDown(down.includes(i) ? down.filter((x) => x !== i) : [...down, i]); };
+	const changing = chosen !== null;
+	const setCost = (e) => { reset(); setCosts(costs.map((price, i) => (i === chosen ? Number(e.target.value) : price))); };
 	const choose = (which) => (e) => {
 		const next = e.target.value;
 		reset();
@@ -97,15 +106,15 @@ export default function Routing() {
 
 	return (
 		<>
-			<div className="network-box" data-keys="Arrow keys move, and Space cuts a link" {...arrowKeys}>
+			<div className="network-box" data-keys={changing ? 'Arrow keys move, and Space chooses a link' : 'Arrow keys move, and Space cuts a link'} {...arrowKeys}>
 				<svg className="network" viewBox={narrow ? '0 0 340 420' : '0 0 645 340'} role="group" aria-label="Nine routers and the links between them">
-					{LINKS.map(([a, b, price], i) => {
+					{links.map(([a, b, price], i) => {
 						const [[x1, y1], [x2, y2]] = [places[a], places[b]];
 						const isDown = down.includes(i);
-						const key = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cut(i); } };
+						const key = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (changing) { setChosen(i); slider.current.focus(); } else cut(i); } };
 						return (
-							<g key={a + b} className={`link${isDown ? ' down' : linkClass(a, b)}`} role="button" tabIndex={0} aria-pressed={isDown}
-								aria-label={`Cut the link from ${a} to ${b}, cost ${price}`} onClick={() => cut(i)} onKeyDown={key}>
+							<g key={a + b} className={`link${isDown ? ' down' : linkClass(a, b)}${i === chosen ? ' chosen' : ''}`} role="button" tabIndex={0} aria-pressed={changing ? i === chosen : isDown}
+								aria-label={`${changing ? 'Change the cost of' : 'Cut'} the link from ${a} to ${b}, ${changing ? 'now' : 'cost'} ${price}`} onClick={() => (changing ? setChosen(i) : cut(i))} onKeyDown={key}>
 								<line className="reach" x1={x1} y1={y1} x2={x2} y2={y2} />
 								<line className="wire" x1={x1} y1={y1} x2={x2} y2={y2} />
 								<circle cx={(x1 + x2) / 2} cy={(y1 + y2) / 2} r="13" />
@@ -123,11 +132,24 @@ export default function Routing() {
 					{packet ? <rect className="packet" x={packet[0] - 10} y={packet[1] - 7} width="20" height="14" rx="3" /> : null}
 				</svg>
 			</div>
+			<div className="link-costs">
+				<div className="segmented" role="group" aria-label="What a tap on a link does">
+					<button type="button" aria-pressed={!changing} onClick={() => setChosen(null)}>Cut links</button>
+					{/* It starts with a link on the route, so that moving the slider does something. */}
+					<button type="button" aria-pressed={changing} onClick={() => { if (!changing) setChosen(Math.max(0, LINKS.findIndex(([a, b], i) => onRoute(a, b) && !down.includes(i)))); }}>Change costs</button>
+				</div>
+				{changing ? (
+					<label className="slider">
+						<span>{LINKS[chosen][0]} to {LINKS[chosen][1]}: <b>{costs[chosen]}</b>{down.includes(chosen) ? ' (cut)' : ''}</span>
+						<input ref={slider} type="range" min="1" max={DEAREST} value={costs[chosen]} onChange={setCost} />
+					</label>
+				) : null}
+			</div>
 			<div className="lab-controls">
 				<p role="status" className={stepping ? 'network-step' : undefined}>
 					{stepping ? explain()
 						: route.length ? <><b>{route.join(' → ')}</b>, total cost {cost[to]}.</>
-							: <><b>No route.</b> {to} can't be reached from {from}. Tap a cut link to repair it.</>}
+							: <><b>No route.</b> {to} can't be reached from {from}. {changing ? 'Press “Repair all” to bring the links back.' : 'Tap a cut link to repair it.'}</>}
 				</p>
 				<div className="buttons network-buttons">
 					{picker(0, 'From')}{picker(1, 'To')}
@@ -139,12 +161,13 @@ export default function Routing() {
 					{stepping ? null : <button type="button" className="button" disabled={!down.length} onClick={() => { setTrip(null); setDown([]); }}>Repair all</button>}
 				</div>
 			</div>
-			<Share what="this route" name="routing" numbers={[...ends.map((r) => NAMES.indexOf(r)), down.reduce((sum, i) => sum + 2 ** i, 0)]} limits={LIMITS} onOpen={(numbers) => {
-				const [a, b, cuts] = numbers.map(Math.round);
+			<Share what="this route" name="routing" numbers={[...ends.map((r) => NAMES.indexOf(r)), down.reduce((sum, i) => sum + 2 ** i, 0), ...(costs.some((price, i) => price !== COSTS[i]) ? costs : [])]} read={textToRoute} onOpen={(numbers) => {
+				const [a, b, cuts, ...prices] = numbers.map(Math.round);
 				if (a === b) return;
 				setTrip(null);
 				setStep(null);
 				setEnds([NAMES[a], NAMES[b]]);
+				setCosts(prices.length ? prices : COSTS);
 				setDown(LINKS.map((_, i) => i).filter((i) => (cuts >> i) & 1));
 			}} />
 		</>

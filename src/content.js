@@ -106,7 +106,7 @@ const content = {
 		},
 		routing: {
 			title: "Finding a route",
-			text: "Routers send packets along the cheapest route, found with Dijkstra's algorithm. The numbers are what each link costs. Tap a link to cut it, and watch the network find a way around.",
+			text: "Routers send packets along the cheapest route, found with Dijkstra's algorithm. The numbers are what each link costs. Cut a link or change its cost, and watch the network find another way.",
 		},
 	},
 
