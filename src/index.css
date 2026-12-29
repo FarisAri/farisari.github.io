@@ -408,6 +408,8 @@ nav a[aria-current] { background: var(--selected); }
 .openings { display: grid; gap: 1.5rem 2.5rem; margin-top: 0.75rem; }
 .openings li { padding: 0.45rem 0; line-height: 1.4; }
 .opening-line { display: flex; justify-content: space-between; gap: 1rem; }
+.opening-line .link-button { text-align: left; }
+.opening-line .muted { white-space: nowrap; }
 .bar { display: flex; gap: 2px; height: 8px; margin-top: 0.25rem; overflow: hidden; border-radius: 4px; }
 .bar .win { background: var(--heat-3); }
 .bar .draw { background: var(--draw); }
@@ -688,9 +690,8 @@ button.bit:hover { border-color: var(--accent); }
 	:root { --room: calc(100vh - 1.5rem); --room: calc(100svh - 1.5rem); }
 	html { scroll-padding-top: 0.75rem; }
 	.topbar { position: static; }
-	.replay { grid-template-columns: minmax(0, min(30rem, var(--room))) minmax(0, 1fr); gap: 1rem 1.5rem; }
+	.replay { grid-template-columns: minmax(0, min(30rem, var(--room))); gap: 1rem 1.5rem; }
 	.replay:has(.replay-controls) { --room: calc(100svh - 4.75rem); } /* the buttons fit under the board */
-	.moves { max-height: var(--room); }
 	.matrix-plane, .network, .mst { width: auto; max-width: min(100%, var(--room) * var(--shape)); margin-inline: auto; }
 	.matrix-plane { --shape: 1.6; }
 	.network { --shape: 1.897; }
@@ -698,6 +699,11 @@ button.bit:hover { border-color: var(--accent); }
 	.fourier { height: min(var(--room), 55vw); }
 	.fourier:not(.field) { width: min(100%, var(--room) * 1.5); margin-inline: auto; } /* room beside it for a swipe that scrolls */
 	.geometry iframe { height: var(--room); min-height: 0; }
+}
+/* With less width, as in a browser zoomed in far, everything stays in one column. */
+@media screen and (orientation: landscape) and (min-width: 34em) and (max-height: 30em) {
+	.replay { grid-template-columns: minmax(0, min(30rem, var(--room))) minmax(0, 1fr); }
+	.moves { max-height: var(--room); }
 }
 @media screen and (orientation: landscape) and (max-width: 37.49em) and (max-height: 30em) {
 	.matrix-plane { --shape: 1; }
@@ -728,7 +734,7 @@ button.bit:hover { border-color: var(--accent); }
 .timer-help { color: var(--muted); }
 .timer-place { display: grid; min-height: 15rem; }
 /* On a phone on its side, the scramble and the timer fit on the screen together. */
-@media (orientation: landscape) and (max-height: 30em) {
+@media (orientation: landscape) and (min-width: 34em) and (max-height: 30em) {
 	.scramble { flex-wrap: nowrap; }
 	.scramble .button { flex: none; }
 	.panel:has(> .scramble) { padding-block: 0.6rem; }

@@ -479,7 +479,7 @@ function Endings({ games, onWatch }) {
 	return (
 		<section className="panel" id="endings">
 			<h2>How my games go</h2>
-			<p>My longest game took {watch(longest)}{quickest ? <>, and my quickest checkmate {watch(quickest)}</> : null}.</p>
+			<p>My longest game took {watch(longest)}{quickest ? <>, and my quickest checkmate <span className="moves-example">{watch(quickest)}.</span></> : '.'}</p>
 			<Key />
 			<div className="openings">
 				<Records title="By length" groups={lengths} chosen={chosen} onChoose={setChosen} />
