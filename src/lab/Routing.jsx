@@ -139,14 +139,14 @@ export default function Routing() {
 					{stepping ? null : <button type="button" className="button" disabled={!down.length} onClick={() => { setTrip(null); setDown([]); }}>Repair all</button>}
 				</div>
 			</div>
-			<Share name="routing" numbers={[...ends.map((r) => NAMES.indexOf(r)), down.reduce((sum, i) => sum + 2 ** i, 0)]} limits={LIMITS} onOpen={(numbers) => {
+			<Share what="this route" name="routing" numbers={[...ends.map((r) => NAMES.indexOf(r)), down.reduce((sum, i) => sum + 2 ** i, 0)]} limits={LIMITS} onOpen={(numbers) => {
 				const [a, b, cuts] = numbers.map(Math.round);
 				if (a === b) return;
 				setTrip(null);
 				setStep(null);
 				setEnds([NAMES[a], NAMES[b]]);
 				setDown(LINKS.map((_, i) => i).filter((i) => (cuts >> i) & 1));
-			}}>Share this route</Share>
+			}} />
 		</>
 	);
 }

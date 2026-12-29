@@ -98,12 +98,12 @@ export default function Alu() {
 					{lights.map(([name, on, meaning]) => <li key={name} className={on ? 'on' : ''}><i />{name}{on ? <span className="muted">: {meaning}</span> : <span className="visually-hidden">: off</span>}</li>)}
 				</ul>
 			</div>
-			<Share name="alu" numbers={[OPERATIONS.findIndex(([name]) => name === op), a, b]} limits={LIMITS} onOpen={(numbers) => {
+			<Share what="this calculation" name="alu" numbers={[OPERATIONS.findIndex(([name]) => name === op), a, b]} limits={LIMITS} onOpen={(numbers) => {
 				const [newOp, newA, newB] = numbers.map(Math.round);
 				setOp(OPERATIONS[newOp][0]);
 				setA(newA);
 				setB(newB);
-			}}>Share this calculation</Share>
+			}} />
 		</>
 	);
 }

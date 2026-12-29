@@ -106,10 +106,10 @@ export default function Sampling() {
 					))}
 				</div>
 			</div>
-			<Share name="sampling" numbers={[tone, rate]} limits={LIMITS} onOpen={(numbers) => {
+			<Share what="this tone" name="sampling" numbers={[tone, rate]} limits={LIMITS} onOpen={(numbers) => {
 				const [newTone, newRate] = numbers.map((x, i) => Math.round(x / SLIDERS[i][4]) * SLIDERS[i][4]); // where the sliders can stop
 				setSet({ tone: newTone, rate: newRate });
-			}}>Share this tone</Share>
+			}} />
 		</>
 	);
 }
