@@ -796,8 +796,17 @@ button.bit:hover { border-color: var(--accent); }
 	@keyframes arrive { from { opacity: 0; transform: translateY(8px); } }
 }
 
+/* While the file of the page a visitor chose is on its way (see page-parts.js). Only after a moment, so it doesn't flash. */
+[data-waiting] body::before {
+	content: ''; position: fixed; z-index: 30; inset: 0 0 auto; height: 3px; background: linear-gradient(var(--accent) 0 0) no-repeat 0 0 / 30% 100%; opacity: 0;
+	animation: waiting-shown 0s 0.2s forwards, waiting-runs 1.4s ease-in-out infinite alternate;
+}
+@keyframes waiting-shown { to { opacity: 1; } }
+@keyframes waiting-runs { to { background-position: 100% 0; } }
+
 @media (prefers-reduced-motion: reduce) {
 	.spinner { animation-duration: 3s; }
+	[data-waiting] body::before { background-size: 100% 100%; animation: waiting-shown 0s 0.2s forwards; }
 }
 
 /* Very little room for the text: a phone with large text. */
