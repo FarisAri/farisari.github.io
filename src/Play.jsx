@@ -145,11 +145,11 @@ export default function Play({ games }) {
 		if (!game) return;
 		// The link has done its work. Without it, loading the page again goes on with the game as it is by then.
 		window.history.replaceState(window.history.state, '', '#play');
-		if (game.moves.join() === moves.join()) return;
-		if (moves.length > 1) setLastGame({ mine, moves });
+		setLooking(null);
+		if (game.mine === mine && game.moves.join() === moves.join()) return;
+		if (moves.length > 1 && moves !== linked) setLastGame({ mine, moves }); // not one that they only looked at
 		begin(game.mine, game.moves);
 		setLinked(game.moves);
-		setLooking(null);
 	};
 	useEffect(() => {
 		const read = () => open.current();
@@ -221,7 +221,7 @@ export default function Play({ games }) {
 					marked={promoting ? [promoting[0].from] : advice && hint.whole && from === hint.move.from ? [from, hint.move.to] : from ? [from] : last ? [last.from, last.to] : []} targets={legal.map((m) => m.to)} movable={movable} />
 				<div className="puzzle-side">
 					<p>The answers come from my own games for as long as possible. After that, a computer opponent takes over, which you can make easier.</p>
-					{moves === linked ? <p role="status">This game came with the link. {over ? 'Look back to see how it went.' : 'Look back to see how it went, or play on from here.'}</p> : null}
+					{moves === linked ? <p role="status">You’re {mine === 'w' ? 'White' : 'Black'}. {over ? 'Look back to see how the game went.' : 'Play on from here, or look back to see how the game went.'}</p> : null}
 					<div className="play-status" role="status">
 						{comment && (myTurn || over) ? <p>{comment}</p> : null}
 						<p>
