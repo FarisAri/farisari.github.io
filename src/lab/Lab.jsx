@@ -11,7 +11,7 @@ import Fourier from './Fourier';
 import { textToDrawing, textToNumbers } from './math';
 import Matrix, { LIMITS as MATRIX } from './Matrix';
 import notes from './notes.md';
-import Routing, { LIMITS as ROUTING } from './Routing';
+import Routing, { textToRoute } from './Routing';
 import Sampling, { LIMITS as SAMPLING } from './Sampling';
 import SpanningTree, { LIMITS as POINTS, MOST } from './SpanningTree';
 import Thumbnail from './Thumbnail';
@@ -26,7 +26,7 @@ const demos = [
 	['circuit', Circuit, numbers(CIRCUIT)],
 	['alu', Alu, numbers(ALU)],
 	['mst', SpanningTree, numbers(POINTS, 2 * MOST)],
-	['routing', Routing, numbers(ROUTING)],
+	['routing', Routing, textToRoute],
 ];
 
 // The courses a demo goes with, from the links on the Coursework page.
@@ -58,7 +58,7 @@ export default function Lab() {
 						<p className="muted">{content.lab[key].text}</p>
 						{codesFor(key).length ? (
 							<p className="muted small-text lab-courses">Goes with {codesFor(key).map((code, i) => (
-								<Fragment key={code}>{i ? ' and ' : ''}<Link to={coursePath(code)}>{courseName(code) ? `${courseName(code)} (${code})` : code}</Link></Fragment>
+								<Fragment key={code}>{i ? ' and ' : ''}<Link to={coursePath(code)}>{courseName(code) ? `${courseName(code)} (${code.replace(' ', '\u00a0')})` : code}</Link></Fragment>
 							))}.</p>
 						) : null}
 						<Demo />

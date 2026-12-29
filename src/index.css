@@ -643,6 +643,10 @@ button.bit:hover { border-color: var(--accent); }
 .network .wire { stroke: var(--draw); stroke-width: 3; }
 .network .link circle { fill: var(--background); }
 .network .link:hover circle, .network .link:focus-visible circle { stroke: var(--accent); stroke-width: 2.5; }
+.network .chosen circle { stroke: var(--accent); stroke-width: 2.5; fill: var(--selected); }
+.link-costs { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; min-height: calc(40 * var(--px)); margin-top: 0.75rem; }
+.link-costs .segmented { flex: none; }
+.link-costs .slider span { min-width: 6.5rem; font-variant-numeric: tabular-nums; }
 .network .used .wire { stroke: var(--accent); stroke-width: 6; }
 /* Going through the algorithm: the best links so far, the routers that are finished, and the one it is at. */
 .network .tree .wire { stroke: var(--accent); }
@@ -836,7 +840,8 @@ button.bit:hover { border-color: var(--accent); }
 	:is(.lab-head, .entry-demo, .small-text, .courses b, .books b, .geometry-parts) a, .now-panel :is(dt, dd) a, .demo { display: inline-block; }
 	:is(.link-button, .demo, .lab-head a, .replay-title a, .small-text a, .entry-demo a, .courses b a, .books b a, .now-panel :is(dt, dd) a, .geometry-parts a)::after { content: ''; position: absolute; inset: -0.6rem -0.4rem; }
 	.lab-courses { line-height: 2.2; }
-	.lab .lab-courses a::after { inset: 0 -0.2rem; }
+	.lab .lab-courses a { display: inline; padding-block: 0.3rem; } /* so that a long name can start on the first line */
+	.lab .lab-courses a::after { content: none; }
 	.courses li { padding-block: 0.5rem; }
 	.courses li :is(b a, .demo)::after { inset-block: -0.5rem; }
 	.now-panel dd { padding-block: 0.4rem; }
