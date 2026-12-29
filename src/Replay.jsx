@@ -4,6 +4,7 @@ import Board from './Board';
 import External from './External';
 import { analysisLink, gameHash, gameToPgn, lead, moveInWords } from './chess-data';
 import content from './content';
+import { gameToText } from './play-link';
 import { copyText, shareLink } from './share';
 
 // Plays a finished game back on a board. Loaded only when the Chess page needs it.
@@ -112,6 +113,13 @@ export default function Replay({ game, start = 0, yours = false }) {
 		game.moves.split(' ').forEach((move) => rules.move(move));
 		return gameToPgn(game, content.chess.username, rules.isCheckmate() ? 'wb'[(end + 1) % 2] : rules.isDraw() ? 'draw' : null);
 	};
+	// Takes the game over against the computer, from the side at the bottom of the board. Play.jsx reads the address.
+	const playOn = () => {
+		window.location.hash = `play=${gameToText({ mine: game.white !== turned ? 'w' : 'b', moves: game.moves.split(' ').slice(0, at) })}`;
+		const board = document.getElementById('play');
+		board.scrollIntoView();
+		board.focus({ preventScroll: true });
+	};
 	const findTurn = () => {
 		const sans = game.moves.split(' ');
 		// A game that a visitor played here only says who lost when it ended with checkmate.
@@ -156,6 +164,7 @@ export default function Replay({ game, start = 0, yours = false }) {
 				</div>
 				<p className="small-text link-row">
 					<button type="button" className="link-button" aria-pressed={turned} onClick={() => setTurned(!turned)}>Turn the board around</button>
+					{game.url && at && !san.endsWith('#') ? <button type="button" className="link-button" onClick={playOn}>Play on from here</button> : null}
 					{game.url ? <button type="button" className="link-button" onClick={async () => setNote(await shareLink(gameHash(game.url, at)))}>{at ? 'Share this moment' : 'Share this game'}</button> : null}
 					<button type="button" className="link-button" onClick={async () => setNote(await copyText(pgn()))} title="As PGN, the text that chess programs open">Copy the moves</button>
 					<External href={analysisLink(game)}>Analyze on Lichess</External>

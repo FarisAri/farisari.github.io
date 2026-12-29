@@ -385,7 +385,7 @@ function PlayMe({ games }) {
 	const played = games.filter((g) => g.moves);
 	if (played.length === 0) return null;
 	return (
-		<section className="panel" id="play">
+		<section className="panel" id="play" tabIndex={-1} aria-label="Play against my moves">
 			<h2>Play against my moves</h2>
 			<Part loading="Setting up the board…">
 				<Play games={played} />
