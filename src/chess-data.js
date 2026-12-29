@@ -121,6 +121,27 @@ export function moveText(pgn) {
 		.trim().replace(/\s+/g, ' ');
 }
 
+// A game as PGN, the text that chess programs open. "me" is my name on chess.com. A game that a visitor played here has
+// no opponent, and "over" says how it ended: 'w', 'b', 'draw', or nothing when it is still going.
+export function gameToPgn(game, me, over) {
+	const { moves, white, opponent, rating, opponentRating, time, outcome, url } = game;
+	const won = opponent ? { win: white ? 'w' : 'b', loss: white ? 'b' : 'w', draw: 'draw' }[outcome] : over;
+	const result = { w: '1-0', b: '0-1', draw: '1/2-1/2' }[won] || '*';
+	const sides = opponent ? [[me, rating], [opponent, opponentRating]] : [['Visitor'], ['Computer']];
+	const [first, second] = white ? sides : [...sides].reverse();
+	const tags = [
+		['Event', opponent ? 'Live Chess' : 'Casual game'], ['Site', url || 'https://farisari.github.io/chess'],
+		['Date', time ? new Date(time).toISOString().slice(0, 10).replaceAll('-', '.') : '????.??.??'], ['Round', '-'],
+		['White', first[0]], ['Black', second[0]], ['Result', result],
+		...(opponent ? [['WhiteElo', first[1]], ['BlackElo', second[1]]] : []),
+	];
+	const text = moves.split(' ').map((san, i) => (i % 2 ? san : `${i / 2 + 1}. ${san}`)).join(' ');
+	return `${tags.map(([name, value]) => `[${name} "${String(value ?? '?').replace(/["\\]/g, '\\$&')}"]`).join('\n')}\n\n${text} ${result}\n`;
+}
+
+// The game on the analysis board of lichess.org, seen from the same side.
+export const analysisLink = ({ moves, white }) => `https://lichess.org/analysis/pgn/${moves.replace(/[+#]/g, '').replace(/ /g, '_')}${white ? '' : '?color=black'}`;
+
 // Keeps only what the page shows. A full month of games from chess.com can be several megabytes.
 function summarize(g, me) {
 	const white = g.white.username.toLowerCase() === me;
