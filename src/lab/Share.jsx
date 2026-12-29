@@ -35,7 +35,8 @@ export default function Share({ name, numbers, limits, most, onOpen, what }) {
 	}, [name, text]);
 	useEffect(() => {
 		const read = () => open.current();
-		const left = read() ? null : textToNumbers(kept(name) || '', limits, most);
+		const last = read() ? null : kept(name);
+		const left = last === '' ? [] : textToNumbers(last || '', limits, most); // they may have taken away every point
 		if (left) onOpen(left);
 		window.addEventListener('hashchange', read);
 		return () => window.removeEventListener('hashchange', read);
