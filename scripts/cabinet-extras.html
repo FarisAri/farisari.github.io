@@ -24,6 +24,13 @@
 .share-note:empty { display: none; }
 @media (max-width: 899px) { .share-note { top: auto; bottom: 100%; } } /* the buttons are at the bottom there */
 @media (max-width: 389px) { .tools { gap: 0; right: 6px; } .tools button { padding: 0 6px; } .legend { width: 112px; } }
+/* A large monitor: everything around the model grows, like the rest of the site. The model has the room that is left. */
+.big { --big: 1.25; }
+.big.bigger { --big: 1.75; }
+.big .app { grid-template-columns: minmax(0, 1fr) calc(372px * var(--big)); }
+.big :is(header, .panel, .shelf, .plate, .legend, .tools, #hint) { zoom: var(--big); }
+.big :is(#labels > span, #inset span) { font-size: calc(15px * var(--big)); }
+.big #inset { width: min(34%, 230px * var(--big)); bottom: calc(34px * var(--big)); }
 .site-link { order: 3; align-self: center; margin-left: auto; padding: 10px 0; color: var(--dim); text-decoration: none; white-space: nowrap; }
 .site-link:hover { color: var(--plaster); }
 @media (max-width: 899px) and (orientation: portrait) { .site-link { order: 0; padding: 4px 0; } .tabs { flex-basis: 100%; } .tabs, h1 { order: 0; } }
@@ -33,6 +40,23 @@
 if (window.self === window.top) {
 	const link = Object.assign(document.createElement('a'), { className: 'site-link', href: '/geometry', textContent: '← Faris Ari' });
 	document.querySelector('header h1').after(link);
+}
+// The same screens as in src/index.css. Inside the Geometry page, the size of the whole window counts.
+let whole = window;
+try { if (window.top.innerWidth) whole = window.top; } catch { /* another site shows it */ }
+for (const [name, query] of [['big', '(min-width: 125em) and (min-height: 55em)'], ['bigger', '(min-width: 200em) and (min-height: 100em)']]) {
+	const large = whole.matchMedia(query);
+	const grow = () => { document.documentElement.classList.toggle(name, large.matches); };
+	large.addEventListener('change', grow);
+	grow();
+}
+// The app reads where a curve is touched from offsetX, which counts enlarged pixels.
+for (const type of ['pointerdown', 'pointermove']) {
+	document.addEventListener(type, (e) => {
+		if (!e.target.matches?.('.plot') || !document.documentElement.classList.contains('big')) return;
+		const { left, width } = e.target.getBoundingClientRect();
+		Object.defineProperty(e, 'offsetX', { value: ((e.clientX - left) / width) * e.target.clientWidth });
+	}, true);
 }
 // Only the upright layout scrolls, so the others start from the top after the phone is turned.
 window.addEventListener('resize', () => { if (getComputedStyle(document.body).overflowY === 'hidden') window.scrollTo(0, 0); });
