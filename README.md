@@ -24,6 +24,7 @@ Built with React and Vite. `npm run build` writes every page as complete HTML (`
 - Search: `src/Search.jsx`. It fills itself in from `src/content.js`; the parts of the Chess and Cube pages are listed in `src/search.js`
 - Cube times and solved puzzles are kept in each visitor's browser: `src/saved-list.js`
 - The site works without a connection after the first visit: `src/sw.js`, with the list of files made by `scripts/offline.js`. Read the note at the top before removing it
+- The Lab, Chess and Cube pages are files of their own, so the other pages start sooner: `src/page-parts.js`
 - Colors, light and dark: the top of `src/index.css`
 
 ## Tests

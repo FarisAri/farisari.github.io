@@ -1,19 +1,17 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, Outlet, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router';
 
-import Chess from './Chess';
 import CopyEmail from './CopyEmail';
 import CourseMap from './CourseMap';
 import { courseHash, courseMap } from './course-map';
-import Cube from './Cube';
 import External from './External';
 import Home from './Home';
-import Lab from './lab/Lab';
 import Page from './Page';
 import Project from './Project';
 import Search, { openSearch } from './Search';
 import SideMenu from './SideMenu';
 import content from './content';
+import { Chess, Cube, Lab } from './page-parts';
 import pages from './pages.json';
 import { searchEntries, slug, suggest } from './search';
 import { activeTerm, termStatus, useToday } from './terms';
