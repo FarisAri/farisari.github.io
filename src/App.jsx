@@ -2,6 +2,7 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, Outlet, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router';
 
 import Chess from './Chess';
+import CopyEmail from './CopyEmail';
 import CourseMap from './CourseMap';
 import { courseHash, courseMap } from './course-map';
 import Cube from './Cube';
@@ -152,7 +153,7 @@ const Skills = () => (
 const Resume = () => (
 	<Page title={<><span className="print-only">{content.name} · </span>Resume</>} intro={
 		<span className="resume-contact">
-			{content.email ? <a href={`mailto:${content.email}`}>{content.email}</a> : null}
+			{content.email ? <span className="resume-email"><a href={`mailto:${content.email}`}>{content.email}</a><CopyEmail /></span> : null}
 			{Object.values(content.links).filter(Boolean).reverse().map((url) => <External key={url} href={url}>{short(url)}</External>)}
 			<span className="print-only">farisari.github.io</span>
 		</span>

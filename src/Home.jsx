@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 
+import CopyEmail from './CopyEmail';
 import External from './External';
 import Icon from './Icon';
 import { SearchButton } from './Search';
@@ -46,6 +47,7 @@ export default function Home() {
 				<p className="location">{content.location}</p>
 				<div className="contact">
 					{content.email ? <a className="email" href={`mailto:${content.email}`}><Icon name="email" />{content.email}</a> : null}
+					{content.email ? <CopyEmail /> : null}
 					{accounts.map(([key, label]) => (
 						<External key={key} className="icon-button" href={content.links[key]} aria-label={label} title={label}><Icon name={key} /></External>
 					))}
