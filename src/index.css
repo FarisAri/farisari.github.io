@@ -434,7 +434,7 @@ nav a[aria-current] { background: var(--selected); }
 .retry { margin-top: 0.75rem; }
 .replay-loading { min-height: 32rem; justify-content: center; }
 .replay { display: grid; gap: 1rem 2rem; }
-.board { position: relative; display: grid; grid-template-columns: repeat(8, 1fr); max-width: 30rem; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.board { position: relative; display: grid; align-self: start; grid-template-columns: repeat(8, 1fr); max-width: 30rem; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 /* The corners are rounded one by one, so that a dragged piece can reach over the edge. */
 .square:nth-child(1) { border-top-left-radius: 6px; }
 .square:nth-child(8) { border-top-right-radius: 6px; }
@@ -649,6 +649,29 @@ button.bit:hover { border-color: var(--accent); }
 	.network { aspect-ratio: 340 / 420; }
 	.mst { aspect-ratio: 360 / 480; }
 	.matrix-plane { aspect-ratio: 1; }
+}
+
+/* A phone held sideways: boards and drawings are no taller than the screen, and the bar at the top scrolls away.
+   100svh is the height with the browser's own bars showing, so nothing changes size when those hide. */
+@media screen and (orientation: landscape) and (max-height: 30em) {
+	:root { --room: calc(100vh - 1.5rem); --room: calc(100svh - 1.5rem); }
+	html { scroll-padding-top: 0.75rem; }
+	.topbar { position: static; }
+	.replay { grid-template-columns: minmax(0, min(30rem, var(--room))) minmax(0, 1fr); gap: 1rem 1.5rem; }
+	.replay:has(.replay-controls) { --room: calc(100svh - 4.75rem); } /* the buttons fit under the board */
+	.moves { max-height: var(--room); }
+	.matrix-plane, .network, .mst { width: auto; max-width: min(100%, var(--room) * var(--shape)); margin-inline: auto; }
+	.matrix-plane { --shape: 1.6; }
+	.network { --shape: 1.897; }
+	.mst { --shape: 1.777; }
+	.fourier { height: min(var(--room), 55vw); }
+	.fourier:not(.field) { width: min(100%, var(--room) * 1.5); margin-inline: auto; } /* room beside it for a swipe that scrolls */
+	.geometry iframe { height: var(--room); min-height: 0; }
+}
+@media screen and (orientation: landscape) and (max-width: 37.49em) and (max-height: 30em) {
+	.matrix-plane { --shape: 1; }
+	.network { --shape: 0.809; }
+	.mst { --shape: 0.75; }
 }
 .network-buttons { align-items: center; }
 .network-buttons select { padding: 0.3rem 0.4rem; border: 1px solid var(--border); border-radius: 6px; background: var(--panel); }
