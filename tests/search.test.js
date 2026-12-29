@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import pages from '../src/pages.json' with { type: 'json' };
-import { MODELS, PARTS, search, searchEntries, slug } from '../src/search.js';
+import { correct, MODELS, MORE, PARTS, search, searchEntries, slug } from '../src/search.js';
 
 // The real text, without the pictures.
 const source = readFileSync(new URL('../src/content.js', import.meta.url), 'utf8').replace(/^import (\w+) from .*$/gm, "const $1 = '';");
@@ -48,4 +48,22 @@ test('the models are the ones in Curvature Cabinet, and it has what its addresse
 	assert.deepEqual(MODELS, { curvature: inApp('SURFACES'), curves: inApp('CURVES') });
 	assert.match(app, /window\.cabinet = \{ S, [^}]*\bgo, mode\b/);
 	['id="c-params"', "id:'par-'+n", 'id="shelf"', 'id="tries"', 'class="tools"', 'data-k="${k}"'].forEach((part) => assert.ok(app.includes(part), part));
+});
+
+test('other words for things find them', () => {
+	const to = { curl: 'field', divergence: 'field', pendulum: 'field', eigenvalues: 'matrix', determinant: 'matrix', nyquist: 'sampling', fft: 'fourier', resonance: 'circuit', 'twos complement': 'alu', 'shortest path': 'routing' };
+	Object.entries(to).forEach(([typed, demo]) => assert.equal(first(typed), `/lab#${demo}`, typed));
+	assert.equal(first('basketball'), '/about');
+	assert.equal(first('job'), '/resume');
+	const addresses = entries.map((e) => e.to);
+	Object.keys(MORE).forEach((address) => assert.ok(addresses.includes(address), address));
+});
+
+test('a typing mistake is corrected, but not a course number', () => {
+	const meant = { fourrier: 'fourier', diferential: 'differential', dijkstar: 'dijkstra', 'linaer algebra': 'linear algebra', eigenvaleus: 'eigenvalues' };
+	Object.entries(meant).forEach(([typed, right]) => {
+		assert.equal(correct(entries, typed), right);
+		assert.ok(search(entries, right).length, right);
+	});
+	['mth 999', 'fourier', 'fou', 'zebra', '', 'xyz'].forEach((typed) => assert.equal(correct(entries, typed), null, typed));
 });

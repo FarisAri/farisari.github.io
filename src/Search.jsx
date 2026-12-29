@@ -5,7 +5,7 @@ import External from './External';
 import Icon from './Icon';
 import content from './content';
 import pages from './pages.json';
-import { search, searchEntries } from './search';
+import { correct, search, searchEntries } from './search';
 
 const OPEN = 'open-search';
 const MOST = 8; // results to list
@@ -26,7 +26,14 @@ export default function Search() {
 	const [typed, setTyped] = useState('');
 	const { pathname } = useLocation();
 	const entries = useMemo(() => searchEntries(content, pages), []);
-	const found = useMemo(() => search(entries, typed).slice(0, MOST), [entries, typed]);
+	// With a typing mistake, what was probably meant.
+	const [found, meant] = useMemo(() => {
+		const exact = search(entries, typed);
+		const other = exact.length ? null : correct(entries, typed);
+		const near = other ? search(entries, other) : [];
+		return [(near.length ? near : exact).slice(0, MOST), near.length ? other : null];
+	}, [entries, typed]);
+	const count = `${found.length} result${found.length === 1 ? '' : 's'}`;
 
 	useEffect(() => {
 		const open = () => {
@@ -77,7 +84,8 @@ export default function Search() {
 					<input ref={input} type="search" value={typed} onChange={(e) => setTyped(e.target.value)} aria-label="Search this site" placeholder="Search this site" autoFocus autoComplete="off" autoCapitalize="none" spellCheck="false" enterKeyHint="go" />
 					<button type="button" className="icon-button" onClick={close} aria-label="Close search"><Icon name="close" /></button>
 				</div>
-				<p className="visually-hidden" role="status">{!typed.trim() ? '' : found.length ? `${found.length} result${found.length === 1 ? '' : 's'}` : 'Nothing found.'}</p>
+				<p className="visually-hidden" role="status">{!typed.trim() ? '' : found.length ? meant ? `${count} for ${meant}` : count : 'Nothing found.'}</p>
+				{meant ? <p className="muted search-hint">Showing results for <b>{meant}</b>.</p> : null}
 				{found.length ? (
 					<ul className="found">
 						{found.map(({ title, about, to, out }) => {
