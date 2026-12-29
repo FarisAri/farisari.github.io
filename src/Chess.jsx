@@ -3,7 +3,7 @@ import DamagedLink from './DamagedLink';
 import External from './External';
 import Page from './Page';
 import Part from './Part';
-import { endings, findGames, loadGames, moveCount, numbered, parseGameHash, parsePuzzleHash, usualStart } from './chess-data';
+import { afterwards, endings, findGames, loadGames, moveCount, numbered, parseGameHash, parsePuzzleHash, usualStart } from './chess-data';
 import content from './content';
 import { useWidth } from './width';
 
@@ -17,7 +17,7 @@ const HEAT = [0, 1, 2, 3, 4].map((n) => `var(--heat-${n})`);
 const LEGEND = ['No games', '1–2 games', '3–5 games', '6–9 games', '10+ games'];
 const level = (n) => (n === 0 ? 0 : n <= 2 ? 1 : n <= 5 ? 2 : n <= 9 ? 3 : 4);
 
-const SECTIONS = [['games', 'Games played'], ['find', 'Find a game'], ['watch', 'Watch a game'], ['puzzles', 'Find the checkmate'], ['play', 'Play against my moves'], ['rating', 'Rating'], ['openings', 'Openings'], ['endings', 'How games end']];
+const SECTIONS = [['games', 'Games played'], ['find', 'Find a game'], ['watch', 'Watch a game'], ['puzzles', 'Find the checkmate'], ['play', 'Play against my moves'], ['rating', 'Rating'], ['openings', 'Openings'], ['endings', 'How games go']];
 
 const dayKey = (d) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 const fmtDate = (d) => `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
@@ -472,22 +472,28 @@ function Openings({ games, onWatch }) {
 function Endings({ games, onWatch }) {
 	const [chosen, setChosen] = useState(null); // the name of a group; no two are the same
 	const { lengths, ways, longest, quickest } = useMemo(() => endings(games), [games]);
+	const { groups: before, afterWin, afterLoss } = useMemo(() => afterwards(games), [games]);
 	if (!longest) return null;
-	const same = [...lengths, ...ways].find(([name]) => name === chosen)?.[1] || [];
+	const same = [...lengths, ...ways, ...before].find(([name]) => name === chosen)?.[1].filter((g) => g.moves) || [];
 	const watch = (g) => <button type="button" className="link-button" onClick={() => onWatch(g)}>{plural(moveCount(g), 'move')}</button>;
 	return (
 		<section className="panel" id="endings">
-			<h2>How my games end</h2>
+			<h2>How my games go</h2>
 			<p>My longest game took {watch(longest)}{quickest ? <>, and my quickest checkmate {watch(quickest)}</> : null}.</p>
 			<Key />
 			<div className="openings">
 				<Records title="By length" groups={lengths} chosen={chosen} onChoose={setChosen} />
 				<Records title="By ending" groups={ways} chosen={chosen} onChoose={setChosen} />
+				<Records title="By the game before" groups={before} chosen={chosen} onChoose={setChosen} />
+				<div className="before-note">
+					{afterWin === null || afterLoss === null ? null : <p>Right after a win I win {afterWin}% of my games. Right after a loss it’s {afterLoss}%.</p>}
+					<p className="muted">A break is more than an hour between the end of one game and the end of the next.</p>
+				</div>
 			</div>
 			<div aria-live="polite">{same.length
 				? <GameList title={`${chosen}, latest games`} games={same.slice(-LATEST).reverse()} onWatch={onWatch}
 					about={(g) => [fmtDate(new Date(g.time)), plural(moveCount(g), 'move'), g.reason && `by ${g.reason}`].filter(Boolean).join(' · ')} />
-				: <p className="muted">Choose a length or an ending to see games with it.</p>}</div>
+				: <p className="muted">Choose a line to see games like it.</p>}</div>
 		</section>
 	);
 }
