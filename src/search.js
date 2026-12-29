@@ -4,13 +4,13 @@ import { ALSO, nearestPage, typos } from './nearest-page.js';
 
 // Parts of the Chess and Cube pages: [name, address, a line about it, other words for it].
 export const PARTS = [
-	['Watch a game', '/chess#watch', 'My chess games, move by move', 'replay turning point latest best win'],
+	['Watch a game', '/chess#watch', 'My chess games, move by move', 'replay turning point latest best win lichess pgn'],
 	['Find the checkmate', '/chess#puzzles', 'Chess puzzles from my own games', 'mate in one two moves tactics'],
 	['Play against my moves', '/chess#play', 'A chess game against the moves I play', 'computer opponent engine easy'],
 	['Find a game', '/chess#find', 'My chess games by opponent or opening', 'username chess.com'],
 	['Chess rating', '/chess#rating', 'How my rating changed', 'elo rapid blitz bullet chart'],
 	['How my games end', '/chess#endings', 'My chess results by length and ending', 'checkmate resignation time draw stalemate longest quickest win'],
-	['Chess openings', '/chess#openings', 'The openings I play most', 'scandinavian italian vienna gambit'],
+	['Chess openings', '/chess#openings', 'The openings I play most', 'scandinavian italian vienna gambit sicilian slav defense'],
 	['Solve your cube', '/cube#solver', 'Paint in your cube and get a solution', "rubik's rubiks solver"],
 ];
 
@@ -18,19 +18,20 @@ export const PARTS = [
 export const MORE = {
 	'/': 'email address location',
 	'/about': 'photo picture who biography',
-	'/resume': 'pdf download job jobs career employment internship degree education',
-	'/cube': 'speedcube speedcuber rubik rubix 3x3 stopwatch clock csTimer average scrambler',
+	'/resume': 'pdf download job jobs career employment hire hiring internship degree education',
+	'/resume#oregon-state-university': 'osu college school degree major study studies studying graduate graduates graduation gpa clubs nsbe',
+	'/cube': 'speedcube speedcuber rubik rubix 3x3 stopwatch clock csTimer average of 5 12 ao5 ao12 personal best record pb scrambler',
 	'/chess': 'eudoxusOne chess.com',
 	'/geometry': 'gaussian manifold 3D',
 	'/chess#find': 'sicilian caro kann french eudoxusOne',
-	'/lab#fourier': 'fft dft epicycles frequency signals dsp',
+	'/lab#fourier': 'drawing transform series fft dft epicycles frequency signals dsp',
 	'/lab#sampling': 'sampling aliasing nyquist audio frequency signals dsp wave',
 	'/lab#matrix': 'matrices determinant eigenvalue eigenvalues eigenvector eigenvectors linear algebra transformation rotation shear reflection multiplication',
-	'/lab#field': 'curl divergence vector calculus flow pendulum whirlpool saddle van der pol differential equations phase portrait',
-	'/lab#circuit': 'resonance oscillation oscillator damping damped resistor inductor electronics voltage differential equations step response',
+	'/lab#field': 'curl divergence vector calculus flow pendulum whirlpool saddle van der pol slope ode odes differential equations phase portrait',
+	'/lab#circuit': 'resonance oscillation oscillator damping damped ohm ohms law resistor capacitor inductor electronics voltage differential equations step response',
 	'/lab#alu': 'binary adder add addition subtraction signed unsigned twos complement overflow verilog processor cpu logic hardware hexadecimal',
 	'/lab#mst': 'mst kruskal greedy graph theory network algorithms',
-	'/lab#routing': 'shortest path graph theory network internet algorithms ospf',
+	'/lab#routing': 'routing router shortest path graph theory network internet algorithms ospf',
 	'/curvature-cabinet/#curvature=torus': 'donut doughnut',
 	'/curvature-cabinet/#curvature=mobius': 'moebius',
 };
@@ -73,25 +74,33 @@ export function searchEntries(content, pages) {
 		...Object.entries(MODELS).flatMap(([part, models]) => Object.entries(models).map(([key, name]) => (
 			{ title: name, about: `3D ${part === 'curves' ? 'curve' : 'surface'} in ${geometry.title}`, to: `${geometry.app}#${part}=${key}`, out: true, words: '' }))),
 		...[...coursework.terms].reverse().flatMap((term) => term.courses.map(([code, name]) => (
-			{ title: `${code}: ${name}`, about: `Course, ${term.title.split(' ').slice(0, 2).join(' ')}`, to: `/coursework${onMap.has(code) ? courseHash(code) : ''}`, words: code.replace(' ', '') }))),
+			{ title: `${code}: ${name}`, about: `Course, ${term.title.split(' ').slice(0, 2).join(' ')}`, to: `/coursework${onMap.has(code) ? courseHash(code) : ''}`, words: [code, ...(code.startsWith('MTH') ? [code.replace('MTH', 'MATH')] : [])].flatMap((c) => [c, c.replace(' ', '')]).join(' ') }))),
 		...reading.sections.flatMap((section) => section.books.map((book) => (
 			{ title: book.title, about: `Reading list${book.author ? `, by ${book.author}` : ''}`, to: '/reading', words: section.title }))),
 		...resume.sections.flatMap((section) => section.entries.map((entry) => (
 			{ title: entry.title, about: ['Resume', entry.org || entry.place].filter(Boolean).join(', '), to: `/resume#${slug(entry.title)}`, words: [section.title, entry.note, ...(entry.points || [])].join(' ') }))),
-		{ title: 'Skills', about: 'Resume', to: '/resume#skills', words: resume.skills.map(([, list]) => list).join(' ') },
+		{ title: 'Skills', about: 'Resume', to: '/resume#skills', words: `${resume.skills.flat().join(' ')} programming coding software` },
 	];
 	const paths = new Set(shown.map((page) => page.path));
-	const more = { ...MORE, '/about': `${MORE['/about']} ${content.about.paragraphs.flat().map((piece) => piece.text || piece).join('')} ${content.about.imageAlt}` };
+	const more = { ...MORE, '/about': `${MORE['/about']} ${content.about.paragraphs.flat().map((piece) => piece.text || piece).join('')} ${content.about.imageAlt} machine learning artificial intelligence` };
 	return entries.filter((e) => e.out || paths.has(e.to.split('#')[0]))
 		.map((e) => ({ ...e, look: [e.title, e.about, `${e.words} ${more[e.to] || ''}`].map((text) => ` ${plain(text)} `) }));
 }
+
+// Words that say nothing about what is being looked for, so "when does he graduate" is a search for "graduate".
+const FILLER = new Set('a an the of for to in on at is are was were do does did can what whats which when where how he him she they them his her their you your my faris fariss ari aris know'.split(' '));
+const wordsOf = (typed) => {
+	const words = plain(typed).split(' ').filter(Boolean);
+	const telling = words.filter((word) => !FILLER.has(word));
+	return telling.length ? telling : words;
+};
 
 // The same words, with each one that is nowhere on the site changed to the nearest one that is. Returns nothing when
 // there is nothing to change, or nothing near. Course numbers stay as they are, since another number is another course.
 export function correct(entries, typed) {
 	const all = entries.map(({ look }) => look.join('')).join('');
 	const known = [...new Set(all.split(' ').flatMap((word) => [word, word.replace(/s$/, '')]))].filter((word) => word.length > 3 && !/\d/.test(word));
-	const words = plain(typed).split(' ').filter(Boolean);
+	const words = wordsOf(typed);
 	const fixed = words.map((word) => {
 		if (word.length < 4 || /\d/.test(word) || all.includes(` ${word}`)) return word;
 		const room = word.length < 8 ? 1 : 2;
@@ -104,13 +113,13 @@ export function correct(entries, typed) {
 
 // The entries that have every word typed, or the start of one, with the best first.
 export function search(entries, typed) {
-	const words = plain(typed).split(' ').filter(Boolean);
+	const words = wordsOf(typed);
 	if (!words.length) return [];
 	return entries
 		.map((entry) => {
 			const [title, about, rest] = entry.look;
 			const points = words.map((word) => (title.includes(` ${word} `) ? 5 : title.includes(` ${word}`) ? 4 : about.includes(` ${word}`) ? 2 : rest.includes(` ${word}`) ? 1 : 0));
-			const whole = title.startsWith(` ${words.join(' ')}`) ? 2 : 0;
+			const whole = title.startsWith(` ${plain(typed)}`) ? 2 : 0;
 			return { entry, score: points.includes(0) ? 0 : points.reduce((a, b) => a + b, whole) };
 		})
 		.filter(({ score }) => score)
