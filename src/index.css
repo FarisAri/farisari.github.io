@@ -436,6 +436,8 @@ nav a[aria-current] { background: var(--selected); }
 .find { display: grid; gap: 0.5rem; }
 .find input { width: 100%; max-width: 24rem; min-height: calc(44 * var(--px)); padding: 0.4rem 0.8rem; background: var(--background); border: 1px solid var(--muted); border-radius: 8px; }
 .find-count:not(:empty) { margin-top: 0.75rem; }
+.game-steps { display: flex; flex-wrap: wrap; gap: 0.9rem 1.1rem; margin: 0 0 0.75rem; }
+.game-steps .link-button:disabled { color: var(--muted); opacity: 0.6; text-decoration: none; cursor: default; }
 .replay-title { margin-bottom: 1rem; }
 .replay-title .outcome { width: auto; }
 .retry { margin-top: 0.75rem; }
