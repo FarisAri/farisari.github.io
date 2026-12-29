@@ -2,12 +2,15 @@
 // presses its buttons, and looks for errors, missing pictures, links that lead nowhere, pages wider than
 // the screen, and buttons on a phone that are too small for a finger. Then it does so once more on pages whose text
 // has been swapped the way Chrome does it when it translates a page. Nothing outside the site is loaded, so the result doesn't depend on other sites.
+// Curvature Cabinet is an app of its own, so it gets a check of its own: every model, every part, and what
+// cabinet-extras.html adds to it, which relies on how the app works inside.
 // It also says so when the home page needs scrolling on a common screen, which doesn't stop anything.
 // Uses the Chrome on this computer, or the one that CHROME_PATH points to.
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { chromium } from 'playwright-core';
+import { MODELS } from '../src/search.js';
 
 const root = path.join(import.meta.dirname, '..');
 const build = path.join(root, 'build');
@@ -49,6 +52,66 @@ function translate() {
 	}).observe(document.body, { childList: true, subtree: true });
 }
 
+const APP = '/curvature-cabinet/';
+// A ring with bumps, as a link to a shape that someone wrote.
+const WRITTEN = '#curvature=custom&x=(2%2Bcos(v))cos(u)&y=(2%2Bcos(v))sin(u)&z=sin(v)%2Bb*cos(5u)&u0=0&u1=2pi&v0=0&v1=2pi&b=0.4,0.2,0.8,0.01';
+async function checkApp(context, size, problems) {
+	const page = await context.newPage();
+	let doing = 'opening it';
+	const report = (text) => problems.add(`${APP} (${size}), ${doing}: ${text.split('\n')[0].slice(0, 300)}`);
+	page.on('pageerror', (error) => report(error.message));
+	page.on('console', (message) => { if (['error', 'warning'].includes(message.type()) && !/Failed to load resource|net::ERR|GPU stall|WebGL/.test(message.text())) report(message.text()); });
+	const drawn = () => page.evaluate(() => new Promise((done) => { requestAnimationFrame(() => requestAnimationFrame(done)); }));
+	const about = () => page.evaluate(() => ({ name: document.getElementById('name').textContent, pin: window.cabinet.S.pin.join() }));
+	const press = async (selector) => {
+		for (const name of await page.locator(selector).evaluateAll((all) => all.filter((b) => b.checkVisibility()).map((b) => b.id || b.textContent))) {
+			doing = `after pressing "${name}"`;
+			await page.evaluate(([where, id]) => [...document.querySelectorAll(where)].find((b) => (b.id || b.textContent) === id)?.click(), [selector, name]);
+			await drawn();
+		}
+	};
+
+	await page.goto(site + APP);
+	if (!await page.waitForFunction(() => window.cabinet, null, { timeout: 15000 }).catch(() => null)) { report('window.cabinet is missing, which cabinet-extras.html needs'); return; }
+	const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+	if (wide > 0) report(`the page is ${wide}px wider than the screen`);
+	if (!await page.getByRole('button', { name: 'Share', exact: true }).count()) report('there is no Share button');
+	if (!await page.locator('.site-link').isVisible()) report('there is no link back to the site');
+
+	doing = 'moving the pin with the keyboard';
+	const before = await about();
+	await page.focus('#gl');
+	await page.keyboard.press('Shift+ArrowLeft');
+	if ((await about()).pin === before.pin) report('the pin stayed where it was');
+
+	for (const [part, models] of Object.entries(MODELS)) {
+		for (const [key, name] of Object.entries(models)) {
+			doing = `opening #${part}=${key}`;
+			await page.evaluate((hash) => { window.location.hash = hash; }, `${part}=${key}`);
+			await drawn();
+			const shown = (await about()).name;
+			// A model with a new name or none is no reason to hold back the site.
+			if (shown !== name) console.log(`Note: the search calls a model of Curvature Cabinet "${name}", but #${part}=${key} shows "${shown}". MODELS in src/search.js can be changed to match.`);
+		}
+		const more = await page.evaluate((known) => [...document.querySelectorAll('#shelf [data-k]')].map((b) => b.dataset.k).filter((key) => key !== 'custom' && !known.includes(key)), Object.keys(models));
+		if (more.length) console.log(`Note: the search doesn't know these models of Curvature Cabinet: ${more.join(', ')}. They can be added to MODELS in src/search.js.`);
+	}
+	for (const tab of await page.locator('.tabs button').evaluateAll((all) => all.map((b) => b.id))) {
+		await page.evaluate((id) => document.getElementById(id).click(), tab);
+		await press('#panel button, .tools button:not(:nth-last-child(2))'); // all but Share, which would open the share menu
+	}
+
+	doing = 'opening a shape that someone wrote';
+	await page.goto('about:blank');
+	await page.goto(site + APP + WRITTEN);
+	await page.waitForFunction(() => window.cabinet, null, { timeout: 15000 }).catch(() => null);
+	const shown = (await about()).name;
+	if (shown !== 'Shared with you') report(`it shows "${shown}"`);
+	await page.waitForTimeout(500);
+	console.log(`${size}: ${APP}`);
+	await page.close();
+}
+
 const server = http.createServer((request, response) => {
 	const found = fileFor(new URL(request.url, 'http://localhost').pathname);
 	const file = found || path.join(build, '404.html');
@@ -62,7 +125,8 @@ const problems = new Set();
 const links = new Map(); // address -> the page it was seen on
 const ids = {}; // page -> the ids on it
 
-const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' });
+const args = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader']; // 3D without a graphics card
+const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH, args } : { channel: 'chrome', args });
 try {
 	for (const [size, width, height] of SIZES) {
 		const context = await browser.newContext({ viewport: { width, height }, isMobile: size === 'phone', hasTouch: size === 'phone', serviceWorkers: 'block' });
@@ -122,6 +186,7 @@ try {
 			console.log(`${size}: ${address}, ${pressed.size} buttons`);
 			await page.close();
 		}
+		if (size !== 'translated') await checkApp(context, size, problems);
 		await context.close();
 	}
 	const home = await browser.newPage({ serviceWorkers: 'block' });
