@@ -5,7 +5,7 @@ import External from './External';
 import Icon from './Icon';
 import content from './content';
 import pages from './pages.json';
-import { correct, search, searchEntries } from './search';
+import { correct, nearly, search, searchEntries } from './search';
 
 const OPEN = 'open-search';
 const MOST = 8; // results to list
@@ -29,11 +29,15 @@ export default function Search() {
 	const { pathname } = useLocation();
 	const entries = useMemo(() => searchEntries(content, pages), []);
 	// With a typing mistake, what was probably meant.
-	const [found, meant] = useMemo(() => {
+	// And when nothing has every word, "some" says which words these results do have.
+	const [found, meant, some] = useMemo(() => {
 		const exact = search(entries, typed);
 		const other = exact.length ? null : correct(entries, typed);
 		const near = other ? search(entries, other) : [];
-		return [(near.length ? near : exact).slice(0, MOST), near.length ? other : null];
+		if (near.length) return [near.slice(0, MOST), other, null];
+		if (exact.length) return [exact.slice(0, MOST), null, null];
+		const close = nearly(entries, other || typed);
+		return [close.found, null, close.found.length ? close.words.map((word) => `“${word}”`).join(', ') : null];
 	}, [entries, typed]);
 	const count = `${found.length} result${found.length === 1 ? '' : 's'}`;
 
@@ -86,8 +90,9 @@ export default function Search() {
 					<input ref={input} type="search" value={typed} onChange={(e) => setTyped(e.target.value)} aria-label="Search this site" placeholder="Search this site" autoFocus autoComplete="off" autoCapitalize="none" spellCheck="false" enterKeyHint="go" />
 					<button type="button" className="icon-button" onClick={close} aria-label="Close search"><Icon name="close" /></button>
 				</div>
-				<p className="visually-hidden" role="status">{!typed.trim() ? '' : found.length ? meant ? `${count} for ${meant}` : count : 'Nothing found.'}</p>
+				<p className="visually-hidden" role="status">{!typed.trim() ? '' : found.length ? meant ? `${count} for ${meant}` : some ? `The closest: ${count} with ${some}` : count : 'Nothing found.'}</p>
 				{meant ? <p className="muted search-hint">Showing results for <b>{meant}</b>.</p> : null}
+				{some ? <p className="muted search-hint">{typed.trim().includes(' ') ? 'Nothing here has all of those words. ' : ''}The closest, with {some}:</p> : null}
 				{found.length ? (
 					<ul className="found">
 						{found.map(({ title, about, to, out }) => {
@@ -97,7 +102,7 @@ export default function Search() {
 					</ul>
 				) : (
 					<p className="muted search-hint">
-						{typed.trim() ? 'Nothing here has all of those words. ' : 'Pages, courses, demos, and more. '}Try{' '}
+						{typed.trim() ? 'Nothing found. ' : 'Pages, courses, demos, and more. '}Try{' '}
 						{TRY.map((word, i) => <span key={word}>{i ? ', ' : ''}<button type="button" className="link-button" onClick={() => { setTyped(word); input.current.focus(); }}>{word}</button></span>)}.
 					</p>
 				)}

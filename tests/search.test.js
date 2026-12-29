@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import pages from '../src/pages.json' with { type: 'json' };
-import { correct, MODELS, MORE, PARTS, search, searchEntries, slug, suggest } from '../src/search.js';
+import { correct, MODELS, MORE, nearly, PARTS, search, searchEntries, slug, suggest } from '../src/search.js';
 
 // The real text, without the pictures.
 const source = readFileSync(new URL('../src/content.js', import.meta.url), 'utf8').replace(/^import (\w+) from .*$/gm, "const $1 = '';");
@@ -67,6 +67,19 @@ test('questions and everyday names find what they are about', () => {
 	};
 	Object.entries(to).forEach(([typed, address]) => assert.equal(first(typed), address, typed));
 	assert.ok(search(entries, 'how').length); // a word that is left out only next to others
+});
+
+test('when nothing has every word, the closest results show', () => {
+	const near = (typed) => [nearly(entries, typed).found[0]?.to, nearly(entries, typed).words];
+	assert.deepEqual(near('circuit simulator'), ['/lab#circuit', ['circuit']]);
+	assert.deepEqual(near('vector field simulator'), ['/lab#field', ['vector', 'field']]);
+	assert.deepEqual(near('chess zebra'), ['/chess', ['chess']]);
+	assert.deepEqual(near('bot zebra'), ['/chess#play', ['bot']]); // not the Klein bottle
+	assert.deepEqual(near('kallikore zebra'), [undefined, []]);
+	assert.ok(nearly(entries, 'math zebra').found.length <= 4);
+	const lead = { 'upcoming classes': '/coursework', 'math courses': '/coursework', 'chess bot': '/chess#play', 'source code': '/' };
+	Object.entries(lead).forEach(([typed, address]) => assert.equal(first(typed), address, typed));
+	assert.equal(search(entries, 'upcoming classes').length, 1);
 });
 
 test('a typing mistake is corrected, but not a course number', () => {
