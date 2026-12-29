@@ -41,6 +41,16 @@ const fonts = fs.readdirSync(path.join(build, 'assets'))
 	.map((f) => `<link rel="preload" href="/assets/${f}" as="font" type="font/woff2" crossorigin />`)
 	.join('');
 
+// The large pages are files of their own (see src/page-parts.js). Naming them here, with the files they need themselves,
+// has the browser fetch them along with the rest instead of afterwards.
+const scripts = fs.readdirSync(path.join(build, 'assets')).filter((f) => f.endsWith('.js'));
+function preloads(route) {
+	const own = scripts.find((f) => f.toLowerCase().startsWith(`${route.slice(1)}-`));
+	if (!own) return '';
+	const needs = [...fs.readFileSync(path.join(build, 'assets', own), 'utf8').matchAll(/from\s*["'`]\.\/([^"'`]+\.js)["'`]/g)].map(([, f]) => f);
+	return [own, ...needs.filter((f) => !f.startsWith('index-'))].map((f) => `<link rel="modulepreload" href="/assets/${f}" crossorigin />`).join('');
+}
+
 function page({ route, title, description, url, image = '/social-card.png' }) {
 	const fullTitle = escape(title ? `${title} · ${content.name}` : content.name);
 	let html = template;
@@ -51,7 +61,7 @@ function page({ route, title, description, url, image = '/social-card.png' }) {
 	html = replace(html, /(<link rel="canonical" href=")[^"]*(")/, url);
 	html = replace(html, /(<meta property="og:url" content=")[^"]*(")/, url);
 	html = replace(html, /(<meta property="og:image" content=")[^"]*(")/, SITE + image);
-	html = replace(html, /()(<\/head>)/, fonts + (route === '/' ? `<script type="application/ld+json">${person}</script>` : ''));
+	html = replace(html, /()(<\/head>)/, fonts + preloads(route) + (route === '/' ? `<script type="application/ld+json">${person}</script>` : ''));
 	return replace(html, /(<div id="root">)(<\/div>)/, render(route));
 }
 
