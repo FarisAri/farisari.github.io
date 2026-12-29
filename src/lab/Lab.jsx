@@ -1,6 +1,9 @@
+import { Fragment } from 'react';
+import { Link } from 'react-router';
 import DamagedLink from '../DamagedLink';
 import Page from '../Page';
 import content from '../content';
+import { courseName, coursePath } from '../courses';
 import Alu, { LIMITS as ALU } from './Alu';
 import Circuit, { LIMITS as CIRCUIT } from './Circuit';
 import Field, { textToField } from './Field';
@@ -27,7 +30,10 @@ const demos = [
 ];
 
 // The courses a demo goes with, from the links on the Coursework page.
-const coursesFor = (key) => Object.entries(content.coursework.demos).filter(([, to]) => to === `/lab#${key}`).map(([code]) => code).join(', ') || content.lab[key].course;
+const codesFor = (key) => {
+	const codes = Object.entries(content.coursework.demos).filter(([, to]) => to === `/lab#${key}`).map(([code]) => code);
+	return codes.length ? codes : [content.lab[key].course].filter(Boolean);
+};
 
 export default function Lab() {
 	return (
@@ -37,7 +43,7 @@ export default function Lab() {
 					<a key={key} href={`#${key}`}>
 						<Thumbnail name={key} />
 						<b>{content.lab[key].title}</b>
-						<span className="muted">{coursesFor(key)}</span>
+						<span className="muted">{codesFor(key).join(', ')}</span>
 					</a>
 				))}
 			</nav>
@@ -50,6 +56,11 @@ export default function Lab() {
 						</div>
 						<DamagedLink name={key} what="what was shared" good={read} />
 						<p className="muted">{content.lab[key].text}</p>
+						{codesFor(key).length ? (
+							<p className="muted small-text lab-courses">Goes with {codesFor(key).map((code, i) => (
+								<Fragment key={code}>{i ? ' and ' : ''}<Link to={coursePath(code)}>{courseName(code) ? `${courseName(code)} (${code})` : code}</Link></Fragment>
+							))}.</p>
+						) : null}
 						<Demo />
 						<details className="notes">
 							<summary>The math<span className="visually-hidden"> behind {content.lab[key].title}</span></summary>

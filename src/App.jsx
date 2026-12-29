@@ -3,7 +3,8 @@ import { Link, Outlet, Route, Routes, useLocation, useNavigate, useNavigationTyp
 
 import CopyEmail from './CopyEmail';
 import CourseMap from './CourseMap';
-import { courseHash, courseMap } from './course-map';
+import { courseHash } from './course-map';
+import { coursePath, onMap } from './courses';
 import External from './External';
 import Home from './Home';
 import Page from './Page';
@@ -38,7 +39,7 @@ const Now = () => {
 					<div>
 						<dt><Link to="/coursework">{termStatus(term.title, today) === 'current' ? 'Taking' : 'Taking next'}</Link></dt>
 						{term.courses.map(([code, name]) => {
-							const to = onMap.has(code) ? `/coursework${courseHash(code)}` : coursework.demos[code];
+							const to = onMap.has(code) ? coursePath(code) : coursework.demos[code];
 							return <dd key={code}>{to ? <Link to={to}>{name}</Link> : name}</dd>;
 						})}
 					</div>
@@ -68,9 +69,6 @@ const About = () => (
 );
 
 const STATUS_LABEL = { current: 'This term', upcoming: 'Upcoming' };
-
-// The courses in the picture under the list.
-const onMap = new Set(content.coursework.map ? courseMap({ ...content.coursework.map, terms: content.coursework.terms }).courses.map((c) => c.code) : []);
 
 const subjectOf = (code) => content.coursework.subjects[code.split(' ')[0]] || 'Other';
 
