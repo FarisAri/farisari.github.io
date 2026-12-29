@@ -291,6 +291,9 @@ export default function Cube() {
 		setLoaded(null);
 	};
 
+	const next = [5, 12].find((n) => solves.length < n);
+	const toGo = next ? { of: next, left: next - solves.length } : null;
+
 	return (
 		<Page title={content.cube.title} intro={content.cube.intro}>
 			<div className={`cube ${phase}`} onClick={toTimer}>
@@ -340,12 +343,27 @@ export default function Cube() {
 						{flat ? <CubeNet moves={moves || []} /> : <Cube3D key={moves ? moves.join('') : ''} moves={moves || []} onMove={setAt} />}
 					</div>
 					<div className="panel">
-						<table className="cube-stats" aria-label="Latest and best times">
-							<thead><tr><td /><th scope="col">Latest</th><th scope="col">Best</th></tr></thead>
-							<tbody>
-								{stats.map((line) => <tr key={line.name}><th scope="row">{line.name}</th><td>{figure(line, line.now, solves.length - 1, false)}</td><td>{figure(line, line.best, line.bestEnd, true)}</td></tr>)}
-							</tbody>
-						</table>
+						{last ? (
+							<>
+								<table className="cube-stats" aria-label="Latest and best times">
+									<thead><tr><td /><th scope="col">Latest</th><th scope="col">Best</th></tr></thead>
+									<tbody>
+										{stats.map((line) => <tr key={line.name}><th scope="row">{line.name}</th><td>{figure(line, line.now, solves.length - 1, false)}</td><td>{figure(line, line.best, line.bestEnd, true)}</td></tr>)}
+									</tbody>
+								</table>
+								{toGo ? <p className="muted small-text to-go">{toGo.left} more solve{toGo.left === 1 ? '' : 's'} for an average of {toGo.of}.</p> : null}
+							</>
+						) : (
+							<>
+								<h2>Your first time</h2>
+								<ol className="first-solve">
+									<li>Scramble a solved cube with the moves above.</li>
+									<li>{inspect ? 'Look at it for up to 15 seconds, then hold the timer and let go to start.' : 'Hold the timer, and let go to start.'}</li>
+									<li>Solve it and stop the timer. Your time shows up here.</li>
+								</ol>
+								<p className="small-text">After five solves you also get an average that leaves out the fastest and the slowest.</p>
+							</>
+						)}
 						{last ? (
 							<>
 								<div data-keys="Arrow keys move">

@@ -791,6 +791,9 @@ button.bit:hover { border-color: var(--accent); }
 .cube-stats th { padding: 0.2rem 0; font-size: 0.9rem; font-weight: 400; color: var(--muted); text-align: left; }
 .cube-stats thead th, .cube-stats tbody td { text-align: right; }
 .cube-stats tbody td { padding-left: 0.75rem; font-size: 1.3rem; font-weight: 700; }
+/* What to do before there are any times. */
+.first-solve { display: grid; gap: 0.35rem; margin: 0.5rem 0 0.75rem; padding-left: 1.25rem; }
+.to-go { margin-bottom: 0.5rem; }
 .timer-news { text-wrap: balance; font-weight: 600; color: var(--accent); }
 .button.small { padding: 0.15rem 0.75rem; }
 .button[aria-pressed='true'] { background: var(--accent); color: var(--on-accent); }
