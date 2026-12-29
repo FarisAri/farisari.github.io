@@ -126,6 +126,13 @@ button, select, input { font: inherit; color: inherit; }
 .home-now { display: none; }
 .contact { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 0.15rem; }
 .email { display: inline-flex; align-items: center; gap: 0.5rem; min-height: calc(40 * var(--px)); margin-right: 0.4rem; }
+.copy-email { display: none; position: relative; }
+@media (hover: hover) and (pointer: fine) { .copy-email { display: inline-flex; } }
+.copy-email .icon { width: 1.25rem; height: 1.25rem; }
+.copy-email .copy-note { position: absolute; top: 100%; left: 50%; translate: -50% 0; padding: 0.2rem 0.6rem; border-radius: 6px; background: var(--text); color: var(--background); font-size: 0.85rem; white-space: nowrap; z-index: 2; }
+.copy-email .copy-note:empty { padding: 0; }
+.resume-email { display: inline-flex; align-items: center; }
+.resume-email .icon-button { margin: -0.5rem 0 -0.5rem 0.15rem; }
 .home-what { min-width: 0; width: 100%; max-width: 30rem; margin: 0 auto; }
 
 .surface { position: relative; }
@@ -208,7 +215,7 @@ button, select, input { font: inherit; color: inherit; }
 /* The icons go under the email address together. */
 @media (orientation: landscape) and (max-width: 52em) and (max-height: 32em) {
 	.contact .email { flex-basis: 100%; margin: 0; }
-	.contact .email + .icon-button { margin-left: -0.6rem; }
+	.contact .copy-email + .icon-button { margin-left: -0.6rem; }
 }
 
 /* ---------- Every other page ---------- */
@@ -835,7 +842,7 @@ button.bit:hover { border-color: var(--accent); }
 .print-only { display: none; }
 @media print {
 	body { background: none; }
-	.topbar, .sidebar, .next-page, .skip, .buttons, .filters, .lab-index, .lab-head a, .course-map, .geometry-parts, .surface, .surface-text, .theme-button, .demo, .entry-demo { display: none; }
+	.topbar, .sidebar, .next-page, .skip, .copy-email, .buttons, .filters, .lab-index, .lab-head a, .course-map, .geometry-parts, .surface, .surface-text, .theme-button, .demo, .entry-demo { display: none; }
 	.layout { display: block; }
 	.page, .page.wide { max-width: none; padding: 0; }
 	.home { min-height: 0; }
