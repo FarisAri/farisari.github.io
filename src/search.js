@@ -11,6 +11,7 @@ export const PARTS = [
 	['Chess rating', '/chess#rating', 'How my rating changed', 'elo rapid blitz bullet chart'],
 	['How my games end', '/chess#endings', 'My chess results by length and ending', 'checkmate resignation time draw stalemate longest quickest win'],
 	['Chess openings', '/chess#openings', 'The openings I play most', 'scandinavian italian vienna gambit sicilian slav defense'],
+	['Your own scramble', '/cube#moves', 'Type cube moves, see them in 3D and share them', 'algorithm algorithms alg algs notation type'],
 	['Solve your cube', '/cube#solver', 'Paint in your cube and get a solution', "rubik's rubiks solver"],
 ];
 

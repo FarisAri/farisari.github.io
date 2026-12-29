@@ -36,7 +36,7 @@ test('hidden pages stay hidden', () => {
 });
 
 test('the parts of pages are there', () => {
-	const code = ['Chess', 'CubeSolver'].map((name) => readFileSync(new URL(`../src/${name}.jsx`, import.meta.url), 'utf8')).join();
+	const code = ['Chess', 'CubeSolver', 'OwnMoves'].map((name) => readFileSync(new URL(`../src/${name}.jsx`, import.meta.url), 'utf8')).join();
 	PARTS.forEach(([, to]) => assert.ok(code.includes(`id="${to.split('#')[1]}"`), to));
 	const ids = content.resume.sections.flatMap((s) => s.entries.map((e) => slug(e.title)));
 	assert.equal(new Set(ids).size, ids.length);

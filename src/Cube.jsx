@@ -3,6 +3,7 @@ import Cube3D from './Cube3D';
 import CubeSolver from './CubeSolver';
 import DamagedLink from './DamagedLink';
 import Moves from './Moves';
+import OwnMoves from './OwnMoves';
 import Page from './Page';
 import SolveChart from './SolveChart';
 import useArrowKeys from './arrow-keys';
@@ -89,7 +90,7 @@ export default function Cube() {
 	// A press made with the keyboard has a detail of 0 and leaves the focus where it is. So do phones,
 	// where moving it would confuse screen readers.
 	const toTimer = (e) => {
-		if (e.detail && e.target.closest('button, label') && window.matchMedia('(hover: hover)').matches) setTimeout(() => pad.current?.focus({ preventScroll: true }));
+		if (e.detail && e.target.closest('button, .inspect') && window.matchMedia('(hover: hover)').matches) setTimeout(() => pad.current?.focus({ preventScroll: true }));
 	};
 	timer.current.inspect = inspect;
 	timer.current.moves = moves;
@@ -310,6 +311,7 @@ export default function Cube() {
 						<summary>What the letters mean</summary>
 						<div><p>{content.cube.letters}</p></div>
 					</details>
+					<OwnMoves showing={moves} onUse={(list) => { endRace(); setMoves(list); }} />
 				</div>
 				{/* On a touch screen the timer fills the screen during a solve, and this keeps its place on the page. */}
 				<div className="timer-place">

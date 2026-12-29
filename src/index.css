@@ -696,6 +696,12 @@ button.bit:hover { border-color: var(--accent); }
 .cube { display: grid; gap: 1rem; }
 .scramble { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1.5rem; }
 .scramble-notes { margin-top: 0.75rem; }
+.own-moves form { display: flex; flex-wrap: wrap; gap: 0.5rem 0.75rem; margin-top: 0.6rem; }
+.own-moves label { flex-basis: 100%; }
+.moves-example { white-space: nowrap; }
+.own-moves input { flex: 1 1 14rem; min-width: 0; min-height: calc(44 * var(--px)); padding: 0.3rem 0.7rem; background: var(--background); border: 1px solid var(--muted); border-radius: 8px; }
+.own-moves input[aria-invalid=true] { border-color: var(--loss); }
+.own-moves [role=status] { min-height: 1.6em; }
 .race { margin-top: 0.5rem; }
 .scramble-moves mark, .solution mark { border-radius: 4px; box-shadow: 0 0 0 0.15em var(--selected); background: var(--selected); color: inherit; }
 .scramble-moves { font-size: 1.35rem; font-weight: 600; line-height: 1.5; word-spacing: 0.25em; }
