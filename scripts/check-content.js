@@ -56,6 +56,7 @@ export function checkContent({ content, pages, html, exists }) {
 	}
 	const known = (code, where) => { if (!codes.has(code)) notes.push(`${where} names "${code}", which isn't in any term, so it isn't shown.`); };
 	Object.keys(demos).forEach((code) => known(code, 'coursework.demos'));
+	reading.sections.flatMap((s) => s.books).forEach((book) => { if (book.course) known(book.course, `The book "${book.title}"`); });
 	if (map) {
 		Object.entries(map.builds).forEach(([code, needs]) => [code, ...needs].forEach((c) => known(c, 'coursework.map.builds')));
 		map.rows.flat().forEach((code) => known(code, 'coursework.map.rows'));

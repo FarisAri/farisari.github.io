@@ -47,10 +47,11 @@ test('slips are found and explained', () => {
 });
 
 test('what does no harm is only a note', () => {
-	const hidden = check((c) => { c.home.featured.to = '/sketches'; c.coursework.map.builds['A 2'] = ['A1']; });
+	const hidden = check((c) => { c.home.featured.to = '/sketches'; c.coursework.map.builds['A 2'] = ['A1']; c.reading.sections[0].books[0].course = 'B1'; });
 	assert.deepEqual(hidden.problems, []);
 	assert.match(hidden.notes[0], /hidden/);
-	assert.match(hidden.notes[1], /"A1", which isn't in any term/);
+	assert.match(hidden.notes[1], /"Book" names "B1", which isn't in any term/);
+	assert.match(hidden.notes[2], /"A1", which isn't in any term/);
 	const { problems, notes } = check((c) => { c.coursework.map.builds['A 3'] = ['A 1', 'A 2']; });
 	assert.deepEqual(problems, []);
 	assert.match(notes[0], /from A 1 to A 3 runs behind A 2/);

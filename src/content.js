@@ -144,6 +144,7 @@ const content = {
 		school: "Courses at Oregon State University, newest first.",
 		// Courses with something to play with on this site.
 		demos: {
+			"MTH 231": "/lab#mst",
 			"ECE 200": "/lab#sampling",
 			"ECE 201": "/lab#circuit",
 			"ECE 204": "/lab#alu",
@@ -286,10 +287,10 @@ const content = {
 						place: "Corvallis, Oregon",
 						dates: "Oct. 2026 – Present",
 						points: [
-							"Staffed the Cultural Resource Center front desk, handling phone, email, and in-person inquiries and giving tours to students and campus partners",
-							"Planned and ran cultural events for 100+ attendees, covering logistics, promotion, check-in, and room setup",
-							"Collaborated with student organizations and campus departments to build an inclusive community for students from underrepresented backgrounds",
-							"Connected students to campus resources such as food and housing support, and referred crises to professional staff",
+							"Staff the Cultural Resource Center front desk, handling phone, email, and in-person inquiries and giving tours to students and campus partners",
+							"Plan and run cultural events for 100+ attendees, covering logistics, promotion, check-in, and room setup",
+							"Collaborate with student organizations and campus departments to build an inclusive community for students from underrepresented backgrounds",
+							"Connect students to campus resources such as food and housing support, and refer crises to professional staff",
 						],
 					},
 					{
@@ -371,7 +372,7 @@ const content = {
 	],
 
 
-	// Each book: title, and optionally author, a short note, a link, and a demo on this site.
+	// Each book: title, and optionally author, a short note, a link, a demo on this site, and the code of a course on the same subject.
 	reading: {
 		intro: "Books, articles, and papers I'm reading, have read, and want to read.",
 		// A section with no entries shows as an empty panel.
@@ -379,7 +380,7 @@ const content = {
 			{
 				title: "Currently Reading 📖",
 				books: [
-					{ title: "Linear Algebra Done Wrong", author: "Sergei Treil", link: "https://sites.google.com/a/brown.edu/sergei-treil-homepage/linear-algebra-done-wrong", note: "Book, free online", demo: { to: "/lab#matrix", text: "See what a matrix does" } },
+					{ title: "Linear Algebra Done Wrong", author: "Sergei Treil", link: "https://sites.google.com/a/brown.edu/sergei-treil-homepage/linear-algebra-done-wrong", note: "Book, free online", demo: { to: "/lab#matrix", text: "See what a matrix does" }, course: "MTH 342" },
 				],
 			},
 			{
@@ -392,8 +393,8 @@ const content = {
 			{
 				title: "Plan to Read 📚",
 				books: [
-					{ title: "Understanding Analysis", author: "Stephen Abbott", link: "https://link.springer.com/book/10.1007/978-1-4939-2712-8" },
-					{ title: "Differential Geometry of Curves and Surfaces", author: "Kristopher Tapp", link: "https://link.springer.com/book/10.1007/978-3-319-39799-3", demo: { to: "/geometry", text: "See how surfaces curve" } },
+					{ title: "Understanding Analysis", author: "Stephen Abbott", link: "https://link.springer.com/book/10.1007/978-1-4939-2712-8", course: "MTH 311" },
+					{ title: "Differential Geometry of Curves and Surfaces", author: "Kristopher Tapp", link: "https://link.springer.com/book/10.1007/978-3-319-39799-3", demo: { to: "/geometry", text: "See how surfaces curve" }, course: "MTH 434" },
 				],
 			},
 		],
