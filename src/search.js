@@ -1,6 +1,6 @@
 // What the search box looks through: every page, and the parts of the pages that have an address.
 import { courseHash, courseMap } from './course-map.js';
-import { ALSO, typos } from './nearest-page.js';
+import { ALSO, nearestPage, typos } from './nearest-page.js';
 
 // Parts of the Chess and Cube pages: [name, address, a line about it, other words for it].
 export const PARTS = [
@@ -116,4 +116,30 @@ export function search(entries, typed) {
 		.filter(({ score }) => score)
 		.sort((a, b) => b.score - a.score)
 		.map(({ entry }) => entry);
+}
+
+const NOISE = ['faris', 'ari', 'my', 'index', 'html', 'htm', 'php', 'page', 'pages', 'www', 'the', 'and', 'en', 'home', 'main'];
+
+// What a wrong address was probably meant for, best first: the page with a name like it, then what the search finds for
+// the words in it, so "/lab/fourier" leads to the drawing demo and "/mth-341" to the course.
+export function suggest(entries, pathname, pages, most = 3) {
+	let path = pathname;
+	try { path = decodeURIComponent(pathname); } catch { /* not a valid address, so taken as it is */ }
+	// "/blog/myChessGames.html" -> ["blog", "my chess games"]
+	const parts = path.split('/').map((part) => plain(part.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/\.[a-z]{2,5}$/i, '')).split(' ').filter((word) => word.length > 1 && !NOISE.includes(word)).join(' ')).filter(Boolean);
+	const look = (words) => {
+		const found = search(entries, words);
+		if (found.length) return found;
+		const other = correct(entries, words);
+		return other ? search(entries, other) : [];
+	};
+	// All of the address if anything fits it, or else its last part, which says the most.
+	const all = look(parts.join(' '));
+	const found = all.length || parts.length < 2 ? all : look(parts.at(-1));
+	const page = nearestPage(pathname, pages);
+	const first = page && entries.find((entry) => entry.to === page.path);
+	// After the best of them, only what has one of the words in its name, or the list says little.
+	const words = parts.join(' ').split(' ');
+	const named = found.filter(({ look: [title] }, i) => !i || words.some((word) => title.includes(` ${word}`)));
+	return [...new Set([first, ...named].filter(Boolean))].slice(0, most);
 }
