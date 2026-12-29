@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { COLORS, inWords, place, turn } from './cube';
+import { COLORS, inWords, isSolved, place, turn } from './cube';
 
 const DISTANCE = 11; // from the eye to the middle of the cube, which is 3 wide
 const SPEED = 330; // milliseconds for one move
@@ -126,7 +126,7 @@ export default function Cube3D({ moves, setup = NONE, solving = false, done = 0,
 	useEffect(() => { onMove?.(reported); }, [reported]); // eslint-disable-line
 	const label = solving
 		? at === n ? 'Solved' : `${!moving ? 'Next:' : forward ? 'Turning' : 'Undoing'} ${moves[step]}, move ${step + 1} of ${n}`
-		: current ? `${forward ? 'Turning' : 'Undoing'} ${current}, move ${step + 1} of ${n}` : at === 0 ? 'Solved' : at === n ? 'Scrambled' : `Did ${moves[shown]}, move ${at} of ${n}`;
+		: current ? `${forward ? 'Turning' : 'Undoing'} ${current}, move ${step + 1} of ${n}` : at === 0 ? 'Solved' : at === n ? (isSolved([...setup, ...moves]) ? 'Solved again' : 'Scrambled') : `Did ${moves[shown]}, move ${at} of ${n}`;
 	const words = reported === null ? (at === 0 && n && !moving ? 'Press Next to go move by move' : '') : moving && !forward ? '' : inWords(moves[shown]);
 	const action = moving ? 'Pause' : solving ? (at === n ? 'Start over' : 'Play') : at === 0 ? 'Scramble it' : 'Solve it';
 

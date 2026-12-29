@@ -84,6 +84,12 @@ export function stickers(moves) {
 	});
 }
 
+// Whether the cube looks solved after the given moves: every side has one color.
+export const isSolved = (moves) => {
+	const seen = {};
+	return stickers(moves).every(({ face, color }) => (seen[face] ??= color) === color);
+};
+
 // Competitions give 15 seconds to look at the cube. Starting at 15.00 or later adds 2 seconds, and from 17.00
 // the solve doesn't count. https://www.worldcubeassociation.org/regulations/#A4d
 export const INSPECTION = 15000;
