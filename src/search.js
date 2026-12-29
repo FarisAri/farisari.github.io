@@ -77,7 +77,7 @@ export function searchEntries(content, pages) {
 		...[...coursework.terms].reverse().flatMap((term) => term.courses.map(([code, name]) => (
 			{ title: `${code}: ${name}`, about: `Course, ${term.title.split(' ').slice(0, 2).join(' ')}`, to: `/coursework${onMap.has(code) ? courseHash(code) : ''}`, words: [code, ...(code.startsWith('MTH') ? [code.replace('MTH', 'MATH')] : [])].flatMap((c) => [c, c.replace(' ', '')]).join(' ') }))),
 		...reading.sections.flatMap((section) => section.books.map((book) => (
-			{ title: book.title, about: `Reading list${book.author ? `, by ${book.author}` : ''}`, to: '/reading', words: section.title }))),
+			{ title: book.title, about: `Reading list${book.author ? `, by ${book.author}` : ''}`, to: '/reading', words: `${section.title} ${book.course || ''}` }))),
 		...resume.sections.flatMap((section) => section.entries.map((entry) => (
 			{ title: entry.title, about: ['Resume', entry.org || entry.place].filter(Boolean).join(', '), to: `/resume#${slug(entry.title)}`, words: [section.title, entry.note, ...(entry.points || [])].join(' ') }))),
 		{ title: 'Skills', about: 'Resume', to: '/resume#skills', words: `${resume.skills.flat().join(' ')} programming coding software` },

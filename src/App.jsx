@@ -4,7 +4,7 @@ import { Link, Outlet, Route, Routes, useLocation, useNavigate, useNavigationTyp
 import CopyEmail from './CopyEmail';
 import CourseMap from './CourseMap';
 import { courseHash } from './course-map';
-import { coursePath, onMap } from './courses';
+import { courseName, coursePath, onMap } from './courses';
 import External from './External';
 import Home from './Home';
 import Page from './Page';
@@ -230,6 +230,7 @@ const ReadingList = () => (
 										{book.demo ? <Link className="demo" to={book.demo.to}>{book.demo.text} →</Link> : null}
 									</div>
 								) : null}
+								{courseName(book.course) ? <p className="muted small-text book-course">Same subject as <Link to={coursePath(book.course)}>{courseName(book.course)} ({book.course.replace(' ', '\u00a0')})</Link></p> : null}
 							</li>
 						))}
 					</ul>
