@@ -21,7 +21,7 @@ const pick = (list, length, solved, not) => {
 	return mixed.find((g) => length === 1 || endsInTwo(g)) || not || list[0];
 };
 
-export default function Puzzle({ games }) {
+export default function Puzzle({ games, onWatch }) {
 	const solvedLists = { 1: useSavedList(STORAGE[1]), 2: useSavedList(STORAGE[2]) };
 	const [puzzle, setPuzzle] = useState(() => ({ length: 1, game: pick(games, 1, solvedLists[1]) }));
 	const { length, game } = puzzle;
@@ -166,7 +166,7 @@ export default function Puzzle({ games }) {
 						: length === 2 ? (count ? `You solved ${count} of these, all from my games. ` : 'All from my games. ')
 							: count ? `You solved ${count} of ${games.length} puzzles, all from my games. ` : `${games.length} puzzles, all from my games. `}<External href={game.url}>See this game on chess.com</External>
 				</p>
-				{game.url ? <p className="small-text"><button type="button" className="link-button" onClick={async () => setNote(await shareLink(puzzleHash(game.url, length)))}>Share this puzzle</button> <span className="muted" role="status">{note}</span></p> : null}
+				{game.url ? <p className="small-text link-row"><button type="button" className="link-button" onClick={async () => setNote(await shareLink(puzzleHash(game.url, length)))}>Share this puzzle</button>{done ? <button type="button" className="link-button" onClick={() => onWatch(game, game.moves.split(' ').length - rest.length)}>See this moment in the game</button> : null}<span className="muted" role="status">{note}</span></p> : null}
 			</div>
 		</div>
 	);

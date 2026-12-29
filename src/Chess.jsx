@@ -367,7 +367,7 @@ function GameReplay({ games, picked, start, onPick, panel, lost }) {
 	);
 }
 
-function Puzzles({ games, checking }) {
+function Puzzles({ games, checking, onWatch }) {
 	const mates = games.filter((g) => g.outcome === 'win' && g.reason === 'checkmate' && g.moves);
 	if (mates.length === 0) return null;
 	return (
@@ -375,7 +375,7 @@ function Puzzles({ games, checking }) {
 			<h2>Find the checkmate</h2>
 			<DamagedLink name="puzzles" what="the puzzle" good={(text) => { const wanted = parsePuzzleHash(`#puzzles=${text}`); return wanted && (checking || mates.some((g) => g.url?.endsWith(`/${wanted.id}`))); }} />
 			<Part loading="Setting up the board…">
-				<Puzzle games={mates} />
+				<Puzzle games={mates} onWatch={onWatch} />
 			</Part>
 		</section>
 	);
@@ -509,8 +509,9 @@ export default function Chess() {
 	const [start, setStart] = useState({ ply: 0, link: 0 }); // the move to open the game at, and how many links were opened
 	const [wanted, setWanted] = useState(null); // the game a shared link asks for, until it is found
 	const pick = (g) => { setPicked(g); setStart((old) => ({ ...old, ply: 0 })); setWanted(null); };
-	const watch = (g) => {
+	const watch = (g, ply = 0) => {
 		pick(g);
+		if (ply) setStart((old) => ({ ply, link: old.link + 1 })); // also when this game is on the board already
 		replay.current.scrollIntoView({ block: 'start' });
 		replay.current.focus({ preventScroll: true });
 	};
@@ -583,7 +584,7 @@ export default function Chess() {
 					</section>
 					<FindGame games={games} onWatch={watch} />
 					<GameReplay games={games} picked={picked} start={start} onPick={pick} panel={replay} lost={Boolean(wanted) && !checking} />
-					<Puzzles games={games} checking={checking} />
+					<Puzzles games={games} checking={checking} onWatch={watch} />
 					<PlayMe games={games} />
 					<section className="panel" id="rating"><Rating games={games} onWatch={watch} /></section>
 					<Openings games={games} onWatch={watch} />
