@@ -61,6 +61,7 @@ export default function Replay({ game, start = 0, yours = false }) {
 	const end = list ? list.length - 1 : 0;
 	const [at, setAt] = useState(Math.min(start, end));
 	const [note, setNote] = useState('');
+	const [turned, setTurned] = useState(false); // the board shows the side of the other player
 	const [playing, setPlaying] = useState(false);
 	const moveList = useRef(null);
 	const [turning, setTurning] = useState(null); // what the engine has said so far
@@ -135,7 +136,7 @@ export default function Replay({ game, start = 0, yours = false }) {
 	return (
 		<div className="replay" onKeyDown={onKeyDown}>
 			<div>
-				<Board board={board} white={game.white} marked={[from, to]} last={at ? { from, to, ply: at } : null} check={/[+#]$/.test(san) ? 'wb'[at % 2] : null} label={at ? `Position after ${moveName(at)}` : 'Starting position'} />
+				<Board board={board} white={game.white !== turned} marked={[from, to]} last={at ? { from, to, ply: at } : null} check={/[+#]$/.test(san) ? 'wb'[at % 2] : null} label={at ? `Position after ${moveName(at)}` : 'Starting position'} />
 				<div className="replay-controls" role="group" aria-label="Replay">
 					<button type="button" onClick={() => go(0)} disabled={at === 0} aria-label="First move">⏮&#xFE0E;</button>
 					<button type="button" onClick={() => go(at - 1)} disabled={at === 0} aria-label="Previous move">◀&#xFE0E;</button>
@@ -154,6 +155,7 @@ export default function Replay({ game, start = 0, yours = false }) {
 									: 'No single move turned this game, as far as the small engine on this page can see.'}
 				</div>
 				<p className="small-text link-row">
+					<button type="button" className="link-button" aria-pressed={turned} onClick={() => setTurned(!turned)}>Turn the board around</button>
 					{game.url ? <button type="button" className="link-button" onClick={async () => setNote(await shareLink(gameHash(game.url, at)))}>{at ? 'Share this moment' : 'Share this game'}</button> : null}
 					<button type="button" className="link-button" onClick={async () => setNote(await copyText(pgn()))} title="As PGN, the text that chess programs open">Copy the moves</button>
 					<External href={analysisLink(game)}>Analyze on Lichess</External>
