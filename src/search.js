@@ -6,7 +6,7 @@ import { ALSO, nearestPage, typos } from './nearest-page.js';
 export const PARTS = [
 	['Watch a game', '/chess#watch', 'My chess games, move by move', 'replay turning point latest best win lichess pgn'],
 	['Find the checkmate', '/chess#puzzles', 'Chess puzzles from my own games', 'mate in one two moves tactics'],
-	['Play against my moves', '/chess#play', 'A chess game against the moves I play', 'computer opponent engine easy'],
+	['Play against my moves', '/chess#play', 'A chess game against the moves I play', 'computer opponent engine easy bot ai'],
 	['Find a game', '/chess#find', 'My chess games by opponent or opening', 'username chess.com'],
 	['Chess rating', '/chess#rating', 'How my rating changed', 'elo rapid blitz bullet chart'],
 	['How my games go', '/chess#endings', 'My chess results by length, by ending, and after a win or a loss', 'end checkmate resignation time draw stalemate longest quickest win streak tilt next'],
@@ -17,11 +17,12 @@ export const PARTS = [
 
 // What else people may call things, for what the text on the site doesn't say itself.
 export const MORE = {
-	'/': 'email address location',
+	'/': 'email address location contact info source code',
+	'/coursework': 'classes schedule term quarter upcoming next math',
 	'/about': 'photo picture who biography',
 	'/resume': 'pdf download job jobs career employment hire hiring internship degree education',
 	'/resume#oregon-state-university': 'osu college school degree major study studies studying graduate graduates graduation gpa clubs nsbe',
-	'/cube': 'speedcube speedcuber rubik rubix 3x3 stopwatch clock csTimer average of 5 12 ao5 ao12 personal best record pb scrambler',
+	'/cube': 'speedcube speedcuber speedcubing times rubik rubix 3x3 stopwatch clock csTimer average of 5 12 ao5 ao12 personal best record pb scrambler',
 	'/chess': 'eudoxusOne chess.com',
 	'/geometry': 'gaussian manifold 3D',
 	'/chess#find': 'sicilian caro kann french eudoxusOne',
@@ -75,7 +76,7 @@ export function searchEntries(content, pages) {
 		...Object.entries(MODELS).flatMap(([part, models]) => Object.entries(models).map(([key, name]) => (
 			{ title: name, about: `3D ${part === 'curves' ? 'curve' : 'surface'} in ${geometry.title}`, to: `${geometry.app}#${part}=${key}`, out: true, words: '' }))),
 		...[...coursework.terms].reverse().flatMap((term) => term.courses.map(([code, name]) => (
-			{ title: `${code}: ${name}`, about: `Course, ${term.title.split(' ').slice(0, 2).join(' ')}`, to: `/coursework${onMap.has(code) ? courseHash(code) : ''}`, words: [code, ...(code.startsWith('MTH') ? [code.replace('MTH', 'MATH')] : [])].flatMap((c) => [c, c.replace(' ', '')]).join(' ') }))),
+			{ course: true, title: `${code}: ${name}`, about: `Course, ${term.title.split(' ').slice(0, 2).join(' ')}`, to: `/coursework${onMap.has(code) ? courseHash(code) : ''}`, words: [code, ...(code.startsWith('MTH') ? [code.replace('MTH', 'MATH')] : [])].flatMap((c) => [c, c.replace(' ', '')]).join(' ') }))),
 		...reading.sections.flatMap((section) => section.books.map((book) => (
 			{ title: book.title, about: `Reading list${book.author ? `, by ${book.author}` : ''}`, to: '/reading', words: `${section.title} ${book.course || ''}` }))),
 		...resume.sections.flatMap((section) => section.entries.map((entry) => (
@@ -85,11 +86,11 @@ export function searchEntries(content, pages) {
 	const paths = new Set(shown.map((page) => page.path));
 	const more = { ...MORE, '/about': `${MORE['/about']} ${content.about.paragraphs.flat().map((piece) => piece.text || piece).join('')} ${content.about.imageAlt} machine learning artificial intelligence` };
 	return entries.filter((e) => e.out || paths.has(e.to.split('#')[0]))
-		.map((e) => ({ ...e, look: [e.title, e.about, `${e.words} ${more[e.to] || ''}`].map((text) => ` ${plain(text)} `) }));
+		.map((e) => ({ ...e, look: [e.title, e.about, `${e.words} ${e.course ? '' : more[e.to] || ''}`].map((text) => ` ${plain(text)} `) }));
 }
 
 // Words that say nothing about what is being looked for, so "when does he graduate" is a search for "graduate".
-const FILLER = new Set('a an the of for to in on at is are was were do does did can what whats which when where how he him she they them his her their you your my faris fariss ari aris know'.split(' '));
+const FILLER = new Set('a an the of for to in on at is are was were do does did can what whats which when where how he him she they them his her their you your my faris fariss ari aris know and or with about you i me it'.split(' '));
 const wordsOf = (typed) => {
 	const words = plain(typed).split(' ').filter(Boolean);
 	const telling = words.filter((word) => !FILLER.has(word));
@@ -112,20 +113,39 @@ export function correct(entries, typed) {
 	return fixed.join(' ') === words.join(' ') ? null : fixed.join(' ');
 }
 
+// How well a word fits an entry: best as a whole word in its title, and not at all with 0.
+const fit = ({ look: [title, about, rest] }, word) => (title.includes(` ${word} `) ? 5 : title.includes(` ${word}`) ? 4 : about.includes(` ${word}`) ? 2 : rest.includes(` ${word}`) ? 1 : 0);
+
 // The entries that have every word typed, or the start of one, with the best first.
 export function search(entries, typed) {
 	const words = wordsOf(typed);
 	if (!words.length) return [];
 	return entries
 		.map((entry) => {
-			const [title, about, rest] = entry.look;
-			const points = words.map((word) => (title.includes(` ${word} `) ? 5 : title.includes(` ${word}`) ? 4 : about.includes(` ${word}`) ? 2 : rest.includes(` ${word}`) ? 1 : 0));
-			const whole = title.startsWith(` ${plain(typed)}`) ? 2 : 0;
+			const points = words.map((word) => fit(entry, word));
+			const whole = entry.look[0].startsWith(` ${plain(typed)}`) ? 2 : 0;
 			return { entry, score: points.includes(0) ? 0 : points.reduce((a, b) => a + b, whole) };
 		})
 		.filter(({ score }) => score)
 		.sort((a, b) => b.score - a.score)
 		.map(({ entry }) => entry);
+}
+
+// For when no entry has every word: the entries that have some of them, and which words those are. A word that few entries
+// have says more than one that is everywhere, so "circuit simulator" leads to the circuit.
+export function nearly(entries, typed, most = 4) {
+	// The start of a short word is in too many others: "bot" is not about a bottle.
+	const has = (entry, word) => (word.length > 4 || entry.look.some((text) => text.includes(` ${word} `) || text.includes(` ${word}s `)) ? fit(entry, word) : 0);
+	const words = [...new Set(wordsOf(typed).map((word) => (word.length > 3 ? word.replace(/(?<=ss)es$|(?<!s)s$/, '') : word)))];
+	const known = words.map((word) => [word, entries.filter((entry) => has(entry, word)).length]).filter(([word, n]) => n && word.length > 1);
+	const found = entries
+		.map((entry) => ({ entry, score: known.reduce((sum, [word, n]) => sum + Math.log(1 + entries.length / n) * Math.sqrt(has(entry, word)), 0) }))
+		.filter(({ score }) => score)
+		.sort((a, b) => b.score - a.score)
+		.filter(({ score }, i, [best]) => score > best.score / 2)
+		.slice(0, most)
+		.map(({ entry }) => entry);
+	return { found, words: known.map(([word]) => word).filter((word) => found.some((entry) => has(entry, word))) };
 }
 
 const NOISE = ['faris', 'ari', 'my', 'index', 'html', 'htm', 'php', 'page', 'pages', 'www', 'the', 'and', 'en', 'home', 'main'];
