@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { FIELDS } from './math';
+import { LONGEST, formula, ownField } from './formula';
+import { FIELDS, numbersToText, textToNumbers } from './math';
 import Share from './Share';
 
 const CROWD = 900; // square pixels for each particle
@@ -7,7 +8,21 @@ const TAIL = 8, SHADES = 4; // how many places on its path each particle remembe
 const GAP = 0.055; // seconds between those places
 const ACROSS = 7, DOWN = 4.6; // the part of the plane that always fits
 const EDGE = [3, 2]; // how far the sliders can move the wheel
-export const LIMITS = [[0, FIELDS.length - 1], ...EDGE.map((edge) => [-edge, edge])]; // for a link: the field, and where the wheel is
+const LIMITS = [[0, FIELDS.length], ...EDGE.map((edge) => [-edge, edge])]; // for a link: the field, and where the wheel is
+const OWN = FIELDS.length; // the number of the field that the visitor writes
+
+// A link has the visitor's two formulas after the numbers: "6,1.2,0.8,-y%2F2,x".
+const fieldToText = ([number, x, y, typed]) => [numbersToText([number, x, y]), ...(number === OWN ? typed.map(encodeURIComponent) : [])].join();
+export function textToField(text) {
+	const parts = text.split(',');
+	const numbers = textToNumbers(parts.slice(0, 3).join(), LIMITS);
+	if (!numbers || parts.length !== (numbers[0] === OWN ? 5 : 3)) return null;
+	try {
+		const typed = parts.slice(3).map(decodeURIComponent);
+		if (typed.length) ownField(typed);
+		return [...numbers, typed];
+	} catch { return null; }
+}
 const show = (x) => (Math.abs(x) < 0.005 ? '0' : String(Number(x.toFixed(2))).replace('-', '−'));
 
 export default function Field() {
@@ -16,7 +31,23 @@ export default function Field() {
 	const [wheel, setWheel] = useState([1.2, 0.8]);
 	const [playing, setPlaying] = useState(false);
 	const live = useRef({ turned: 0, particles: [] });
-	const field = FIELDS[chosen];
+	const [typed, setTyped] = useState(null); // the visitor's two formulas
+	const [own, setOwn] = useState(null); // the last ones that could be read: { typed, at, div, curl }
+	const [wrong, setWrong] = useState(null); // what is wrong with the ones typed now: { which, why }
+	const field = FIELDS[chosen] || own;
+	const write = (texts) => {
+		setTyped(texts);
+		for (const which of [0, 1]) {
+			try { formula(texts[which]); } catch (error) { setWrong({ which, why: error.message }); return; }
+		}
+		setWrong(null);
+		setOwn({ typed: texts, ...ownField(texts) });
+	};
+	// Starts with the formulas of the field that is showing.
+	const choose = (i) => {
+		if (i === OWN && !own) write(FIELDS[chosen].typed);
+		setChosen(i);
+	};
 	Object.assign(live.current, { field, wheel, playing });
 
 	useEffect(() => {
@@ -111,7 +142,8 @@ export default function Field() {
 				p.left -= dt;
 				if (p.left < 0 || !inside(next)) state.particles[i] = born();
 			});
-			state.turned = (state.turned + (state.field.curl(...state.wheel) / 2) * dt) % (2 * Math.PI);
+			const curl = state.field.curl(...state.wheel);
+			if (Number.isFinite(curl)) state.turned = (state.turned + (curl / 2) * dt) % (2 * Math.PI);
 			paint();
 			run();
 		};
@@ -172,7 +204,7 @@ export default function Field() {
 		};
 	}, []);
 
-	useEffect(() => { live.current.refresh(true); }, [chosen]);
+	useEffect(() => { live.current.refresh(true); }, [chosen, own]);
 	useEffect(() => { live.current.refresh(false); }, [playing, wheel]);
 
 	const div = field.div(...wheel), curl = field.curl(...wheel);
@@ -180,9 +212,22 @@ export default function Field() {
 	return (
 		<>
 			<div className="filters" role="group" aria-label="Fields">
-				{FIELDS.map(({ name }, i) => <button key={name} type="button" aria-pressed={i === chosen} onClick={() => setChosen(i)}>{name}</button>)}
+				{FIELDS.map(({ name }, i) => <button key={name} type="button" aria-pressed={i === chosen} onClick={() => choose(i)}>{name}</button>)}
+				<button type="button" aria-pressed={chosen === OWN} onClick={() => choose(OWN)}>Your own</button>
 			</div>
-			<canvas ref={canvas} className="fourier field" role="img" aria-label={`Particles following the field ${field.name}, with a small paddle wheel in it`} />
+			{chosen === OWN ? (
+				<div className="own-field">
+					{['Across', 'Up'].map((name, which) => (
+						<label key={name}>
+							<span>{name}</span>
+							<input type="text" value={typed[which]} maxLength={LONGEST} autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck="false" translate="no"
+								aria-invalid={wrong?.which === which} aria-describedby="own-field-help" onChange={(e) => write(typed.map((old, i) => (i === which ? e.target.value : old)))} />
+						</label>
+					))}
+					<p id="own-field-help" className="small-text" role="status">{wrong ? <><b>{['Across', 'Up'][wrong.which]}:</b> {wrong.why}</> : <span className="muted">How fast a particle moves across and up, from where it is. Such as x^2 - y, or sin(xy).</span>}</p>
+				</div>
+			) : null}
+			<canvas ref={canvas} className="fourier field" role="img" aria-label={`Particles following ${chosen === OWN ? 'your own field' : `the field ${field.name}`}, with a small paddle wheel in it`} />
 			<div className="lab-controls">
 				<div className="circuit-sliders">
 					{['x', 'y'].map((name, d) => (
@@ -196,14 +241,15 @@ export default function Field() {
 			</div>
 			<div className="matrix-facts">
 				<dl>
-					<div><dt>Field</dt><dd>{field.text}</dd></div>
-					<div><dt>Divergence at the wheel</dt><dd>{show(div)}. {flat(div) ? 'As much flows in as out.' : div > 0 ? 'More flows out than in.' : 'More flows in than out.'}</dd></div>
-					<div><dt>Curl at the wheel</dt><dd>{show(curl)}. {flat(curl) ? 'The wheel doesn’t turn.' : `The wheel turns ${curl > 0 ? 'counterclockwise' : 'clockwise'}.`}</dd></div>
+					<div><dt>Field</dt><dd>{chosen === OWN ? <span translate="no">F(x, y) = ({own.typed.join(', ').replaceAll('-', '−')})</span> : field.text}</dd></div>
+					<div><dt>Divergence at the wheel</dt><dd>{!Number.isFinite(div) ? 'Not defined here.' : <>{show(div)}. {flat(div) ? 'As much flows in as out.' : div > 0 ? 'More flows out than in.' : 'More flows in than out.'}</>}</dd></div>
+					<div><dt>Curl at the wheel</dt><dd>{!Number.isFinite(curl) ? 'Not defined here.' : <>{show(curl)}. {flat(curl) ? 'The wheel doesn’t turn.' : `The wheel turns ${curl > 0 ? 'counterclockwise' : 'clockwise'}.`}</>}</dd></div>
 				</dl>
 			</div>
-			<Share what="this field" name="field" numbers={[chosen, ...wheel]} limits={LIMITS} onOpen={([number, ...at]) => {
+			<Share what="this field" name="field" numbers={[chosen, ...wheel, own?.typed]} write={fieldToText} read={textToField} onOpen={([number, x, y, texts]) => {
+				if (number === OWN) write(texts);
 				setChosen(Math.round(number));
-				setWheel(at.map((x) => Math.round(x * 10) / 10));
+				setWheel([x, y].map((x) => Math.round(x * 10) / 10));
 			}} />
 		</>
 	);

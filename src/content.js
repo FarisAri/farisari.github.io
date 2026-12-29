@@ -90,7 +90,7 @@ const content = {
 		},
 		field: {
 			title: "Follow the field",
-			text: "A vector field puts an arrow at every point, and these particles go where the arrows say. Move the paddle wheel around to feel the field at one point.",
+			text: "A vector field puts an arrow at every point, and these particles go where the arrows say. Move the paddle wheel around to feel the field at one point, or write a field of your own.",
 		},
 		circuit: {
 			title: "RLC circuit",
