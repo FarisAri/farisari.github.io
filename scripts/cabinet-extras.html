@@ -28,9 +28,15 @@
 .big { --big: 1.25; }
 .big.bigger { --big: 1.75; }
 .big .app { grid-template-columns: minmax(0, 1fr) calc(372px * var(--big)); }
-.big :is(header, .panel, .shelf, .plate, .legend, .tools, #hint) { zoom: var(--big); }
+.big :is(header, .panel, .shelf, .plate, .legend, .tools, #hint, .keys-note) { zoom: var(--big); }
 .big :is(#labels > span, #inset span) { font-size: calc(15px * var(--big)); }
 .big #inset { width: min(34%, 230px * var(--big)); bottom: calc(34px * var(--big)); }
+/* What the keys do, in place of the hint about dragging, while a keyboard is used on the model. */
+.keys-note { position: absolute; right: 14px; bottom: 12px; max-width: min(60%, 440px); padding: 6px 14px; background: var(--deep); pointer-events: none; opacity: 0; }
+#gl:focus-visible ~ .keys-note { opacity: 1; }
+#gl:focus-visible ~ #hint { visibility: hidden; }
+@media (max-width: 899px) { .keys-note { inset: 44px 14px auto; max-width: none; padding: 4px 2px; background: none; font-size: 15px; } }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .site-link { order: 3; align-self: center; margin-left: auto; padding: 10px 0; color: var(--dim); text-decoration: none; white-space: nowrap; }
 .site-link:hover { color: var(--plaster); }
 @media (max-width: 899px) and (orientation: portrait) { .site-link { order: 0; padding: 4px 0; } .tabs { flex-basis: 100%; } .tabs, h1 { order: 0; } }
@@ -111,5 +117,73 @@ if (window.cabinet) {
 		timer = setTimeout(() => { note.textContent = ''; }, 4000);
 	};
 	document.querySelector('.tools').append(share, note);
+
+	// The keyboard can do what dragging does: move the pin or the frame, and turn the slice.
+	const { hit, px, view, D } = window.cabinet; // but not "surf", which changes with the model
+	const gl = document.getElementById('gl'), stage = document.getElementById('stage');
+	const keys = Object.assign(document.createElement('p'), { className: 'keys-note' });
+	keys.id = 'keys-note';
+	const said = Object.assign(document.createElement('p'), { className: 'unseen' });
+	said.setAttribute('role', 'status');
+	stage.append(keys, said);
+	gl.setAttribute('role', 'application');
+	gl.setAttribute('aria-label', '3D model');
+	gl.setAttribute('aria-describedby', 'keys-note');
+	const show = () => { keys.textContent = `The arrow keys turn the model. With Shift, they move the ${S.mode === 'curves' ? 'frame along the curve' : 'brass pin'}. + and \u2212 zoom.`; };
+	gl.addEventListener('focus', show);
+	const changed = () => { D.over = D.sync = D.draw = 1; };
+	// Read out once the keys have been quiet for a moment, from the numbers in the panel.
+	let later;
+	const tell = () => {
+		clearTimeout(later);
+		later = setTimeout(() => {
+			const number = (id) => document.getElementById(id).textContent;
+			const K = () => window.cabinet.surf.frame(...S.pin).K;
+			said.textContent = S.mode === 'curves' ? `Curvature ${number('r-kap')}, torsion ${number('r-tau')}`
+				: S.mode === 'transport' ? `Arrow turned by ${number('r-ang')}` : `Gaussian curvature ${K().toFixed(3).replace('-', '\u2212')}`;
+		}, 600);
+	};
+	const slide = (by) => { S.t = Math.min(1, Math.max(0, S.t + by)); changed(); };
+	const STEP = 12; // how far a key moves the pin on the screen, in pixels
+	const TURNS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+	document.addEventListener('keydown', (e) => {
+		const way = TURNS[e.key];
+		if (e.target !== gl || !way || !e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
+		e.preventDefault();
+		e.stopPropagation(); // the app would turn the model
+		if (S.mode === 'curves') slide((way[0] - way[1]) * 0.01);
+		else {
+			const [x, y] = px(window.cabinet.surf.pos(...S.pin));
+			const to = hit([x + way[0] * STEP, y + way[1] * STEP]);
+			if (to) { S.pin = to; changed(); }
+			// Over the edge, the model turns to bring the rest of it into view.
+			else { view.trot -= way[0] * 0.15; view.tph = Math.min(1.5, Math.max(-1.45, view.tph - way[1] * 0.12)); }
+		}
+		tell();
+	}, true);
+
+	// The two curves in the panel that can be dragged.
+	const scrubber = (id, label, move, value) => {
+		const plot = document.getElementById(id);
+		const set = () => Object.entries(value()).forEach(([name, to]) => plot.setAttribute(`aria-${name}`, to));
+		Object.entries({ role: 'slider', tabindex: 0, 'aria-label': label, 'aria-valuemin': 0 }).forEach(([name, to]) => plot.setAttribute(name, to));
+		set();
+		plot.addEventListener('focus', set);
+		plot.addEventListener('keydown', (e) => {
+			const by = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -5, PageUp: 5 }[e.key];
+			if (!by || e.ctrlKey || e.metaKey || e.altKey) return;
+			e.preventDefault();
+			move(by);
+			changed();
+			set();
+		});
+	};
+	const slice = () => {
+		const f = window.cabinet.surf.frame(...S.pin), angle = S.dir - f.phi;
+		return { degrees: Math.round((((angle * 180) / Math.PI % 360) + 360) % 360), bend: f.k1 * Math.cos(angle) ** 2 + f.k2 * Math.sin(angle) ** 2 };
+	};
+	scrubber('p-euler', 'Direction of the slice', (by) => { S.dir += (by * Math.PI) / 36; },
+		() => { const { degrees, bend } = slice(); return { valuemax: 360, valuenow: degrees, valuetext: `${degrees} degrees, curvature ${bend.toFixed(3).replace('-', '\u2212')}` }; });
+	scrubber('p-kt', 'Place along the curve', (by) => slide(by * 0.01), () => ({ valuemax: 100, valuenow: Math.round(S.t * 100), valuetext: `${Math.round(S.t * 100)}% of the way` }));
 }
 </script>
