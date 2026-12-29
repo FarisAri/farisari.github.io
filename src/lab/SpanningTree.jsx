@@ -171,7 +171,7 @@ export default function SpanningTree() {
 				<span id="mst-keys" className="visually-hidden">Arrow keys move a crosshair. Space adds a point there, or removes the one under it. Enter picks a point up, and puts it down again.</span>
 				<span className="visually-hidden" role="status">{carried >= 0 ? 'Picked up a point.' : under >= 0 ? 'On a point.' : ''}</span>
 			</div>
-			<div className="segmented mst-ways" role="group" aria-label="Algorithm">
+			<div className="segmented lab-switch" role="group" aria-label="Algorithm">
 				<button type="button" aria-pressed={!growing} onClick={() => choose(false)}>Kruskal’s</button>
 				<button type="button" aria-pressed={growing} onClick={() => choose(true)}>Prim’s</button>
 			</div>

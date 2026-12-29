@@ -567,6 +567,7 @@ button.square:focus-visible { z-index: 1; outline: 3px solid #260636; outline-of
 .circuit-sliders { flex: 1 1 17rem; display: grid; gap: 0.35rem; }
 .circuit-sliders .slider { flex: none; }
 .circuit-sliders .slider span { min-width: 7rem; font-variant-numeric: tabular-nums; }
+.circuit-switch { margin-bottom: 0.5rem; }
 .circuit-summary { flex: 1 1 18rem; min-height: 3.2em; }
 .matrix-facts { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem; margin-top: 1rem; }
 .matrix { display: grid; grid-template-columns: repeat(2, minmax(0, 4.5rem)); gap: 0.35rem; padding: 0.35rem 0.6rem; border: solid var(--text); border-width: 0 2px; border-radius: 10px; }
@@ -627,7 +628,7 @@ button.bit:hover { border-color: var(--accent); }
 .mst { display: block; width: 100%; border: 1px solid var(--border); border-radius: 8px; background: var(--background); cursor: crosshair; }
 .mst circle { fill: var(--accent); stroke: var(--background); stroke-width: 2; }
 .mst .apart { fill: var(--background); stroke: var(--accent); }
-.mst-ways { margin-top: 0.75rem; }
+.lab-switch { margin-top: 0.75rem; }
 .mst .reach { fill: transparent; stroke: none; cursor: grab; touch-action: none; }
 .mst.moving, .mst.moving .reach { cursor: grabbing; }
 .mst .cross { display: none; fill: none; stroke: var(--text); stroke-width: 2; pointer-events: none; }

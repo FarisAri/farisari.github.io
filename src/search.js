@@ -29,7 +29,7 @@ export const MORE = {
 	'/lab#sampling': 'sampling aliasing nyquist audio frequency signals dsp wave',
 	'/lab#matrix': 'matrices determinant eigenvalue eigenvalues eigenvector eigenvectors linear algebra transformation rotation shear reflection multiplication',
 	'/lab#field': 'curl divergence vector calculus flow pendulum whirlpool saddle van der pol slope ode odes differential equations phase portrait',
-	'/lab#circuit': 'resonance oscillation oscillator damping damped ohm ohms law resistor capacitor inductor electronics voltage differential equations step response',
+	'/lab#circuit': 'resonance oscillation oscillator damping damped ohm ohms law resistor capacitor inductor electronics voltage current amps differential equations step response',
 	'/lab#alu': 'binary adder add addition subtraction signed unsigned twos complement overflow verilog processor cpu logic hardware hexadecimal',
 	'/lab#mst': 'mst kruskal prim greedy graph theory network algorithms',
 	'/lab#routing': 'routing router shortest path graph theory network internet algorithms ospf',

@@ -81,6 +81,10 @@ $$\omega_d = \sqrt{\omega_0^2 - \alpha^2}$$
 
 $$\frac{v(t)}{V_s} = 1 - e^{-\alpha t} \left( \cos\, \omega_d t + \frac{\alpha}{\omega_d} \sin\, \omega_d t \right)$$
 
+The current is what fills the capacitor, so it follows how fast the voltage changes, $i = C\, v'$. It is 0 whenever the voltage is at the top or bottom of a swing:
+
+$$i(t) = \frac{V_s}{\omega_d L}\, e^{-\alpha t} \sin\, \omega_d t$$
+
 # alu
 
 Adding goes one bit at a time, from the right. Each bit takes in a carry $c_i$ and passes one on:

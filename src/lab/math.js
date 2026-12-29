@@ -167,7 +167,8 @@ export function alu(op, a, b) {
 }
 
 // A resistor, an inductor and a capacitor in series (ohms, henries, farads), switched onto a source.
-// "at" gives the capacitor's voltage after t seconds, as a share of the source's.
+// "at" gives the capacitor's voltage after t seconds, as a share of the source's. "current" gives the amps for each volt
+// of the source, which are highest at "crest" seconds.
 export function rlc(R, L, C) {
 	const natural = 1 / Math.sqrt(L * C); // how fast it would swing with no resistor, in radians per second
 	const decay = R / (2 * L);
@@ -175,7 +176,8 @@ export function rlc(R, L, C) {
 	const critical = 2 * Math.sqrt(L / C); // the resistance that only just stops the overshoot
 	const about = { natural, damping, critical };
 	if (Math.abs(damping - 1) < 0.01) {
-		return { ...about, kind: 'critical', peak: 1, slowest: 1 / natural, at: (t) => 1 - (1 + natural * t) * Math.exp(-natural * t) };
+		return { ...about, kind: 'critical', peak: 1, slowest: 1 / natural, at: (t) => 1 - (1 + natural * t) * Math.exp(-natural * t),
+			crest: 1 / natural, current: (t) => (t / L) * Math.exp(-natural * t) };
 	}
 	if (damping < 1) {
 		const w = Math.sqrt(natural ** 2 - decay ** 2);
@@ -183,11 +185,18 @@ export function rlc(R, L, C) {
 			...about, kind: 'under', slowest: 1 / decay,
 			peak: 1 + Math.exp((-decay * Math.PI) / w),
 			at: (t) => 1 - Math.exp(-decay * t) * (Math.cos(w * t) + (decay / w) * Math.sin(w * t)),
+			crest: Math.atan2(w, decay) / w,
+			current: (t) => (Math.exp(-decay * t) * Math.sin(w * t)) / (w * L),
 		};
 	}
 	const fast = -decay - Math.sqrt(decay ** 2 - natural ** 2);
 	const slow = natural ** 2 / fast; // the same as -decay + the root, without losing digits
-	return { ...about, kind: 'over', peak: 1, slowest: -1 / slow, at: (t) => 1 + (slow * Math.exp(fast * t) - fast * Math.exp(slow * t)) / (fast - slow) };
+	return {
+		...about, kind: 'over', peak: 1, slowest: -1 / slow,
+		at: (t) => 1 + (slow * Math.exp(fast * t) - fast * Math.exp(slow * t)) / (fast - slow),
+		crest: Math.log(fast / slow) / (slow - fast),
+		current: (t) => (Math.exp(slow * t) - Math.exp(fast * t)) / ((slow - fast) * L),
+	};
 }
 
 // ---------- Graphs ----------
