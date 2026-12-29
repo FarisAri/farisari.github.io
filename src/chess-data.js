@@ -210,7 +210,9 @@ function writeCache(me, months) {
 // chess.com, and there is something to show when chess.com turns a visitor away.
 async function readCopy(me) {
 	try {
-		const copy = await fetchJSON(COPY, 0);
+		const started = globalThis.chessCopy; // by the page itself, see scripts/prerender.js
+		delete globalThis.chessCopy;
+		const copy = await started || await fetchJSON(COPY, 0);
 		return copy.player === me ? copy : null;
 	} catch { return null; }
 }
