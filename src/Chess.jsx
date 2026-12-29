@@ -329,10 +329,12 @@ function highlights(games) {
 }
 
 function GameReplay({ games, picked, start, onPick, panel, lost }) {
-	const latest = games.filter((g) => g.moves).at(-1);
-	const { best } = highlights(games);
+	const played = useMemo(() => games.filter((g) => g.moves), [games]);
+	const latest = played.at(-1);
+	const { best } = useMemo(() => highlights(games), [games]);
 	const game = picked || latest;
 	if (!game) return null;
+	const place = played.findIndex((g) => g.url === game.url);
 	// Once someone uses the board, it stays on this game, even if a newer one arrives.
 	const keep = () => { if (!picked) onPick(game); };
 	const choices = [['Latest game', latest], ['Best win', best]].filter(([, g]) => g);
@@ -346,7 +348,14 @@ function GameReplay({ games, picked, start, onPick, panel, lost }) {
 			</div>
 			<DamagedLink name="watch" what="the game" good={(text) => parseGameHash(`#watch=${text}`)} />
 			<div role="status">{lost ? <p className="damaged">The game in this link isn’t here. It may be too new, or the link may be cut short. {picked ? null : 'This is my latest game instead.'}</p> : null}</div>
-			<p className="replay-title">
+			{place >= 0 ? (
+				<div className="game-steps small-text">
+					<button type="button" className="link-button" disabled={place === 0} onClick={() => onPick(played[place - 1])}>← Earlier game</button>
+					<button type="button" className="link-button" disabled={place === played.length - 1} onClick={() => onPick(played[place + 1])}>Later game →</button>
+					<span className="muted">{(place + 1).toLocaleString('en-US')} of {played.length.toLocaleString('en-US')}</span>
+				</div>
+			) : null}
+			<p className="replay-title" aria-live="polite">
 				<b className={`outcome ${game.outcome}`}>{capitalize(game.outcome)}</b> vs <b>{game.opponent}</b> ({game.opponentRating}), {fmtDate(new Date(game.time))}
 				<span className="muted"> · {describe(game)}</span>
 				{game.url ? <> · <External href={game.url}>chess.com</External></> : null}
