@@ -11,9 +11,11 @@ const OPEN = 'open-search';
 const MOST = 8; // results to list
 const TRY = ['circuit', 'puzzle', 'MTH 341', 'Python'];
 
+export const openSearch = () => window.dispatchEvent(new Event(OPEN));
+
 export function SearchButton() {
 	return (
-		<button type="button" className="icon-button" onClick={() => window.dispatchEvent(new Event(OPEN))} aria-label="Search this site" title="Search this site (Ctrl or ⌘ and K)">
+		<button type="button" className="icon-button" onClick={openSearch} aria-label="Search this site" title="Search this site (Ctrl or ⌘ and K)">
 			<Icon name="search" />
 		</button>
 	);

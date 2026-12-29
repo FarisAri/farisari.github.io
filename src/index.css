@@ -69,7 +69,7 @@ h3 { font-size: 1.05rem; font-weight: 600; line-height: 1.35; }
 h1:focus { outline: none; } /* focused by script on page changes, not by the visitor */
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
-.intro a, .about-text a, .surface-text a, .replay-title a, .small-text a, .demo, .entry-demo a, .now-panel dt a, .meant a { text-decoration: underline; text-underline-offset: 0.15em; }
+.intro a, .about-text a, .surface-text a, .replay-title a, .small-text a, .demo, .entry-demo a, .now-panel dt a { text-decoration: underline; text-underline-offset: 0.15em; }
 b { font-weight: 600; }
 img { display: block; max-width: 100%; height: auto; }
 button, select, input { font: inherit; color: inherit; }
@@ -770,7 +770,8 @@ button.bit:hover { border-color: var(--accent); }
 .solve-scramble { font-weight: 600; word-spacing: 0.2em; }
 /* A shared link that can't be read. */
 .damaged { margin: 0.5rem 0 1rem; padding: 0.6rem 0.9rem; border-left: 4px solid var(--loss); border-radius: 4px; background: var(--selected); }
-.meant { margin-bottom: 1rem; font-size: 1.15rem; }
+.meant { max-width: 34rem; margin-bottom: 1.5rem; }
+.meant .found { margin-inline: -0.6rem; }
 .small-text { margin-top: 0.75rem; font-size: 0.9rem; }
 @media (min-width: 43.75em) { .cube-side { grid-template-columns: 1fr 1fr; } }
 

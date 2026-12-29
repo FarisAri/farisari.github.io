@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import pages from '../src/pages.json' with { type: 'json' };
-import { correct, MODELS, MORE, PARTS, search, searchEntries, slug } from '../src/search.js';
+import { correct, MODELS, MORE, PARTS, search, searchEntries, slug, suggest } from '../src/search.js';
 
 // The real text, without the pictures.
 const source = readFileSync(new URL('../src/content.js', import.meta.url), 'utf8').replace(/^import (\w+) from .*$/gm, "const $1 = '';");
@@ -66,4 +66,16 @@ test('a typing mistake is corrected, but not a course number', () => {
 		assert.ok(search(entries, right).length, right);
 	});
 	['mth 999', 'fourier', 'fou', 'zebra', '', 'xyz'].forEach((typed) => assert.equal(correct(entries, typed), null, typed));
+});
+
+test('a wrong address leads to what its words name', () => {
+	const shown = pages.filter((page) => !page.hidden);
+	const meant = (address) => suggest(entries, address, shown).map(({ to }) => to);
+	for (const [from, to] of [
+		['/abuot', '/about'], ['/about.php', '/about'], ['/en/about', '/about'], ['/faris-resume.pdf', '/resume'], ['/fourier', '/lab#fourier'], ['/myChessOpenings', '/chess#openings'],
+		['/MTH-341', '/coursework#course=MTH-341'], ['/torus', '/curvature-cabinet/#curvature=torus'], ['/blog/dijkstra', '/lab#routing'],
+	]) assert.equal(meant(from)[0], to, from);
+	assert.deepEqual(meant('/lab/alu'), ['/lab', '/lab#alu']);
+	assert.ok(meant('/games').length <= 3);
+	for (const far of ['/nope', '/wp-admin', '/sketches', '/constructor', '/%', '/index.php', '/a/b/c']) assert.deepEqual(meant(far), [], far);
 });

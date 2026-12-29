@@ -10,12 +10,11 @@ import Home from './Home';
 import Lab from './lab/Lab';
 import Page from './Page';
 import Project from './Project';
-import Search from './Search';
+import Search, { openSearch } from './Search';
 import SideMenu from './SideMenu';
 import content from './content';
-import { nearestPage } from './nearest-page';
 import pages from './pages.json';
-import { slug } from './search';
+import { searchEntries, slug, suggest } from './search';
 import { activeTerm, termStatus, useToday } from './terms';
 
 // What is going on at the moment, put together from the rest of content.js.
@@ -253,13 +252,28 @@ const Sketches = () => (
 
 const NotFound = () => {
 	const { pathname } = useLocation();
-	// Every wrong address is sent the same page, so the suggestion comes once the page is running.
-	const [meant, setMeant] = useState(null);
-	useEffect(() => { setMeant(nearestPage(pathname) || null); }, [pathname]);
+	// Every wrong address is sent the same page, so the suggestions come once the page is running. The home page has a button.
+	const [meant, setMeant] = useState([]);
+	useEffect(() => { setMeant(suggest(searchEntries(content, pages), pathname, pages.filter((page) => !page.hidden)).filter(({ to }) => to !== '/')); }, [pathname]);
 	return (
 		<Page title="Page not found" intro="There's nothing at this address. It may have moved, or the link may have a typo.">
-			{meant && meant.path !== '/' ? <p className="meant" role="status">Did you mean <Link to={meant.path}>{meant.name}</Link>?</p> : null}
-			<Link className="button filled" to="/">Go to the home page</Link>
+			<div role="status">
+				{meant.length ? (
+					<div className="meant">
+						<h2>Did you mean {meant.length > 1 ? 'one of these' : 'this'}?</h2>
+						<ul className="found">
+							{meant.map(({ title, about, to, out }) => {
+								const text = <><b>{title}</b><span className="muted">{about}</span></>;
+								return <li key={title + to}>{out ? <External href={to}>{text}</External> : <Link to={to}>{text}</Link>}</li>;
+							})}
+						</ul>
+					</div>
+				) : null}
+			</div>
+			<div className="buttons">
+				<Link className="button filled" to="/">Go to the home page</Link>
+				<button type="button" className="button" onClick={openSearch}>Search this site</button>
+			</div>
 		</Page>
 	);
 };
