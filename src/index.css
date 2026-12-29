@@ -584,6 +584,12 @@ button.square:focus-visible { z-index: 1; outline: 3px solid #260636; outline-of
 .lab-note:empty { display: none; }
 .fourier { display: block; width: 100%; height: clamp(280 * var(--px), 55vw, 420 * var(--px)); border: 1px solid var(--border); border-radius: 8px; background: var(--background); cursor: crosshair; touch-action: none; }
 .fourier.field { margin-top: 0.75rem; cursor: pointer; touch-action: pan-y; }
+.own-field { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 0.5rem 1.5rem; margin-top: 0.9rem; }
+.own-field label { display: flex; align-items: center; gap: 0.75rem; }
+.own-field label span { flex: none; min-width: 3.5rem; }
+.own-field input { flex: 1; min-width: 0; min-height: calc(44 * var(--px)); padding: 0.3rem 0.7rem; background: var(--background); border: 1px solid var(--muted); border-radius: 8px; }
+.own-field input[aria-invalid=true] { border-color: var(--loss); }
+.own-field p { grid-column: 1 / -1; min-height: 1.6em; }
 .slider { display: flex; flex-wrap: wrap; flex: 1 1 16rem; align-items: center; gap: 1rem; max-width: 26rem; }
 .slider span { flex: none; min-width: 6rem; }
 .slider input { flex: 1 1 6rem; min-width: 0; height: calc(28 * var(--px)); accent-color: var(--accent); }

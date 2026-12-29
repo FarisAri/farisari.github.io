@@ -3,7 +3,7 @@ import Page from '../Page';
 import content from '../content';
 import Alu, { LIMITS as ALU } from './Alu';
 import Circuit, { LIMITS as CIRCUIT } from './Circuit';
-import Field, { LIMITS as FIELD } from './Field';
+import Field, { textToField } from './Field';
 import Fourier from './Fourier';
 import { textToDrawing, textToNumbers } from './math';
 import Matrix, { LIMITS as MATRIX } from './Matrix';
@@ -19,7 +19,7 @@ const demos = [
 	['fourier', Fourier, textToDrawing],
 	['sampling', Sampling, numbers(SAMPLING)],
 	['matrix', Matrix, numbers(MATRIX)],
-	['field', Field, numbers(FIELD)],
+	['field', Field, textToField],
 	['circuit', Circuit, numbers(CIRCUIT)],
 	['alu', Alu, numbers(ALU)],
 	['mst', SpanningTree, numbers(POINTS, 2 * MOST)],
