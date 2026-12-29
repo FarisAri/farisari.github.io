@@ -133,7 +133,7 @@ export default function Circuit() {
 				<p className="circuit-summary">{summary} <span className="muted">Damping ratio {number(damping, 2)}.</span></p>
 				<button type="button" className="button" disabled={kind === 'critical'} onClick={() => setParts({ ...parts, R: Math.round(critical * 10) / 10 })}>Damp it just right</button>
 			</div>
-			<Share name="circuit" numbers={[parts.R, parts.L, parts.C]} limits={LIMITS} onOpen={([R, L, C]) => setParts({ R, L, C })}>Share this circuit</Share>
+			<Share what="this circuit" name="circuit" numbers={[parts.R, parts.L, parts.C]} limits={LIMITS} onOpen={([R, L, C]) => setParts({ R, L, C })} />
 		</>
 	);
 }

@@ -135,7 +135,7 @@ export default function Matrix() {
 					<div><dt>Eigenvalues</dt><dd>{directions(e)}</dd></div>
 				</dl>
 			</div>
-			<Share name="matrix" numbers={m} limits={LIMITS} onOpen={set}>Share this matrix</Share>
+			<Share what="this matrix" name="matrix" numbers={m} limits={LIMITS} onOpen={set} />
 		</>
 	);
 }

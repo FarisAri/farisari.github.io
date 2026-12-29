@@ -4,9 +4,9 @@ import { numbersToText, textToNumbers } from './math';
 import { shareLink } from '../share';
 
 // Shares the numbers behind a demo as a link, such as /lab#matrix=2,1,1,2, and opens such links. Without a link, the
-// numbers are the ones that the visitor left there.
+// numbers are the ones that the visitor left there. Also puts a demo back as it started, and undoes that. "what" is what is shared.
 // "limits" says what each number may be and "most" how many there can be, as for textToNumbers. "onOpen" gets the numbers from a link.
-export default function Share({ name, numbers, limits, most, onOpen, children }) {
+export default function Share({ name, numbers, limits, most, onOpen, what }) {
 	const [note, setNote] = useState('');
 	const text = numbersToText(numbers);
 	useEffect(() => setNote(''), [text]);
@@ -20,6 +20,12 @@ export default function Share({ name, numbers, limits, most, onOpen, children })
 		onOpen(found);
 		here.current.closest('section').scrollIntoView();
 		return true;
+	};
+	const [start] = useState({ numbers, text });
+	const [before, setBefore] = useState(null); // the numbers that a reset replaced
+	const reset = () => {
+		setBefore(text === start.text ? null : numbers);
+		onOpen(text === start.text ? before : start.numbers);
 	};
 	const untouched = useRef(text); // what the demo starts with, until it changes
 	useEffect(() => {
@@ -36,8 +42,10 @@ export default function Share({ name, numbers, limits, most, onOpen, children })
 	}, []); // eslint-disable-line
 
 	return (
-		<p ref={here} className="small-text lab-share" hidden={!numbers.length}>
-			<button type="button" className="link-button" onClick={async () => setNote(await shareLink(`#${name}=${text}`))}>{children}</button> <span className="muted" role="status">{note}</span>
+		<p ref={here} className="small-text lab-share link-row">
+			{numbers.length ? <button type="button" className="link-button" onClick={async () => setNote(await shareLink(`#${name}=${text}`))}>Share {what}</button> : null}
+			{text !== start.text || before ? <button type="button" className="link-button" onClick={reset}>{text === start.text ? 'Undo' : `Reset ${what}`}</button> : null}
+			<span className="muted" role="status">{note}</span>
 		</p>
 	);
 }

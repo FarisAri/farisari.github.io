@@ -153,7 +153,7 @@ export default function Replay({ game, start = 0, yours = false }) {
 								: turning.ply ? <>The turning point was <button type="button" className="link-button" translate="no" onClick={() => go(turning.ply)}>{moveName(turning.ply)}</button>{turning.reply ? <>, which allows <span translate="no">{turning.reply}</span></> : ''}. <span translate="no">{turning.better}</span> was better. <span className="muted">That’s from the small engine on this page, which can be wrong.</span></>
 									: 'No single move turned this game, as far as the small engine on this page can see.'}
 				</div>
-				<p className="small-text replay-links">
+				<p className="small-text link-row">
 					{game.url ? <button type="button" className="link-button" onClick={async () => setNote(await shareLink(gameHash(game.url, at)))}>{at ? 'Share this moment' : 'Share this game'}</button> : null}
 					<button type="button" className="link-button" onClick={async () => setNote(await copyText(pgn()))} title="As PGN, the text that chess programs open">Copy the moves</button>
 					<External href={analysisLink(game)}>Analyze on Lichess</External>

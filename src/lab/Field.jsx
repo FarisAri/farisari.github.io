@@ -201,10 +201,10 @@ export default function Field() {
 					<div><dt>Curl at the wheel</dt><dd>{show(curl)}. {flat(curl) ? 'The wheel doesn’t turn.' : `The wheel turns ${curl > 0 ? 'counterclockwise' : 'clockwise'}.`}</dd></div>
 				</dl>
 			</div>
-			<Share name="field" numbers={[chosen, ...wheel]} limits={LIMITS} onOpen={([number, ...at]) => {
+			<Share what="this field" name="field" numbers={[chosen, ...wheel]} limits={LIMITS} onOpen={([number, ...at]) => {
 				setChosen(Math.round(number));
 				setWheel(at.map((x) => Math.round(x * 10) / 10));
-			}}>Share this field</Share>
+			}} />
 		</>
 	);
 }
