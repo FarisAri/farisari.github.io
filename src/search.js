@@ -1,6 +1,6 @@
 // What the search box looks through: every page, and the parts of the pages that have an address.
 import { courseHash, courseMap } from './course-map.js';
-import { ALSO } from './nearest-page.js';
+import { ALSO, typos } from './nearest-page.js';
 
 // Parts of the Chess and Cube pages: [name, address, a line about it, other words for it].
 export const PARTS = [
@@ -13,6 +13,27 @@ export const PARTS = [
 	['Chess openings', '/chess#openings', 'The openings I play most', 'scandinavian italian vienna gambit'],
 	['Solve your cube', '/cube#solver', 'Paint in your cube and get a solution', "rubik's rubiks solver"],
 ];
+
+// What else people may call things, for what the text on the site doesn't say itself.
+export const MORE = {
+	'/': 'email address location',
+	'/about': 'photo picture who biography',
+	'/resume': 'pdf download job jobs career employment internship degree education',
+	'/cube': 'speedcube speedcuber rubik rubix 3x3 stopwatch clock csTimer average scrambler',
+	'/chess': 'eudoxusOne chess.com',
+	'/geometry': 'gaussian manifold 3D',
+	'/chess#find': 'sicilian caro kann french eudoxusOne',
+	'/lab#fourier': 'fft dft epicycles frequency signals dsp',
+	'/lab#sampling': 'sampling aliasing nyquist audio frequency signals dsp wave',
+	'/lab#matrix': 'matrices determinant eigenvalue eigenvalues eigenvector eigenvectors linear algebra transformation rotation shear reflection multiplication',
+	'/lab#field': 'curl divergence vector calculus flow pendulum whirlpool saddle van der pol differential equations phase portrait',
+	'/lab#circuit': 'resonance oscillation oscillator damping damped resistor inductor electronics voltage differential equations step response',
+	'/lab#alu': 'binary adder add addition subtraction signed unsigned twos complement overflow verilog processor cpu logic hardware hexadecimal',
+	'/lab#mst': 'mst kruskal greedy graph theory network algorithms',
+	'/lab#routing': 'shortest path graph theory network internet algorithms ospf',
+	'/curvature-cabinet/#curvature=torus': 'donut doughnut',
+	'/curvature-cabinet/#curvature=mobius': 'moebius',
+};
 
 // The models of Curvature Cabinet, by the names the app uses for them in an address (scripts/cabinet-extras.html).
 export const MODELS = {
@@ -60,8 +81,25 @@ export function searchEntries(content, pages) {
 		{ title: 'Skills', about: 'Resume', to: '/resume#skills', words: resume.skills.map(([, list]) => list).join(' ') },
 	];
 	const paths = new Set(shown.map((page) => page.path));
+	const more = { ...MORE, '/about': `${MORE['/about']} ${content.about.paragraphs.flat().map((piece) => piece.text || piece).join('')} ${content.about.imageAlt}` };
 	return entries.filter((e) => e.out || paths.has(e.to.split('#')[0]))
-		.map((e) => ({ ...e, look: [e.title, e.about, e.words].map((text) => ` ${plain(text)} `) }));
+		.map((e) => ({ ...e, look: [e.title, e.about, `${e.words} ${more[e.to] || ''}`].map((text) => ` ${plain(text)} `) }));
+}
+
+// The same words, with each one that is nowhere on the site changed to the nearest one that is. Returns nothing when
+// there is nothing to change, or nothing near. Course numbers stay as they are, since another number is another course.
+export function correct(entries, typed) {
+	const all = entries.map(({ look }) => look.join('')).join('');
+	const known = [...new Set(all.split(' ').flatMap((word) => [word, word.replace(/s$/, '')]))].filter((word) => word.length > 3 && !/\d/.test(word));
+	const words = plain(typed).split(' ').filter(Boolean);
+	const fixed = words.map((word) => {
+		if (word.length < 4 || /\d/.test(word) || all.includes(` ${word}`)) return word;
+		const room = word.length < 8 ? 1 : 2;
+		const near = known.filter((other) => other[0] === word[0] && Math.abs(other.length - word.length) <= room)
+			.map((other) => [other, typos(word, other)]).filter(([, off]) => off <= room).sort((a, b) => a[1] - b[1]);
+		return near[0]?.[0] || word;
+	});
+	return fixed.join(' ') === words.join(' ') ? null : fixed.join(' ');
 }
 
 // The entries that have every word typed, or the start of one, with the best first.
