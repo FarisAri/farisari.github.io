@@ -109,6 +109,19 @@ export function endings(games) {
 	};
 }
 
+// The games by how the one before went, as [name, games], without empty groups. "games" is from the oldest to the newest.
+// A game counts as right after another when it ended within an hour of it. Otherwise there was a break.
+const BEFORE = { win: 'After a win', draw: 'After a draw', loss: 'After a loss' };
+const BREAK = 'After a break';
+export function afterwards(games) {
+	const nameOf = (g, i) => (i && g.time - games[i - 1].time <= 36e5 ? BEFORE[games[i - 1].outcome] : BREAK);
+	const groups = [...Object.values(BEFORE), BREAK].map((name) => [name, []]);
+	games.forEach((g, i) => groups.find(([name]) => name === nameOf(g, i))[1].push(g));
+	// How often I win after a win and after a loss, in percent, once there are enough games to say.
+	const [afterWin, afterLoss] = [groups[0][1], groups[2][1]].map((list) => (list.length < 30 ? null : Math.round((100 * list.filter((g) => g.outcome === 'win').length) / list.length)));
+	return { groups: groups.filter(([, list]) => list.length), afterWin, afterLoss };
+}
+
 // Moves with their numbers, such as "1. e4 d5 2. exd5". The space after a number never breaks.
 export const numbered = (moves) => moves.map((san, i) => (i % 2 ? san : `${i / 2 + 1}.\u00a0${san}`)).join(' ');
 

@@ -417,7 +417,8 @@ nav a[aria-current] { background: var(--selected); }
 .key .win { background: var(--heat-3); }
 .key .draw { background: var(--draw); }
 .key .loss { background: var(--loss); }
-@media (min-width: 43.75em) { .openings { grid-template-columns: 1fr 1fr; } }
+.before-note { display: grid; gap: 0.5rem; align-content: start; }
+@media (min-width: 43.75em) { .openings { grid-template-columns: 1fr 1fr; } .before-note { padding-top: 2rem; } }
 
 .opening-chosen { display: grid; gap: 1rem 2rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); }
 .opening-chosen .day { margin: 0; padding: 0; border: 0; }

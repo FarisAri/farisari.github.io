@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { Chess } from 'chess.js';
-import { analysisLink, endings, findGames, gameHash, gameToPgn, parseGameHash, parsePuzzleHash, puzzleHash, lead, loadGames, moveInWords, moveText, numbered, openingName, usualStart } from '../src/chess-data.js';
+import { afterwards, analysisLink, endings, findGames, gameHash, gameToPgn, parseGameHash, parsePuzzleHash, puzzleHash, lead, loadGames, moveInWords, moveText, numbered, openingName, usualStart } from '../src/chess-data.js';
 
 const link = (slug) => openingName(`https://www.chess.com/openings/${slug}`);
 
@@ -171,6 +171,17 @@ test('games are grouped by their length and their ending', () => {
 	assert.equal(longest, long);
 	assert.equal(quickest, quick);
 	assert.equal(endings([]).longest, null);
+});
+
+test('games are grouped by how the one before went', () => {
+	const minutes = (...list) => list.map(([at, outcome]) => ({ time: at * 60000, outcome }));
+	const [a, b, c, d, e] = minutes([0, 'win'], [20, 'loss'], [80, 'draw'], [90, 'win'], [151, 'win']);
+	const { groups, afterWin, afterLoss } = afterwards([a, b, c, d, e]);
+	assert.deepEqual(groups, [['After a win', [b]], ['After a draw', [d]], ['After a loss', [c]], ['After a break', [a, e]]]);
+	assert.deepEqual([afterWin, afterLoss], [null, null]); // too few games to say
+	const many = afterwards(minutes(...Array.from({ length: 121 }, (_, i) => [i, i % 4 < 2 ? 'win' : 'loss']))); // two wins, two losses, and so on
+	assert.deepEqual([many.afterWin, many.afterLoss], [50, 50]);
+	assert.deepEqual(afterwards([]).groups, []);
 });
 
 test('a game can be taken to other chess programs', () => {

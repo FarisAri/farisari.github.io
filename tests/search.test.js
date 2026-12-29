@@ -63,7 +63,7 @@ test('questions and everyday names find what they are about', () => {
 	const to = {
 		'math 254': '/coursework#course=MTH-254', math254: '/coursework#course=MTH-254', 'when does he graduate': '/resume#oregon-state-university', languages: '/resume#skills',
 		'what languages does he know?': '/resume#skills', 'who is Faris': '/about', "Faris's resume": '/resume', 'how to contact him': '/', routing: '/lab#routing', 'slope field': '/lab#field', "Ohm's law": '/lab#circuit',
-		'average of 5': '/cube', 'how my games end': '/chess#endings',
+		'average of 5': '/cube', 'how my games end': '/chess#endings', 'after a loss': '/chess#endings',
 	};
 	Object.entries(to).forEach(([typed, address]) => assert.equal(first(typed), address, typed));
 	assert.ok(search(entries, 'how').length); // a word that is left out only next to others
