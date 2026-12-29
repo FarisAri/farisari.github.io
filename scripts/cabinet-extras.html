@@ -20,7 +20,8 @@
 	.shelf button { width: auto; min-height: 36px; justify-content: center; padding: 4px 10px; }
 	.plot { touch-action: pan-y; }
 }
-.share-note { position: absolute; right: 0; top: 100%; padding: 4px 12px; background: var(--deep); white-space: nowrap; pointer-events: none; }
+.share-note { position: absolute; right: 0; top: 100%; padding: 4px 12px; background: var(--deep); width: max-content; max-width: 300px; pointer-events: none; }
+.tools { z-index: 2; }
 .share-note:empty { display: none; }
 @media (max-width: 899px) { .share-note { top: auto; bottom: 100%; } } /* the buttons are at the bottom there */
 @media (max-width: 389px) { .tools { gap: 0; right: 6px; } .tools button { padding: 0 6px; } .legend { width: 112px; } }
@@ -68,12 +69,67 @@ for (const type of ['pointerdown', 'pointermove']) {
 window.addEventListener('resize', () => { if (getComputedStyle(document.body).overflowY === 'hidden') window.scrollTo(0, 0); });
 
 // An address for each model, such as #gauss=boy or #curvature=torus,1.2,0.5, with what its Shape sliders are set to.
-// The app itself only knows #gauss. A shape that a visitor wrote is saved in their browser, so it has no address.
+// The app itself only knows #gauss.
+// A shape that a visitor wrote has its formulas in the address: #curvature=custom&x=...&a=0.22,-1,1,0.01, where a letter has
+// its value, its slider's ends and its step.
 if (window.cabinet) {
 	const { S, go, mode } = window.cabinet;
+	const share = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Share' });
+	const note = Object.assign(document.createElement('span'), { className: 'share-note' });
+	note.setAttribute('role', 'status');
+	let timer;
+	const say = (text, time = 4000) => {
+		note.textContent = text;
+		clearTimeout(timer);
+		timer = setTimeout(() => { note.textContent = ''; }, time);
+	};
+	document.querySelector('.tools').append(share, note);
 	const sliders = () => [...document.querySelectorAll('#c-params input[type=range]')];
 	const letter = (input) => input.id.at(-1); // the "a" of "par-a"
+	const PARTS = { surf: ['x', 'y', 'z', 'u0', 'u1', 'v0', 'v1'], curve: ['x', 'y', 'z', 't0', 't1'], bend: ['k', 'w', 't0', 't1'] }; // "bend" is a curve given by its curvature and torsion
+	const list = (kind) => (kind === 'curve' ? CURVES : SURFACES); // the app's own models
+	const own = (key) => key === 'custom' || key === 'shared';
+	// A shape from a link gets its own place on the shelf, so the one that this visitor wrote stays. The app's parser
+	// reads the formulas, and it only knows numbers, letters and functions such as sin.
+	const openShared = (part, text) => {
+		const kind = part === 'curves' ? 'curve' : 'surf', given = new URLSearchParams(text), P = {};
+		const names = PARTS[kind === 'curve' && given.has('k') ? 'bend' : kind];
+		if (!document.getElementById(`tab-${part}`) || names.some((name) => !given.get(name) || given.get(name).length > 400)) throw new Error('cut short');
+		for (const name of 'abcd') {
+			if (!given.has(name)) continue;
+			const [value, low, high, step] = P[name] = given.get(name).split(',').map(Number);
+			if (P[name].length !== 4 || !P[name].every(Number.isFinite) || !(low <= value && value <= high && low < high && step > 0)) throw new Error('not a slider');
+		}
+		const def = { name: 'Shared with you', note: 'Someone wrote this formula and sent you the link. Open \u201cEdit the formula\u201d to make it yours.', P, ...Object.fromEntries(names.map((name) => [name, given.get(name)])) };
+		const values = Object.fromEntries([...'abcd'].map((name) => [name, P[name]?.[0] ?? 0]));
+		if (kind === 'curve') {
+			const curve = new Engine.Curve(def);
+			if (curve.used.some((name) => !P[name]) || !curve.sample(values, 200).r.flat().every(Number.isFinite)) throw new Error('no curve');
+		} else {
+			Object.assign(def, { res: [180, 90], grid: [36, 18], pin: [0.86, 0.14] });
+			const surf = new Engine.Surface(def);
+			surf.set(values);
+			const spots = [0.31, 0.52, 0.77].map((f) => ({ ...surf.geom(surf.u0 + f * (surf.u1 - surf.u0), surf.v0 + 0.8 * f * (surf.v1 - surf.v0)) }));
+			if (surf.used.some((name) => !P[name]) || !spots.some((spot) => Number.isFinite(spot.x + spot.y + spot.z) && spot.W > 1e-14)) throw new Error('no surface');
+		}
+		// Whoever wrote it still has it as their own.
+		if (names.every((name) => list(kind).custom[name] === def[name])) {
+			mode(part, true);
+			go({ [kind]: 'custom', P: values });
+			return;
+		}
+		list(kind).shared = def;
+		document.getElementById('shelf').textContent = ''; // the app then fills it again, with this one in it
+		mode(part, true);
+		go({ [kind]: 'shared' });
+	};
 	const openAddress = () => {
+		const [, to, text] = location.hash.match(/^#([a-z]+)=custom&(.+)$/) || [];
+		if (to) {
+			if (SURFACES.shared || CURVES.shared) { location.reload(); return; } // the app keeps the picture of the first one
+			try { openShared(to, text); } catch { say('This link is damaged or cut short, so it can\u2019t show the shape', 12000); }
+			return;
+		}
 		const [, part, model, rest = ''] = location.hash.match(/^#([a-z]+)=([a-z]+)((?:,-?[\d.]+)*)$/) || [];
 		if (!document.getElementById(`tab-${part}`) || model === 'custom') return;
 		const kind = part === 'curves' ? 'curve' : 'surf';
@@ -90,19 +146,24 @@ if (window.cabinet) {
 	};
 	const address = () => {
 		const [model, values] = S.mode === 'curves' ? [S.curve, S.CP] : [S.surf, S.P];
-		return `#${S.mode}${model === 'custom' ? '' : `=${[model, ...sliders().map((input) => +values[letter(input)].toFixed(3))].join()}`}`;
+		if (own(model)) {
+			const kind = S.mode === 'curves' ? 'curve' : 'surf', def = list(kind)[model];
+			const text = new URLSearchParams(PARTS[kind === 'curve' && 'k' in def ? 'bend' : kind].map((name) => [name, def[name]]));
+			for (const name of sliders().map(letter)) text.set(name, [+values[name].toFixed(3), ...(def.P[name] || [1, -3, 3, 0.01]).slice(1)].join());
+			return `#${S.mode}=custom&${text.toString().replaceAll('%2C', ',').replaceAll('%28', '(').replaceAll('%29', ')')}`;
+		}
+		return `#${S.mode}=${[model, ...sliders().map((input) => +values[letter(input)].toFixed(3))].join()}`;
 	};
 	// Loading the page again, or coming back to it, then shows the same model.
 	const keep = () => setTimeout(() => history.replaceState(history.state, '', address()));
 	document.addEventListener('change', (e) => { if (e.target.closest('#c-params')) keep(); });
 	document.addEventListener('click', (e) => { if (e.target.closest('#shelf, #tries, #c-params, .tabs')) keep(); });
+	// The app takes in a new formula a moment after the typing stops.
+	let typing;
+	document.getElementById('fields').addEventListener('input', () => { clearTimeout(typing); typing = setTimeout(keep, 500); });
 	window.addEventListener('hashchange', openAddress);
 	openAddress();
 
-	const share = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Share' });
-	const note = Object.assign(document.createElement('span'), { className: 'share-note' });
-	note.setAttribute('role', 'status');
-	let timer;
 	share.onclick = async () => {
 		const url = location.origin + location.pathname + address();
 		let text = 'Link copied';
@@ -112,11 +173,8 @@ if (window.cabinet) {
 			history.replaceState(history.state, '', address());
 			text = error.name === 'AbortError' ? '' : window.self === window.top ? 'The link is in the address bar' : 'Open the app to share it';
 		}
-		note.textContent = text;
-		clearTimeout(timer);
-		timer = setTimeout(() => { note.textContent = ''; }, 4000);
+		say(text);
 	};
-	document.querySelector('.tools').append(share, note);
 
 	// The keyboard can do what dragging does: move the pin or the frame, and turn the slice.
 	const { hit, px, view, D } = window.cabinet; // but not "surf", which changes with the model
