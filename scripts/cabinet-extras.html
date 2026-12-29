@@ -131,10 +131,15 @@ if (window.cabinet) {
 			return;
 		}
 		const [, part, model, rest = ''] = location.hash.match(/^#([a-z]+)=([a-z]+)((?:,-?[\d.]+)*)$/) || [];
-		if (!document.getElementById(`tab-${part}`) || model === 'custom') return;
+		const unknown = () => say('This link names a shape that isn\u2019t here', 12000);
+		if (!document.getElementById(`tab-${part}`)) {
+			if (location.hash.includes('=')) unknown();
+			return;
+		}
+		if (model === 'custom') return;
 		const kind = part === 'curves' ? 'curve' : 'surf';
 		if (part !== S.mode) mode(part, true);
-		if (!document.querySelector(`#shelf [data-k="${model}"]`)) return;
+		if (!document.querySelector(`#shelf [data-k="${model}"]`)) { unknown(); return; }
 		go({ [kind]: model });
 		const numbers = rest.split(',').slice(1).map(Number);
 		if (!numbers.length || numbers.some(Number.isNaN)) return;
