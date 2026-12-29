@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { eigen } from './math';
+import { eigen, inverse } from './math';
 import Share from './Share';
 import { useNarrow } from '../narrow';
 
@@ -7,6 +7,7 @@ const W = 640, H = 400, UNIT = 45, MOST = 4;
 export const LIMITS = Array.from({ length: 4 }, () => [-MOST, MOST]);
 const LINES = Array.from({ length: 41 }, (_, i) => i - 20);
 const START = [2, 1, 1, 2];
+const SAME = [1, 0, 0, 1]; // leaves everything where it is
 const PRESETS = [
 	['Stretch', START],
 	['Rotate', [0.8, -0.6, 0.6, 0.8]],
@@ -89,28 +90,34 @@ function directions({ kind, values }) {
 export default function Matrix() {
 	const [m, setM] = useState(START);
 	const wide = useNarrow() ? H : W; // a phone shows the square in the middle
+	const [back, setBack] = useState(0); // how far the picture has been put back with the inverse, from 0 to 1
 	const frame = useRef(0);
 	useEffect(() => () => cancelAnimationFrame(frame.current), []);
 
-	const set = (next) => { cancelAnimationFrame(frame.current); setM(next); };
+	const set = (next) => { cancelAnimationFrame(frame.current); setBack(0); setM(next); };
 	const change = (changes) => set(m.map((x, i) => (i in changes ? clean(changes[i]) : clean(x))));
-	const glide = (to) => {
+	// Calls "draw" with numbers from 0 to 1, or only with 1 for people who ask for less motion.
+	const animate = (draw) => {
 		cancelAnimationFrame(frame.current);
-		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setM(to); return; }
-		const from = m;
+		if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { draw(1); return; }
 		const start = performance.now();
 		const tick = (now) => {
 			const t = Math.max(0, Math.min(1, (now - start) / 600));
 			const ease = t * t * (3 - 2 * t);
-			setM(t === 1 ? to : from.map((x, i) => x + ease * (to[i] - x)));
+			draw(ease);
 			if (t < 1) frame.current = requestAnimationFrame(tick);
 		};
 		frame.current = requestAnimationFrame(tick);
 	};
+	const between = (from, to, t) => (t === 1 ? to : from.map((x, i) => x + t * (to[i] - x)));
+	const glide = (to) => { const from = between(m, SAME, back); setBack(0); animate((t) => setM(between(from, to, t))); };
+	const turnBack = () => { const from = back, to = back > 0 ? 0 : 1; animate((t) => setBack(from + t * (to - from))); };
 
 	const [a, b, c, d] = m;
 	const det = a * d - b * c;
 	const e = eigen(m);
+	const undo = inverse(m);
+	const drawn = between(m, SAME, back);
 	const entry = (i, label) => <Entry value={m[i]} onChange={(x) => change({ [i]: x })} aria-label={label} />;
 
 	return (
@@ -120,11 +127,11 @@ export default function Matrix() {
 			</div>
 			<svg className="matrix-plane" viewBox={`${(W - wide) / 2} 0 ${wide} ${H}`} role="img" aria-label="A grid, and where the matrix sends it">
 				<Grid m={[1, 0, 0, 1]} className="grid-before" />
-				<Grid m={m} className="grid-after" />
-				<polygon className={det < 0 ? 'square flipped' : 'square'} points={[[0, 0], [1, 0], [1, 1], [0, 1]].map(([x, y]) => screen(m, x, y).join()).join(' ')} />
+				<Grid m={drawn} className="grid-after" />
+				<polygon className={drawn[0] * drawn[3] < drawn[1] * drawn[2] ? 'square flipped' : 'square'} points={[[0, 0], [1, 0], [1, 1], [0, 1]].map(([x, y]) => screen(drawn, x, y).join()).join(' ')} />
 				{e.vectors.map(([x, y], i) => <Line key={i} className="eigen" m={[1, 0, 0, 1]} from={[-20 * x, -20 * y]} to={[20 * x, 20 * y]} />)}
-				<Arrow m={m} tip={[1, 0]} name="first" onDrag={(x, y) => change({ 0: x, 2: y })} />
-				<Arrow m={m} tip={[0, 1]} name="second" onDrag={(x, y) => change({ 1: x, 3: y })} />
+				<Arrow m={drawn} tip={[1, 0]} name="first" onDrag={(x, y) => change({ 0: x, 2: y })} />
+				<Arrow m={drawn} tip={[0, 1]} name="second" onDrag={(x, y) => change({ 1: x, 3: y })} />
 			</svg>
 			<div className="matrix-facts">
 				<div className="matrix" role="group" aria-label="Matrix">
@@ -133,6 +140,16 @@ export default function Matrix() {
 				<dl>
 					<div><dt>Determinant</dt><dd>{show(det)}. {area(det)}</dd></div>
 					<div><dt>Eigenvalues</dt><dd>{directions(e)}</dd></div>
+					<div className="inverse">
+						<dt>Inverse</dt>
+						{undo ? (
+							<dd>
+								<span className="matrix" role="img" aria-label={`Row 1: ${show(undo[0])}, ${show(undo[1])}. Row 2: ${show(undo[2])}, ${show(undo[3])}.`}>{undo.map((x, i) => <span key={i}>{show(x)}</span>)}</span>
+								<button type="button" className="button small" onClick={turnBack}>{back > 0 ? 'Do it again' : 'Undo it'}</button>
+								<span className="visually-hidden" role="status">{back === 1 ? 'Everything is back where it started.' : ''}</span>
+							</dd>
+						) : <dd>None. Different points land in the same place, so nothing can tell where they came from.</dd>}
+					</div>
 				</dl>
 			</div>
 			<Share what="this matrix" name="matrix" numbers={m} limits={LIMITS} onOpen={set} />

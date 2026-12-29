@@ -45,6 +45,10 @@ $$\lambda = \frac{a + d}{2} \pm \sqrt{\left(\frac{a - d}{2}\right)^2 + bc}$$
 
 When the part under the root is negative, no direction stays put.
 
+The inverse sends every point back, so $A^{-1} A = I$. Dividing by the determinant is why a matrix that flattens the plane has none:
+
+$$A^{-1} = \frac{1}{ad - bc} \begin{pmatrix} d & -b \\ -c & a \end{pmatrix}$$
+
 # field
 
 A field gives an arrow $F = (P, Q)$ at every point, and a particle always moves the way its arrow points. That makes its path the solution of a system of differential equations:

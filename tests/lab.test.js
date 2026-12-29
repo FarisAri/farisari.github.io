@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { FIELDS, OPERATIONS, alias, alu, chain, dft, drawingToText, eigen, kruskal, missedBy, numbersToText, prim, resample, rlc, shortestPaths, signed8, textToDrawing, textToNumbers, toBits } from '../src/lab/math.js';
+import { FIELDS, OPERATIONS, alias, alu, chain, dft, drawingToText, eigen, inverse, kruskal, missedBy, numbersToText, prim, resample, rlc, shortestPaths, signed8, textToDrawing, textToNumbers, toBits } from '../src/lab/math.js';
 
 const close = (a, b, within = 1e-9) => assert.ok(Math.abs(a - b) <= within, `${a} is not ${b}`);
 
@@ -142,6 +142,16 @@ test('the divergence and curl of every field match its slopes', () => {
 			close(div(x, y), slope(0, h, 0) + slope(1, 0, h), 1e-6);
 			close(curl(x, y), slope(1, h, 0) - slope(0, 0, h), 1e-6);
 		}
+	}
+});
+
+test('a matrix and its inverse cancel out', () => {
+	const entries = [-2, -0.7, 0, 0.3, 1, 4];
+	for (const a of entries) for (const b of entries) for (const c of entries) for (const d of entries) {
+		const back = inverse([a, b, c, d]);
+		if (Math.abs(a * d - b * c) < 1e-9) { assert.equal(back, null); continue; }
+		const [p, q, r, s] = back;
+		[a * p + b * r, a * q + b * s, c * p + d * r, c * q + d * s].forEach((x, i) => close(x, [1, 0, 0, 1][i], 1e-9));
 	}
 });
 
