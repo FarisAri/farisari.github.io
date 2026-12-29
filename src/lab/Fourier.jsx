@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { keep, kept } from './kept';
 import { chain, dft, drawingToText, missedBy, resample, textToDrawing } from './math';
 import { shareLink } from '../share';
 
@@ -38,6 +39,14 @@ const howClose = (missed) => (missed < 0.005 ? 'The circles match the shape almo
 const fromAddress = () => {
 	const [name, text] = window.location.hash.slice(1).split('=');
 	return name === 'fourier' && text ? textToDrawing(text) : null;
+};
+// What the visitor left here: { count, name, mine }.
+const left = () => {
+	try {
+		const { count, name, mine } = JSON.parse(kept('fourier'));
+		const drawn = Array.isArray(mine) && mine.length > 1 && mine.flat().every(Number.isFinite) ? mine : null;
+		return { count: Math.min(MAX, Math.max(1, Math.round(count))) || 40, mine: drawn, path: SHAPES.find(([shape]) => shape === name)?.[1] || drawn || PI };
+	} catch { return null; }
 };
 const toAddress = (hash) => window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search + hash);
 
@@ -81,7 +90,12 @@ export default function Fourier() {
 			}
 			return shared;
 		};
-		open();
+		const before = open() ? null : left();
+		if (before) {
+			load(before.path);
+			setMine(before.mine);
+			setCount(before.count);
+		}
 		let frame = 0, last = 0, visible = true;
 
 		const paint = () => {
@@ -226,6 +240,14 @@ export default function Fourier() {
 	}, []);
 
 	useEffect(() => { live.current.refresh(); }, [playing, count]);
+
+	const began = useRef(drawing);
+	useEffect(() => {
+		if (drawing === began.current && count === 40) return; // untouched
+		began.current = null;
+		const name = SHAPES.find(([, path]) => path === drawing.path)?.[0];
+		keep('fourier', JSON.stringify({ count, name, mine: mine && resample(mine, POINTS).map((p) => p.map((x) => Math.round(x * 1000) / 1000)) }));
+	}, [drawing, mine, count]);
 
 	const shapes = mine ? [...SHAPES, ['Drawing', mine]] : SHAPES;
 	const pick = (path) => { load(path); toAddress(''); live.current.refresh(); };
