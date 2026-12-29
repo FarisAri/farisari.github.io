@@ -829,6 +829,8 @@ button.bit:hover { border-color: var(--accent); }
 	.link-button, .demo, .lab-head a, .replay-title a, .small-text a, .entry-demo a, .courses b a, .books b a, .now-panel :is(dt, dd) a, .geometry-parts a { position: relative; }
 	:is(.lab-head, .entry-demo, .small-text, .courses b, .books b, .geometry-parts) a, .now-panel :is(dt, dd) a, .demo { display: inline-block; }
 	:is(.link-button, .demo, .lab-head a, .replay-title a, .small-text a, .entry-demo a, .courses b a, .books b a, .now-panel :is(dt, dd) a, .geometry-parts a)::after { content: ''; position: absolute; inset: -0.6rem -0.4rem; }
+	.lab-courses { line-height: 2.2; }
+	.lab .lab-courses a::after { inset: 0 -0.2rem; }
 	.courses li { padding-block: 0.5rem; }
 	.courses li :is(b a, .demo)::after { inset-block: -0.5rem; }
 	.now-panel dd { padding-block: 0.4rem; }
