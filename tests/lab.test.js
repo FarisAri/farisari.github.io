@@ -173,20 +173,23 @@ test('eigenvectors keep their direction and are scaled by the eigenvalue', () =>
 test('the RLC formulas match solving the circuit step by step', () => {
 	const kinds = new Set();
 	for (const [R, L, C] of [[10, 0.01, 1e-5], [63.2, 0.01, 1e-5], [200, 0.01, 1e-5], [1, 0.05, 5e-6], [200, 0.001, 1e-4], [6.3, 0.001, 1e-4]]) {
-		const circuit = rlc(R, L, C);
+		const circuit = rlc(R, L, C), { critical } = circuit;
 		kinds.add(circuit.kind);
 		// Charge up from nothing with small Runge-Kutta steps, for a source of 1 V.
 		const slope = ([v, i]) => [i / C, (1 - v - R * i) / L];
 		const h = Math.min(1 / circuit.natural, L / R) / 40;
-		let s = [0, 0], peak = 0;
+		let s = [0, 0], peak = 0, most = 0;
 		for (let k = 1; k <= 4000; k++) {
 			const k1 = slope(s), k2 = slope(s.map((x, j) => x + (h / 2) * k1[j])), k3 = slope(s.map((x, j) => x + (h / 2) * k2[j])), k4 = slope(s.map((x, j) => x + h * k3[j]));
 			s = s.map((x, j) => x + (h / 6) * (k1[j] + 2 * k2[j] + 2 * k3[j] + k4[j]));
 			peak = Math.max(peak, s[0]);
+			most = Math.max(most, s[1]);
+			close(circuit.current(k * h) * critical, s[1] * critical, circuit.kind === 'critical' ? 0.01 : 1e-5);
 			// Within 1% of critical damping the page uses the exactly critical curve.
 			close(circuit.at(k * h), s[0], circuit.kind === 'critical' ? 0.005 : 1e-5);
 		}
 		if (circuit.kind === 'under') close(circuit.peak, peak, 1e-3);
+		close((circuit.current(circuit.crest) * critical) / (most * critical), 1, 0.01);
 	}
 	assert.deepEqual([...kinds].sort(), ['critical', 'over', 'under']);
 });

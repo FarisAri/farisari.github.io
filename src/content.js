@@ -94,7 +94,7 @@ const content = {
 		},
 		circuit: {
 			title: "RLC circuit",
-			text: "When the switch closes, the capacitor charges. The inductor makes it overshoot and swing, and the resistor calms it down. Move the sliders to change how the voltage settles.",
+			text: "When the switch closes, the capacitor charges. The inductor makes it overshoot and swing, and the resistor calms it down. Move the sliders to change how the voltage and the current settle.",
 		},
 		alu: {
 			title: "8-bit ALU",
