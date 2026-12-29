@@ -500,6 +500,9 @@ button.square:focus-visible { z-index: 1; outline: 3px solid #260636; outline-of
 .moves button[aria-current] { background: var(--accent); color: var(--on-accent); }
 @media (min-width: 43.75em) {
 	.replay { grid-template-columns: minmax(0, 30rem) minmax(12rem, 1fr); }
+	/* The board gives way to the buttons beside it, so that their words stay on one line. */
+	.replay:has(> .puzzle-side) { grid-template-columns: minmax(0, min(30rem, var(--room, 30rem))) minmax(17rem, 1fr); column-gap: 1.5rem; }
+	.puzzle-side .segmented button { white-space: nowrap; }
 	.moves { max-height: 30rem; }
 }
 
