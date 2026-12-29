@@ -314,6 +314,9 @@ nav a[aria-current] { background: var(--selected); }
 	.map button { width: min(2.8rem, 100% - 6px); padding: 0.2rem 0; font-size: 0.8rem; }
 }
 .map-about { min-height: 4.5em; margin-top: 0.75rem; }
+.map-more { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin-top: 0.25rem; }
+/* Room for the longest text, so that the page doesn't change size while a mouse moves over the courses. */
+@media (hover: hover) and (min-width: 43.75em) { .map-about { min-height: 8.3em; } }
 
 .filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
 .filters button, .filters a { padding: 0.25rem 0.9rem; border: 1px solid var(--border); border-radius: 99px; background: var(--panel); cursor: pointer; }
@@ -860,6 +863,7 @@ button.bit:hover { border-color: var(--accent); }
 	:is(.lab-head, .entry-demo, .small-text, .courses b, .books b, .geometry-parts) a, .now-panel :is(dt, dd) a, .demo { display: inline-block; }
 	:is(.link-button, .demo, .lab-head a, .replay-title a, .small-text a, .entry-demo a, .courses b a, .books b a, .now-panel :is(dt, dd) a, .geometry-parts a)::after { content: ''; position: absolute; inset: -0.6rem -0.4rem; }
 	.books .book-course { margin-top: 0.8rem; }
+	.map-more { row-gap: 0.9rem; margin-top: 0.6rem; }
 	.lab-courses { line-height: 2.2; }
 	.lab .lab-courses a { display: inline; padding-block: 0.3rem; } /* so that a long name can start on the first line */
 	.lab .lab-courses a::after { content: none; }
