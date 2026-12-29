@@ -174,7 +174,7 @@ export default function SpanningTree() {
 					<button type="button" className="button" onClick={() => { if (canUndo) change(replaced.old, true); else replace([]); }} disabled={!saved.length && !canUndo}>{canUndo ? 'Undo' : 'Clear'}</button>
 				</div>
 			</div>
-			{saved.length ? <Share name="mst" numbers={saved.flat().map(Math.round)} limits={LIMITS} most={2 * MOST} onOpen={(numbers) => change(inPairs(numbers), true)}>Share these points</Share> : null}
+			<Share name="mst" numbers={saved.flat().map(Math.round)} limits={LIMITS} most={2 * MOST} onOpen={(numbers) => change(inPairs(numbers), true)}>Share these points</Share>
 		</>
 	);
 }
