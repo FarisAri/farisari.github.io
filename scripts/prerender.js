@@ -44,11 +44,15 @@ const fonts = fs.readdirSync(path.join(build, 'assets'))
 // The large pages are files of their own (see src/page-parts.js). Naming them here, with the files they need themselves,
 // has the browser fetch them along with the rest instead of afterwards.
 const scripts = fs.readdirSync(path.join(build, 'assets')).filter((f) => f.endsWith('.js'));
+// The games for the Chess page start to load right away instead of once its program runs; readCopy() in src/chess-data.js
+// takes them from here. A <link rel="preload"> would be shorter, but Safari then downloads them twice.
+const DATA = { '/chess': '<script>window.chessCopy=fetch("/chess-games.json").then(function(r){return r.ok?r.json():null}).catch(function(){return null})</script><link rel="preconnect" href="https://api.chess.com" crossorigin />' };
 function preloads(route) {
 	const own = scripts.find((f) => f.toLowerCase().startsWith(`${route.slice(1)}-`));
 	if (!own) return '';
 	const needs = [...fs.readFileSync(path.join(build, 'assets', own), 'utf8').matchAll(/from\s*["'`]\.\/([^"'`]+\.js)["'`]/g)].map(([, f]) => f);
-	return [own, ...needs.filter((f) => !f.startsWith('index-'))].map((f) => `<link rel="modulepreload" href="/assets/${f}" crossorigin />`).join('');
+	const programs = [own, ...needs.filter((f) => !f.startsWith('index-'))].map((f) => `<link rel="modulepreload" href="/assets/${f}" crossorigin />`).join('');
+	return programs + (DATA[route] || '');
 }
 
 function page({ route, title, description, url, image = '/social-card.png' }) {
