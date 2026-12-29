@@ -214,6 +214,22 @@ export function kruskal(points) {
 	return steps;
 }
 
+// Prim's algorithm, which grows one tree from the first point. Returns the lines it takes, in the same form;
+// "b" is the point that joins the tree.
+export function prim(points) {
+	const length = (a, b) => Math.hypot(points[a][0] - points[b][0], points[a][1] - points[b][1]);
+	const left = new Map(points.slice(1).map((_, i) => [i + 1, 0])); // each point outside the tree, and the nearest one inside
+	const steps = [];
+	while (left.size) {
+		let next = null;
+		for (const [b, a] of left) if (!next || length(a, b) < next.length) next = { a, b, length: length(a, b), taken: true };
+		steps.push(next);
+		left.delete(next.b);
+		for (const [b, a] of left) if (length(next.b, b) < length(a, b)) left.set(b, next.b);
+	}
+	return steps;
+}
+
 // Dijkstra's algorithm, the way routers use it. Links are [router, router, cost] and work both ways.
 // Returns the lowest cost to every router, and a function giving the route to one, or [] if there is none.
 // "steps" says what happened each time a router was finished: which one, the routers it made cheaper to reach,

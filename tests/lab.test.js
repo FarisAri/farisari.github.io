@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { FIELDS, OPERATIONS, alias, alu, chain, dft, drawingToText, eigen, kruskal, missedBy, numbersToText, resample, rlc, shortestPaths, signed8, textToDrawing, textToNumbers, toBits } from '../src/lab/math.js';
+import { FIELDS, OPERATIONS, alias, alu, chain, dft, drawingToText, eigen, kruskal, missedBy, numbersToText, prim, resample, rlc, shortestPaths, signed8, textToDrawing, textToNumbers, toBits } from '../src/lab/math.js';
 
 const close = (a, b, within = 1e-9) => assert.ok(Math.abs(a - b) <= within, `${a} is not ${b}`);
 
@@ -118,7 +118,19 @@ test('Kruskal finds a tree as short as the one Prim finds', () => {
 		const tree = kruskal(points).filter((s) => s.taken);
 		assert.equal(tree.length, points.length - 1);
 		close(tree.reduce((sum, s) => sum + s.length, 0), shortest, 1e-6);
+		// The lengths all differ, so there is only one shortest tree.
+		const names = (steps) => steps.map(({ a, b }) => [a, b].sort((x, y) => x - y).join('-')).sort();
+		const grown = prim(points);
+		assert.deepEqual(names(grown), names(tree));
+		const inside = new Set([0]);
+		grown.forEach(({ a, b }) => { assert.ok(inside.has(a) && !inside.has(b)); inside.add(b); });
 	}
+});
+
+test('Prim copes with few points, and with points in the same place', () => {
+	assert.deepEqual(prim([]), []);
+	assert.deepEqual(prim([[1, 2]]), []);
+	assert.equal(prim([[1, 2], [1, 2], [1, 2]]).length, 2);
 });
 
 test('the divergence and curl of every field match its slopes', () => {

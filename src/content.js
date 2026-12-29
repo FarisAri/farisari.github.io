@@ -102,7 +102,7 @@ const content = {
 		},
 		mst: {
 			title: "Minimum spanning tree",
-			text: "The shortest way to connect every point. Kruskal's algorithm takes the shortest line left, and skips it if it would close a loop. Tap the board to add a point, drag a point to move it, or tap one to remove it.",
+			text: "The shortest way to connect every point. Kruskal's algorithm takes the shortest line left, and skips it if it would close a loop. Prim's algorithm grows one tree, always by the shortest line out of it. Tap the board to add a point, drag a point to move it, or tap one to remove it.",
 		},
 		routing: {
 			title: "Finding a route",
