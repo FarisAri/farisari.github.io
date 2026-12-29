@@ -36,7 +36,8 @@ its buttons (`scripts/check-pages.js`). It finds errors, links that lead nowhere
 than the screen, and buttons on a phone that are too small for a finger. It then does so again with every text swapped,
 the way Chrome does it when it translates a page (`src/jsx/jsx-runtime.js` is what makes React cope with that). It runs
 in the same places, after the build. If it finds something, the site stays as it was, and the Actions tab says which
-page and which button.
+page and which button. It also opens every model and part of Curvature Cabinet, so if an edit to
+`public/curvature-cabinet/index.html` breaks something that `scripts/cabinet-extras.html` relies on, it says what, and the live site stays as it was.
 
 Text that must never be translated, such as formulas, chess moves, times and names, has `translate="no"`.
 
