@@ -166,6 +166,12 @@ export function alu(op, a, b) {
 	return { result, carries, flags };
 }
 
+// The inverse of [a b; c d], or null if the matrix flattens the plane.
+export function inverse([a, b, c, d]) {
+	const det = a * d - b * c;
+	return Math.abs(det) < 1e-9 ? null : [d / det, -b / det, -c / det, a / det];
+}
+
 // A resistor, an inductor and a capacitor in series (ohms, henries, farads), switched onto a source.
 // "at" gives the capacitor's voltage after t seconds, as a share of the source's. "current" gives the amps for each volt
 // of the source, which are highest at "crest" seconds.

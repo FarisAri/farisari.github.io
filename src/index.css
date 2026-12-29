@@ -581,6 +581,9 @@ button.square:focus-visible { z-index: 1; outline: 3px solid #260636; outline-of
 .matrix input:nth-child(odd) { color: var(--accent); }
 .matrix input:nth-child(even) { color: var(--loss); }
 .matrix-facts dl { flex: 1 1 17rem; display: grid; gap: 0.35rem; }
+.inverse { min-height: 5rem; }
+.inverse dd { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1rem; }
+.inverse .matrix { grid-template-columns: repeat(2, minmax(2.6rem, auto)); gap: 0 0.6rem; padding: 0.1rem 0.5rem; text-align: center; line-height: 1.45; font-variant-numeric: tabular-nums; }
 .matrix-facts dt { font-weight: 600; }
 .button:disabled { opacity: 0.45; cursor: default; }
 .lab-share { margin-top: 0.75rem; }
